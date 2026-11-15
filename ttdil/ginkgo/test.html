@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!--
+  A test page for the drawn ginkgo of "Things to do in life": the realistic leaf
+  (the page's) at about 600 px in both themes, the same leaf in florilegium's hand,
+  spur clusters, young leaves and the branch's tip, beside
+  florilegium's own drawings (test-ref/species-forms-crop.png, cut from
+  florilegium's gallery/species-forms.png).
+  florilegium: https://github.com/kevinraymond/florilegium,
+  Copyright (c) 2026 Kevin Raymond, MIT License (see the header of ink.js).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ginkgo test</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #222; color: #ddd; font: 14px system-ui, sans-serif; }
+    header { padding: 12px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    header input { width: 7em; }
+    .panel { padding: 16px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+    .panel.dark { background: #0a1520; }
+    .panel.light { background: #397ABC; }
+    .panel h2 { width: 100%; margin: 0; font-size: 14px; font-weight: 600; color: #fff; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    figure { margin: 0; text-align: center; color: #fff; }
+    figcaption { font-size: 12px; opacity: 0.8; }
+    .ref { padding: 16px; background: #fff; color: #333; }
+    .ref img { max-width: 100%; }
+    #timing { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Ginkgo test</strong>
+    <label>seed <input id="seed" type="number" value="1"></label>
+    <button id="prev">prev</button><button id="next">next</button>
+    <span id="timing"></span>
+  </header>
+
+  <section class="panel dark">
+    <h2>Dark theme (#0a1520): green. The realistic leaf at 600 px (the page's), florilegium's hand beside it; then spur clusters (left and right), young leaves, the tip</h2>
+    <figure><canvas id="bigDark" aria-hidden="true"></canvas><figcaption>realistic (the page)</figcaption></figure>
+    <figure><canvas id="flDark" aria-hidden="true"></canvas><figcaption>florilegium's hand</figcaption></figure>
+    <div class="row" id="rowDark"></div>
+  </section>
+
+  <section class="panel light">
+    <h2>Light theme (#397ABC): autumn gold</h2>
+    <figure><canvas id="bigLight" aria-hidden="true"></canvas><figcaption>realistic (the page)</figcaption></figure>
+    <figure><canvas id="flLight" aria-hidden="true"></canvas><figcaption>florilegium's hand</figcaption></figure>
+    <div class="row" id="rowLight"></div>
+  </section>
+
+  <section class="ref">
+    <p>florilegium's hand, from <code>gallery/species-forms.png</code> (rose, wheel of free petals, "orchid, a broad lip");
+      florilegium, Copyright (c) 2026 Kevin Raymond, MIT License.</p>
+    <img src="test-ref/species-forms-crop.png" alt="Rose, wheel of free petals and orchid from florilegium's species forms">
+  </section>
+
+  <script type="module">
+    import { palette, paintMotif, paintSingle, BOUNDS } from './ginkgo.js';
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pals = { dark: palette('dark'), light: palette('light') };
+
+    // one leaf, L px long
+    function bigLeaf(canvas, seed, pal, style, L) {
+      const px = Math.round(L * 1.1 * dpr);
+      canvas.width = canvas.height = px;
+      canvas.style.width = canvas.style.height = L * 1.1 + 'px';
+      const ctx = canvas.getContext('2d');
+      const t0 = performance.now();
+      paintSingle(ctx, { style, seed, pal, ox: px / 2, oy: px * 0.97, unit: L * dpr });
+      ctx.getImageData(0, 0, 1, 1);
+      return performance.now() - t0;
+    }
+    // a motif, as the page places it: unit = css px per leaf unit
+    function motif(canvas, kind, seed, pal, unit, side, turn) {
+      const [x0, x1, y0, y1] = BOUNDS[kind];
+      const w = (x1 - x0) * unit, h = (y1 - y0) * unit;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      const ox = (side < 0 ? x1 : -x0) * unit * dpr, oy = y1 * unit * dpr;
+      const t0 = performance.now();
+      paintMotif(canvas.getContext('2d'), { kind, seed, pal, ox, oy, unit: unit * dpr, side, turn });
+      canvas.getContext('2d').getImageData(0, 0, 1, 1);
+      return performance.now() - t0;
+    }
+
+    function render() {
+      const seed = +document.getElementById('seed').value;
+      const times = [bigLeaf(document.getElementById('bigDark'), seed, pals.dark, 'real', 600),
+        bigLeaf(document.getElementById('bigLight'), seed, pals.light, 'real', 600)];
+      bigLeaf(document.getElementById('flDark'), seed, pals.dark, 'florilegium', 300);
+      bigLeaf(document.getElementById('flLight'), seed, pals.light, 'florilegium', 300);
+      const cl = [];
+      for (const [id, pal] of [['rowDark', pals.dark], ['rowLight', pals.light]]) {
+        const row = document.getElementById(id);
+        row.innerHTML = '';
+        const add = () => { const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); row.appendChild(c); return c; };
+        cl.push(motif(add(), 'cluster', seed + 1, pal, 150, -1));
+        cl.push(motif(add(), 'cluster', seed + 2, pal, 150, 1));
+        motif(add(), 'young', seed + 3, pal, 150, 1, 70);
+        motif(add(), 'tip', seed + 4, pal, 150, 1, 85);
+      }
+      document.getElementById('timing').textContent =
+        `paint ms: 600 px leaf ${times.map((t) => t.toFixed(1)).join(', ')}; 150 px cluster avg ${(cl.reduce((a, b) => a + b) / cl.length).toFixed(1)}`;
+    }
+    for (const [id, d] of [['prev', -1], ['next', 1]]) {
+      document.getElementById(id).onclick = () => { const s = document.getElementById('seed'); s.value = +s.value + d; render(); };
+    }
+    document.getElementById('seed').onchange = render;
+    render();
+  </script>
+</body>
+</html>

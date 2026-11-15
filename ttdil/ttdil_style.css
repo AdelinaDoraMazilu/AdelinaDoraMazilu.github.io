@@ -1,8 +1,9 @@
 /* ============================================================
    THINGS TO DO IN LIFE — STYLE
-   Flowers and stems are now combined in a single image per
-   section (blue_part.png / white_part.png). No flower overlays.
-   All positional tuning lives in TUNE_CONFIG in index.html.
+   The ginkgo branch is drawn in the browser by
+   /ttdil/ginkgo/garden.js (the bark in tiles, each spur's leaves
+   in their own canvas), which also places every goal beside its
+   own leaves.
    Visual styling (colours, fonts) lives here.
    ============================================================ */
 
@@ -79,6 +80,28 @@
 .stem-section img.stem-img {
   width: 100%;
   display: block;
+}
+
+
+/* ============================================================
+   THE DRAWN GINKGO (garden.js)
+   The bark is painted in tiles and each spur's leaves in their own
+   canvas; garden.js places them all (inline styles).
+   ============================================================ */
+
+/* a goal waits, unseen, until its leaves have opened */
+.goal-overlay {
+  transition: opacity 0.6s ease;
+}
+
+.goal-overlay.is-waiting {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-overlay {
+    transition: none;
+  }
 }
 
 
