@@ -1,4 +1,4 @@
-/*
+/* ── BACKGROUND IMAGES (dark / light mode) ── */
 body {
   background-image: url('/resources/resources_bg_dark.avif') !important;
   background-size: cover !important;
@@ -13,57 +13,6 @@ body {
   background-position: center !important;
   background-attachment: fixed !important;
   background-repeat: no-repeat !important;
-}*/
-
-
-/* ── BLACK HOLE BACKGROUND ── */
-black-hole {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: #000;
-  pointer-events: none;
-}
-
-black-hole canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-[data-theme="light"] black-hole {
-  display: none;
-}
-
-/* ── NEUTRON STAR BACKGROUND ── */
-neutron-star {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  display: none;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: #050d1d;
-  pointer-events: none;
-}
-
-neutron-star canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-[data-theme="light"] neutron-star {
-  display: block;
 }
 
 /* ── RESOURCES PAGE LAYOUT ── */
