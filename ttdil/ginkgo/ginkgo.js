@@ -1,14 +1,12 @@
 /*
- * ginkgo.js: the ginkgo branch on "Things to do in life": the fan-shaped,
- * two-lobed leaf, the cluster of leaves on each spur shoot, the young leaves
- * at the tip, and the colors (the branch itself is in branch.js).
+ * ginkgo.js: the leaf of the ginkgo on "Things to do in life": its fan-shaped, two-lobed
+ * outline, the way its blade is held (folded, tilted, its edge curling back), its veins,
+ * which fork again and again on their way out, and the light on it and through it; the
+ * scales of an opening bud; and the colors of each stage. leaves.js stamps the leaves this
+ * draws onto the tree (tree.js says where), wood.js paints the wood.
  *
- * florilegium (https://github.com/kevinraymond/florilegium) has no ginkgo; this
- * one is drawn in its hand, with steps ported from florilegium-native.lua's petal
- * and leaflet (the wash, mottle, darker brush strokes from the base, the pooled
- * rim, white streaks lifted out, fine dark veins, levels of detail by size). The
- * ginkgo's own parts (the fan, its notch, the forking veins, the spur clusters)
- * and the realistic leaf the page uses are new.
+ * florilegium (https://github.com/kevinraymond/florilegium) has no ginkgo; this one began in
+ * its hand and is drawn from the same core (ink.js: its random generator, its OKLCH colors).
  *
  * Copyright (c) 2026 Kevin Raymond
  *
@@ -36,54 +34,20 @@
  *   mulberry32 (every random draw here): Tommy Ettinger, 2017, public domain.
  *   Oklab / OKLCH (every color here): Björn Ottosson, 2020, public domain.
  *
- * Lengths are in the leaf's own units (a leaf, stalk and blade, is 1 long),
- * angles in degrees, +y up (the caller flips the canvas once at the root). A
- * brush `b` is { p: Pen, r: rng, ramp: Ramp }: colors are tones of b.ramp.
+ * A blade is 1 long, from its foot (where the stalk ends) to its edge, along +y; angles
+ * across the fan in degrees.
  */
 
-import { rng, Ramp, Pen, WHITE, blob, oklchClamped, CM } from './ink.js';
+import { oklchClamped } from './ink.js';
+import { RAD, clamp01, lerp, smoothstep } from './geom.js';
 
-const RAD = Math.PI / 180;
-const sin = (a) => Math.sin(a * RAD);
-const cos = (a) => Math.cos(a * RAD);
-const clamp01 = (t) => Math.max(0, Math.min(1, t));
-const tone = (b, t) => b.ramp.tone(t);
+// the light, on the page (x right, y up, z to the viewer): from the upper left, in front
+const LIGHT = unit3([-0.46, 0.62, 0.64]);
+const HALF = unit3([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);      // halfway between it and the viewer
+function unit3([x, y, z]) { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; }
 
-// ---------------------------------------------------------------- mottle
-// blotches and specks over (x0,y0)-(x1,y1), inside the clip; with `drift` the x
-// range moves, as florilegium's does (florilegium-native.lua's \flo@vmottle)
-function mottle(b, x0, y0, x1, y1, n, size, dark, light, nspk, drift) {
-  const { p, r } = b;
-  let xa = x0, xb = x1;
-  for (let k = 0; k < n; k++) {
-    const mx = r.range(xa, xb), my = r.range(y0, y1);
-    const mr = size * r.range(0.5, 1.4);
-    const ms = mr * r.range(0.5, 1);
-    const pts = blob(r, mx, my, mr, ms, 0.35, 7);
-    if (drift) { xa = pts[5][0]; xb = pts[0][0]; }
-    if (r.chance(0.6)) {
-      const c = tone(b, dark + r.sym(0.06));
-      p.smooth(pts, true); p.fill(c, r.range(0.10, 0.22), true);
-    } else {
-      const c = tone(b, light + r.sym(0.06));
-      p.smooth(pts, true); p.fill(c, r.range(0.12, 0.26), false);
-    }
-  }
-  if (nspk > 0) {
-    for (let k = 0; k < nspk; k++) {
-      const mx = r.range(xa, xb), my = r.range(y0, y1);
-      const mr = size * r.range(0.03, 0.08);
-      const ma = r.range(0, 180);
-      const sc = mr * cos(ma), ss = mr * sin(ma);
-      p.moveto(mx + sc, my + ss); p.lineto(mx - 0.6 * ss, my + 0.6 * sc);
-      p.lineto(mx - sc, my - ss); p.lineto(mx + 0.6 * ss, my - 0.6 * sc); p.close();
-      if (drift) { xa = mx + sc; xb = mx - 0.6 * ss; }
-    }
-    p.fill(tone(b, dark - 0.08), r.range(0.3, 0.5), true);
-  }
-}
-
-// three tables of 256 noise gradients, and their sum at x (florilegium's \flo@vfbm, \flo@vwave)
+// ---------------------------------------------------------------- noise
+// three tables of 256 noise gradients, and their sum at x
 function fbm(r) {
   const g = [];
   for (let k = 0; k < 3; k++) { const t = new Float64Array(256); for (let i = 0; i < 256; i++) t[i] = r.sym(1); g.push(t); }
@@ -99,441 +63,212 @@ function wave(g, x) {
   }
   return v;
 }
+const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b1, 0x85ebca6b) ^ Math.imul(b + 0x3c6ef372, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 
-// ---------------------------------------------------------------- the leaf
-// a ginkgo leaf along +y, length 1: a thin stalk, then the blade, a fan opening
-// from the stalk's end to a broad wavy margin, split by a notch into two lobes.
-// o: tone, u (cm per unit: the level of detail), open (1 a grown fan, less a young
-// one still half folded), notch (its depth's scale), veins ([min, max] primary
-// veins), veinOp (their opacity's scale)
-export function leaf(b, o) {
-  const { p, r } = b;
-  const tz = o.tone, u = o.u, open = o.open ?? 1;
-  const fine = u > 0.45, tiny = u < 0.12;
-  const pl = r.range(0.34, 0.42) * (open < 1 ? 0.8 : 1);   // the stalk
-  const R = 1 - pl;                                         // the blade, from the stalk's end
-  const th = open * r.range(66, 78);                        // the fan's half-angle
-  const notchD = (r.chance(0.8) ? r.range(0.14, 0.34) : r.range(0.03, 0.08)) * (o.notch ?? 1);
-  const notchW = r.range(4, 8) / Math.max(0.5, open);
-  const lobes = [1 + r.sym(0.05), 1 + r.sym(0.05)];        // the two halves, never quite equal
-  const skew = r.sym(5);                                    // nor the notch quite central
-  const g = fbm(r);
-  const bend = r.sym(0.05);
-
-  // the stalk, a little curved
-  p.taper(0, 0, bend * 0.4, pl * 0.35, bend * 0.6, pl * 0.7, 0, pl + 0.03, 0.022, 0.014);
-  p.fill(tone(b, tz - 0.1), 1);
-
-  // the blade's radius at angle phi from its axis, as a fraction of R
-  const margin = (phi) => {
-    const a = Math.abs(phi);
-    const sh = Math.max(0, Math.sin(90 * clamp01((th - a) / (0.3 * th)) * RAD)) ** 0.6;  // a rounded shoulder
-    let m = (0.72 + 0.28 * sh) * (phi < skew ? lobes[0] : lobes[1]);
-    m *= 1 + 0.035 * wave(g, phi / 10 + 50) + 0.015 * wave(g, phi / 3 + 90);        // wavy, crenate
-    const dn = Math.abs(phi - skew) / notchW;
-    if (dn < 1) m -= notchD * (1 - dn) ** 1.4;
-    return m;
-  };
-  const at = (phi, rr) => [rr * sin(phi), pl + rr * cos(phi)];
-  const sideAngle = (q) => th * (0.88 + 0.12 * q);           // the sides flare a little
-  const out = [[0, pl - 0.005]];
-  const sideEnd = margin(-th) * R;
-  for (let k = 1; k <= 5; k++) { const q = k / 5; out.push(at(-sideAngle(q), 0.06 * R + q * (sideEnd - 0.06 * R))); }
-  const steps = Math.max(24, Math.round(2 * th / (fine ? 2.2 : 4)));
-  for (let k = 1; k < steps; k++) { const phi = -th + 2 * th * k / steps; out.push(at(phi, margin(phi) * R)); }
-  for (let k = 5; k >= 1; k--) { const q = k / 5; out.push(at(sideAngle(q), 0.06 * R + q * (margin(th) * R - 0.06 * R))); }
-
-  p.smooth(out, true); p.clip();
-  p.poly([[-1.2, pl - 0.1], [1.2, pl - 0.1], [1.2, 1.3], [-1.2, 1.3]], true); p.fill(tone(b, tz), 1);
-  // the heart: paler toward the stalk (florilegium's petal heart, white blobs)
-  if (!tiny) {
-    for (let k = 1; k <= 6; k++) {
-      p.smooth(blob(r, 0, pl, R * (0.08 + 0.05 * k), R * (0.05 + 0.045 * k), 0.28, 9), true); p.fill(WHITE, 0.045);
-    }
-  }
-  if (fine) mottle(b, -R, pl + 0.15 * R, R, pl + R, 15, 0.075, tz - 0.16, tz + 0.2, 12, true);
-  else if (!tiny) mottle(b, -R, pl + 0.15 * R, R, pl + R, 6, 0.075, tz - 0.16, tz + 0.2, 0, true);
-  // darker brush strokes running out from the base, along the fan
-  if (fine) {
-    const n = r.int(5, 8);
-    for (let k = 0; k < n; k++) {
-      const phi = r.sym(th * 0.9), ra = r.range(0.15, 0.4) * R, rb = r.range(0.7, 1.0) * R;
-      const [xa, ya] = at(phi * 0.9, ra), [xb, yb] = at(phi, rb);
-      const tw = r.range(0.03, 0.07);
-      p.taper(xa, ya, xa + (xb - xa) * 0.3, ya + (yb - ya) * 0.35, xb * 0.97, ya + (yb - ya) * 0.7, xb, yb, tw, 0.005);
-      p.fill(tone(b, tz - 0.25), r.range(0.12, 0.25), true);
-    }
-  }
-  // pooling: the outline restroked wide and soft (as wide as on a petal the blade's size)
-  if (!tiny) { p.smooth(out, true); p.stroke(tone(b, 0.08), 1.6 * u * R * 0.75, 0.3, true); }
-  // white streaks lifted out, fanning from the stalk
-  const ns = tiny ? 3 : r.int(4, 6);
-  for (let k = 1; k <= ns; k++) {
-    const f = (k - 0.5) / ns * 2 - 1 + r.sym(0.06);
-    const phi = f * th * 0.85;
-    const len = r.range(0.35, 0.75) * R * (1 - 0.3 * f * f);
-    const [xb, yb] = at(phi, len), [xm, ym] = at(phi * 0.7 + r.sym(2), len * 0.55);
-    p.taper(0, pl, xm * 0.5, pl + (ym - pl) * 0.5, xm, ym, xb, yb, r.range(0.016, 0.03), 0.002);
-    p.fill(WHITE, r.range(0.3, 0.5));
-  }
-  // the veins: fine, forking again and again, fanning from the stalk to the margin
-  if (!tiny) {
-    const [v0, v1] = o.veins || [14, 18];
-    const nv = Math.max(4, Math.round(r.int(v0, v1) * (fine ? 1 : 0.6)));
-    const span = th * 0.96, c = tone(b, 0.1), w = fine ? 0.15 : 0.12;
-    const vein = (pts) => { p.smooth(pts, false); p.stroke(c, w, r.range(0.16, 0.28) * (o.veinOp ?? 1), true); };
-    for (let i = 0; i < nv; i++) {
-      const phi = -span + (i + 0.5) / nv * 2 * span;
-      const d = span / nv * 0.5;
-      const rf = r.range(0.22, 0.42) * R;
-      const fork = at(phi, rf);
-      for (const sg of [-1, 1]) {
-        const p2 = phi + sg * d;
-        if (r.chance(0.4)) {                               // forks once more toward the margin
-          const r2 = r.range(0.55, 0.78) * R, f2 = at(p2, r2);
-          for (const s2 of [-1, 1]) {
-            const p3 = p2 + s2 * d * 0.5;
-            vein([[0, pl], at(phi, rf * 0.5), fork, at(p2, (rf + r2) / 2), f2, at(p3, margin(p3) * R * 1.05)]);
-          }
-        } else {
-          vein([[0, pl], at(phi, rf * 0.5), fork, at(p2, (rf + R) / 2), at(p2, margin(p2) * R * 1.05)]);
-        }
-      }
-    }
-  }
-  p.unclip();
-}
-
-// ---------------------------------------------------------------- the realistic leaf
-// The page's leaf: drawn for realism rather than in florilegium's hand (no lifted
-// streaks, pooled rim or mottle), from the same core (rng, noise, OKLCH, the pen).
-// A ginkgo leaf: the stalk; a fan whose width varies from leaf to leaf; an
-// irregularly wavy, finely scalloped margin, split by a notch that is deep on some
-// leaves, moderate or barely there on most (a spur shoot's leaves are rarely the
-// deeply two-lobed ones); dense veins that enter from the stalk and fork again and
-// again, running out to the margin. The blade is gently pleated along its veins
-// and cupped, lit from the upper left; the gold has green left along it, browned
-// edges and spots; a faint sheen; overlapping leaves shade the ones behind.
-
-const LIGHT = [-0.55, 0.83];                     // the light, on the page (y up): from the upper left
-const rgba = (c, a) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
-
-// the leaf's shape: its numbers and outline (made first, so a leaf in front can
-// shade the ones behind before it is painted)
+// ---------------------------------------------------------------- the outline
+// A ginkgo's fan: how wide it opens varies from leaf to leaf; its edge is irregularly wavy and
+// finely scalloped, and split by a notch, deep on some leaves, moderate or barely there on
+// most. edge(phi): how far out the blade reaches at phi degrees from its middle
 export function leafShape(r, o = {}) {
-  const open = o.open ?? 1;
-  const pl = r.range(0.36, 0.46) * (open < 1 ? 0.85 : 1);
-  const R = 1 - pl;
-  const th = open * r.range(52, 82);
-  const k = r.u(), deep = o.deep ?? 0.35;
-  let notchD = k < deep ? r.range(0.18, 0.36) : k < 0.8 ? r.range(0.06, 0.15) : r.range(0, 0.035);
+  const open = o.open ?? 1, th = open * r.range(56, 80);
+  const k = r.u(), deep = o.deep ?? 0.36;
+  let notchD = k < deep ? r.range(0.2, 0.42) : k < 0.82 ? r.range(0.07, 0.17) : r.range(0, 0.04);
   notchD *= o.notch ?? 1;
   const notchW = r.range(3, 7) / Math.max(0.5, open);
-  const extra = r.chance(0.3) ? { at: (r.chance(0.5) ? -1 : 1) * th * r.range(0.4, 0.62), d: r.range(0.03, 0.08), w: r.range(3, 6) } : null;
-  const lobes = [1 + r.sym(0.06), 1 + r.sym(0.06)];
-  const skew = r.sym(5);
-  const g = fbm(r);
-  const margin = (phi) => {
-    const a = Math.abs(phi);
-    const sh = Math.max(0, Math.sin(90 * clamp01((th - a) / (0.28 * th)) * RAD)) ** 0.55;   // a rounded shoulder
+  const extra = r.chance(0.35) ? { at: (r.chance(0.5) ? -1 : 1) * th * r.range(0.4, 0.62), d: r.range(0.03, 0.09), w: r.range(3, 6) } : null;
+  const lobes = [1 + r.sym(0.07), 1 + r.sym(0.07)], skew = r.sym(6), g = fbm(r);
+  const edge = (phi) => {
+    const a = Math.abs(phi), sh = Math.max(0, Math.sin(90 * clamp01((th - a) / (0.3 * th)) * RAD)) ** 0.55;   // a rounded shoulder
     let m = (0.7 + 0.3 * sh) * (phi < skew ? lobes[0] : lobes[1]);
-    m *= 1 + 0.04 * wave(g, phi / 11 + 50) + 0.014 * wave(g, phi / 2.5 + 90) + 0.006 * wave(g, phi / 0.9 + 140);
+    m *= 1 + 0.045 * wave(g, phi / 13 + 50) + 0.02 * wave(g, phi / 6.5 + 90);
     const dn = Math.abs(phi - skew) / notchW;
-    if (dn < 1) m -= notchD * (1 - dn) ** 1.4;
+    if (dn < 1) m -= notchD * (1 - dn) ** 1.3;
     if (extra) { const de = Math.abs(phi - extra.at) / extra.w; if (de < 1) m -= extra.d * (1 - de) ** 1.5; }
     return Math.max(0.05, m);
   };
-  const at = (phi, rr) => [rr * sin(phi), pl + rr * cos(phi)];
-  const side = (q) => th * (0.86 + 0.14 * q);       // the wedge's sides flare a little
-  const outline = [[0, pl - 0.004]];
-  const e0 = margin(-th) * R, e1 = margin(th) * R;
-  for (let i = 1; i <= 6; i++) { const q = i / 6; outline.push(at(-side(q), 0.03 * R + q * (e0 - 0.03 * R))); }
-  const steps = Math.max(30, Math.round(2 * th / 1.2));
-  for (let i = 1; i < steps; i++) { const phi = -th + 2 * th * i / steps; outline.push(at(phi, margin(phi) * R)); }
-  for (let i = 6; i >= 1; i--) { const q = i / 6; outline.push(at(side(q), 0.03 * R + q * (e1 - 0.03 * R))); }
-  const folds = [0, 1, 2].map(() => ({ l: r.range(20, 40), ph: r.range(0, 360), a: r.range(0.5, 1) }));
-  return { pl, R, th, margin, at, outline, g, folds, cup: r.sym(1), bend: r.sym(0.05) };
+  // the waves in it: the fan is gently pleated along its veins, more toward its edge
+  const folds = [0, 1, 2].map((i) => ({ l: r.range(...[[52, 80], [30, 44], [15, 22]][i]), ph: r.range(0, 360), a: [0.055, 0.032, 0.011][i] * r.range(0.6, 1.25) }));
+  return { th, edge, g, folds, green: r.sym(1), tint: r.sym(1) };
 }
 
-// a soft elliptical spot: rx along the angle `rot` (degrees), ry across
-function softDot(ctx, x, y, rx, ry, rot, c, a, comp = 'source-over') {
-  ctx.save();
-  ctx.translate(x, y); ctx.rotate(rot * RAD); ctx.scale(rx, ry);
-  const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  gr.addColorStop(0, rgba(c, a)); gr.addColorStop(1, rgba(c, 0));
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = comp; ctx.fillStyle = gr;
-  ctx.fillRect(-1, -1, 2, 2);
-  ctx.restore();
-}
-
-// the shadow a leaf casts on what is already painted (the leaves behind it), soft,
-// down and to the right: the shape is drawn far off the canvas and only its shadow
-// brought back
-export function castShadow(p, s) {
-  const ctx = p.ctx, upx = p.unit(), m = ctx.getTransform(), BIG = 30000;
-  ctx.save();
-  ctx.setTransform(m.a, m.b, m.c, m.d, m.e + BIG, m.f);
-  ctx.globalCompositeOperation = 'source-atop';
-  ctx.globalAlpha = 1;
-  ctx.shadowColor = 'rgba(0,0,0,0.34)';
-  ctx.shadowBlur = Math.max(2, 0.035 * upx);
-  ctx.shadowOffsetX = -BIG + 0.02 * upx;
-  ctx.shadowOffsetY = 0.03 * upx;
-  ctx.fillStyle = '#000';
-  p.smooth(s.outline, true);
-  ctx.fill();
-  p.discard();
-  ctx.restore();
-}
-
-// paint the leaf s (from leafShape). o: colors (see palette), rot (the rotation, in
-// degrees, from the leaf's frame to the motif's) and mirror (the motif mirrored),
-// so the light falls from the same side on every leaf
-export function paintLeaf(b, s, o) {
-  const { p, r } = b;
-  const ctx = p.ctx, C = o.colors, upx = p.unit();
-  const { pl, R, th, at, outline, g } = s;
-  // the light in the leaf's own frame (the mirror and rotation undone)
-  const lx = o.mirror ? -LIGHT[0] : LIGHT[0], ly = LIGHT[1], ar = -(o.rot || 0) * RAD;
-  const L = [lx * Math.cos(ar) - ly * Math.sin(ar), lx * Math.sin(ar) + ly * Math.cos(ar)];
-  const fill = (style, a = 1, comp = 'source-over') => {
-    ctx.globalAlpha = a; ctx.globalCompositeOperation = comp; ctx.fillStyle = style;
-    ctx.fillRect(-1.3, pl - 0.15, 2.6, 1.5);
-  };
-  const line = (style, w, a = 1, comp = 'source-over') => {
-    ctx.globalAlpha = a; ctx.globalCompositeOperation = comp; ctx.strokeStyle = style;
-    ctx.lineWidth = Math.max(w, 0.6 / upx); ctx.stroke();
-  };
-
-  // the stalk, round: a shadow down one side, the light down the other
-  const bd = s.bend, ls = L[0] >= 0 ? 1 : -1;
-  p.taper(0, 0, bd * 0.4, pl * 0.35, bd * 0.6, pl * 0.7, 0, pl + 0.03, 0.02, 0.013); p.fill(C.petiole, 1);
-  p.taper(-ls * 0.005, 0.01, bd * 0.4 - ls * 0.005, pl * 0.35, bd * 0.6 - ls * 0.004, pl * 0.7, -ls * 0.003, pl, 0.007, 0.004);
-  p.fill(C.shadow, 0.5, true);
-  p.taper(ls * 0.004, 0.01, bd * 0.4 + ls * 0.004, pl * 0.35, bd * 0.6 + ls * 0.003, pl * 0.7, ls * 0.003, pl, 0.004, 0.0025);
-  p.fill(WHITE, 0.4);
-
-  p.smooth(outline, true); p.clip();
-  // the color: paler and yellower toward the stalk
-  const rg = ctx.createRadialGradient(0, pl, 0, 0, pl, R * 1.05);
-  rg.addColorStop(0, rgba(C.inner, 1)); rg.addColorStop(0.5, rgba(C.mid, 1)); rg.addColorStop(1, rgba(C.outer, 1));
-  fill(rg);
-  // patches: green left along the gold, or paler, yellower streaks in the green
-  for (let k = 0, n = r.int(C.patches[0], C.patches[1]); k < n; k++) {
-    const phi = r.sym(th * 0.8), rho = r.range(0.15, 0.7) * R;
-    const [x, y] = at(phi, rho);
-    softDot(ctx, x, y, r.range(0.12, 0.3) * R, r.range(0.04, 0.09) * R, 90 - phi, C.patch, r.range(0.35, 0.6));
+// ---------------------------------------------------------------- the blade
+// what only changes across the fan of a leaf: how far out its edge reaches, its streaks, and,
+// on a turning leaf, how far out it is still green; looked up at EN places. (Kept with the shape)
+const EN = 720;
+function acrossFan(shape, green) {
+  const key = green ?? 'plain';
+  let f = (shape.fans ||= {})[key];
+  if (f) return f;
+  const { th, g } = shape, E = new Float32Array(EN + 2), SK = new Float32Array(EN + 2), GR = new Float32Array(EN + 2);
+  for (let i = 0; i <= EN + 1; i++) {
+    const phi = (2 * i / EN - 1) * th * 1.06;
+    E[i] = shape.edge(phi); SK[i] = 0.021 * wave(g, phi / 7 + 210) + 0.012 * wave(g, phi / 2.2 + 260);
+    if (green !== null) GR[i] = green + 0.24 * wave(g, phi / 14 + 400) + 0.1 * wave(g, phi / 3 + 430);
   }
-  // the folds: the blade pleated along its veins and cupped, lit from one side
-  if (ctx.createConicGradient) {
-    const slope = (phi) => s.folds.reduce((v, f) => v + f.a * Math.cos((360 * phi / f.l + f.ph) * RAD), 0) * 0.6 + s.cup * phi / th;
-    const hi = ctx.createConicGradient(0, 0, pl), lo = ctx.createConicGradient(0, 0, pl);
-    hi.addColorStop(0, rgba(WHITE, 0)); lo.addColorStop(0, rgba(C.shadow, 0));
-    const N = 56;
-    for (let k = 0; k <= N; k++) {
-      const phi = th * 1.06 - 2.12 * th * k / N;
-      const t = [cos(phi), -sin(phi)];                 // across the fan, at phi
-      const v = -slope(phi) * (t[0] * L[0] + t[1] * L[1]) + 0.25 * wave(g, phi / 6 + 200);
-      const off = (90 - phi) / 360;
-      hi.addColorStop(off, rgba(WHITE, Math.max(0, v) * C.foldLight));
-      lo.addColorStop(off, rgba(C.shadow, Math.max(0, -v) * C.foldDark));
-    }
-    hi.addColorStop(1, rgba(WHITE, 0)); lo.addColorStop(1, rgba(C.shadow, 0));
-    fill(lo, 1, 'multiply');
-    fill(hi);
-  }
-  // the veins: two enter from the stalk and fork again and again, to the margin,
-  // never closer there than about 3 device px
-  const sp = Math.max(C.veinSpace, 3 / upx);
-  const tiers = [[], [], []];
-  const grow = (phi0, rho0, lo, hi, depth) => {
-    const c = (lo + hi) / 2;
-    const rf = 2 * sp / ((hi - lo) * RAD) * r.range(0.85, 1.35);
-    const rmax = R * 1.12;
-    const end = Math.min(Math.max(rf, rho0 + sp), rmax);
-    const n = Math.max(2, Math.ceil((end - rho0) / 0.03));
-    const pts = [];
-    for (let i = 0; i <= n; i++) {
-      const rho = rho0 + (end - rho0) * i / n;
-      const q = clamp01((rho - rho0) / Math.max(1e-6, (end - rho0) * 0.7));
-      pts.push(at(phi0 + (c - phi0) * q * q * (3 - 2 * q), rho));
-    }
-    tiers[Math.min(2, depth >> 1)].push(pts);
-    if (end < rmax && depth < 9) { grow(c, end, lo, c, depth + 1); grow(c, end, c, hi, depth + 1); }
-  };
-  grow(0, 0, -th * 1.02, 0, 0); grow(0, 0, 0, th * 1.02, 0);
-  const strokeTier = (list, dx, dy) => {
-    ctx.beginPath();
-    for (const pts of list) {
-      ctx.moveTo(pts[0][0] + dx, pts[0][1] + dy);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] + dx, pts[i][1] + dy);
-    }
-  };
-  const widths = [0.0046, 0.0034, 0.0025];
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  tiers.forEach((list, k) => { strokeTier(list, 0, 0); line(rgba(C.vein, 1), widths[k], C.veinDark, 'multiply'); });
-  const ox = L[0] * 0.0028, oy = L[1] * 0.0028;      // raised: lit on the side toward the light
-  tiers.forEach((list, k) => { strokeTier(list, ox, oy); line(rgba(WHITE, 1), widths[k] * 0.6, C.veinLight); });
-  // calmer toward the stalk, where the veins crowd
-  const cb = ctx.createRadialGradient(0, pl, 0, 0, pl, R * 0.32);
-  cb.addColorStop(0, rgba(C.inner, 0.75)); cb.addColorStop(1, rgba(C.inner, 0));
-  fill(cb);
-  // spots
-  for (let k = 0, n = r.int(C.spots[0], C.spots[1]); k < n; k++) {
-    const phi = r.sym(th * 0.9), rho = r.range(0.35, 0.95) * R, rr = r.range(0.01, 0.028);
-    const [x, y] = at(phi, rho);
-    softDot(ctx, x, y, rr, rr * r.range(0.6, 1), r.range(0, 180), C.spot, r.range(0.5, 0.8), 'multiply');
-    softDot(ctx, x, y, rr * 0.4, rr * 0.35, r.range(0, 180), C.spot, 0.6, 'multiply');
-  }
-  // the margin browned (or yellowed) in places, unevenly
-  if (C.edgeTint > 0 && ctx.createConicGradient) {
-    const cg = ctx.createConicGradient(0, 0, pl);
-    cg.addColorStop(0, rgba(C.edgeColor, 0));
-    for (let k = 0; k <= 40; k++) {
-      const phi = th * 1.05 - 2.1 * th * k / 40;
-      cg.addColorStop((90 - phi) / 360, rgba(C.edgeColor, C.edgeTint * clamp01(-0.15 + 1.3 * wave(g, phi / 9 + 300))));
-    }
-    cg.addColorStop(1, rgba(C.edgeColor, 0));
-    p.smooth(outline, true); line(cg, 0.05, 1, 'multiply'); p.discard();
-    p.smooth(outline, true); line(cg, 0.022, 1, 'multiply'); p.discard();
-  }
-  // a faint sheen where the blade faces the light
-  const phiL = Math.max(-th * 0.7, Math.min(th * 0.7, Math.atan2(L[0], L[1]) / RAD));
-  const [sx, sy] = at(phiL, 0.55 * R);
-  const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 0.5 * R);
-  sg.addColorStop(0, rgba(WHITE, C.gloss)); sg.addColorStop(1, rgba(WHITE, 0));
-  fill(sg);
-  // the edge: a fine darker line, the blade's thickness
-  p.smooth(outline, true); line(rgba(C.edge, 1), 0.012, 0.55); p.discard();
-  p.unclip();
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  return (shape.fans[key] = { E, SK, GR });
 }
 
-// ---------------------------------------------------------------- clusters
-// U: a leaf's cm per unit (the florilegium leaf's level of detail and stroke widths)
-export const U_LEAF = 2.4;
-
-// the bounds of a motif around its origin (the spur's tip), in leaf units, y up,
-// drawn for a cluster on the right (a left one is mirrored): [x0, x1, y0, y1]
-export const BOUNDS = {
-  cluster: [-0.5, 1.2, -0.5, 1.2],
-  young: [-0.6, 0.8, -0.3, 0.9],
-  tip: [-0.65, 0.65, -0.2, 0.75],
-};
-
-// one leaf, of either style, its stalk's foot at (ox, oy) device px, pointing up
-export function paintSingle(ctx, { style = 'real', seed, pal, ox, oy, unit }) {
-  ctx.setTransform(unit, 0, 0, -unit, ox, oy);
-  const pen = new Pen(ctx, unit / (U_LEAF * CM));
-  const r = rng(seed);
-  const b = { p: pen, r, ramp: pal.leaf };
-  if (style === 'real') paintLeaf(b, leafShape(r, {}), { colors: pal.real.leaf, rot: 0 });
-  else leaf(b, { tone: pal.q, u: U_LEAF, veins: pal.veins, veinOp: pal.veinOp });
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-}
-
-// paint a motif into ctx with its origin at (ox, oy) device px and `unit` device px
-// per leaf unit. kind: 'cluster' (a spur's 3 to 5 leaves, the largest the goal's),
-// 'young' (two young leaves on the shoot's tip), 'tip' (the young leaves at the
-// very end of the branch, around the direction `turn`, degrees, y up). side < 0
-// mirrors it. style: 'real' (the page's) or 'florilegium'.
-export function paintMotif(ctx, { kind, seed, pal, ox, oy, unit, side = 1, turn = 90, style = 'real' }) {
-  ctx.setTransform(unit, 0, 0, -unit, ox, oy);        // the one flip: +y up
-  const pen = new Pen(ctx, unit / (U_LEAF * CM));
-  const r = rng(seed);
-  const b = { p: pen, r, ramp: pal.leaf };
-  const mirror = side < 0;
-  if (mirror) { pen.scale(-1, 1); turn = 180 - turn; }
-  const q = pal.q + r.sym(0.025);
-  const leaves = [];
-  if (kind === 'cluster') {
-    const n = r.int(3, 5);
-    const slots = [52, 78, 10, 66];
-    for (let k = 0; k < n - 1; k++) leaves.push({ a: slots[k] + r.sym(6), s: r.range(0.58, 0.8), open: 1 });
-    leaves.push({ a: 24 + r.sym(5), s: 1, open: 1 });           // the goal's leaf, in front
-  } else if (kind === 'young') {
-    leaves.push({ a: turn - 22 + r.sym(5), s: r.range(0.36, 0.42), open: r.range(0.5, 0.6), young: true });
-    leaves.push({ a: turn + 18 + r.sym(5), s: r.range(0.3, 0.36), open: r.range(0.42, 0.5), young: true });
-  } else {
-    for (const [da, s, o] of [[-40, 0.42, 0.55], [38, 0.38, 0.5], [0, 0.32, 0.38]]) {
-      leaves.push({ a: turn + da + r.sym(6), s: s * r.range(0.92, 1.06), open: o * r.range(0.9, 1.1), young: true });
+// Draw a blade: its foot at the middle of what is returned ({ canvas, ox, oy }: the foot is at
+// ox, oy), `size` px long, its middle line pointing along `a` (radians, y down the page).
+// pose: how it is held (tree.js's POSES). C: its colors (palette). o.green: how far out a
+// turning leaf is still green (0 to 1)
+const NU = 26, NV = 9, NP = (NU + 1) * (NV + 1), ROW = NU + 1;
+const [X, Y, Z, TU, TV, NX, NY, NZ] = Array.from({ length: 8 }, () => new Float32Array(NP));      // the blade, a net of points
+const VL = new Int32Array(256), VT = new Float32Array(256), VD = new Float32Array(256), SH = new Float32Array(65 * 3);
+let depth = new Float32Array(0);
+export function drawBlade(shape, pose, a, size, C, o = {}) {
+  const { th } = shape, ux = Math.cos(a), uy = -Math.sin(a);              // its middle line, y up
+  const V = 1.2, U = 1.05, f = pose.fold, kf = 1 / Math.hypot(1, f), b = pose.bend;
+  // tilted so that its upper side faces the sky, as a leaf's does
+  const p = -Math.sign(uy || 1) * Math.acos(pose.fa), q = -Math.sign(ux || 1) * Math.acos(pose.fc);
+  const cp = Math.cos(p), sp = Math.sin(p), cq = Math.cos(q), sq = Math.sin(q);
+  let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+  for (let j = 0, k = 0; j <= NV; j++) {
+    const rho = 0.015 + (V - 0.015) * (j / NV) ** 0.85, wide = th * (0.86 + 0.14 * Math.min(1, rho));
+    for (let i = 0; i <= NU; i++, k++) {
+      const u = (2 * i / NU - 1) * U, phi = u * wide;
+      let x = rho * Math.sin(phi * RAD), y = rho * Math.cos(phi * RAD), z = (Math.sqrt(x * x + 0.004) - 0.063) * f * kf;
+      x *= kf;
+      for (const w of shape.folds) z += w.a * rho * rho * Math.cos((360 * phi / w.l + w.ph) * RAD);
+      z -= (1 - Math.cos(b * y)) / b; y = Math.sin(b * y) / b;              // its edge curls back
+      const y2 = y * cp - z * sp, z2 = y * sp + z * cp, x3 = x * cq + z2 * sq, z3 = -x * sq + z2 * cq;
+      const px = (x3 * uy + y2 * ux) * size, py = (-x3 * ux + y2 * uy) * size;
+      X[k] = px; Y[k] = py; Z[k] = z3 * size; TU[k] = u; TV[k] = rho;
+      if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
     }
   }
-  leaves.forEach((l, k) => {
-    pen.push(); pen.rotate(l.a - 90); pen.scale(l.s);
-    if (style === 'real') {
-      const s = leafShape(r, { open: l.open, notch: l.young ? 1.2 : 1 });
-      if (k > 0) castShadow(pen, s);
-      paintLeaf(b, s, { colors: l.young ? pal.real.young : pal.real.leaf, rot: l.a - 90, mirror });
-    } else {
-      leaf(b, {
-        tone: (l.young ? pal.young : q) + r.sym(0.03), u: U_LEAF * l.s, open: l.open,
-        notch: l.young ? 1.3 : 1, veins: pal.veins, veinOp: pal.veinOp,
-      });
-    }
-    pen.pop();
-  });
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
+  const ox = Math.ceil(-x0) + 2, oy = Math.ceil(y1) + 2, w = Math.ceil(x1) + ox + 2, h = Math.ceil(-y0) + oy + 2;
+  // the surface's normals
+  for (let j = 0, k = 0; j <= NV; j++) for (let i = 0; i <= NU; i++, k++) {
+    const l = i ? k - 1 : k, r = i < NU ? k + 1 : k, d = j ? k - ROW : k, t = j < NV ? k + ROW : k;
+    const ax = X[r] - X[l], ay = Y[r] - Y[l], az = Z[r] - Z[l], bx = X[t] - X[d], by = Y[t] - Y[d], bz = Z[t] - Z[d];
+    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, m = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+    NX[k] = nx * m; NY[k] = ny * m; NZ[k] = nz * m;
+  }
+  for (let k = 0; k < NP; k++) { X[k] += ox; Y[k] = oy - Y[k]; }
+
+  // the veins, by how far out: at which forking (VL), how far to the next (VT), how far apart
+  // (VD, degrees); each forks where they would otherwise stand too far apart
+  const D = Math.max(0.017, 2.9 / size), base = th / 5.5;
+  for (let i = 0; i < 256; i++) { const lv = Math.log2(Math.max(1e-3, (i + 0.5) / 212 * base * RAD / D)), l = Math.max(0, Math.floor(lv)); VL[i] = l; VT[i] = lv < 0 ? 0 : lv - l; VD[i] = base / 2 ** l; }
+  // its color, from the stalk (0) to the edge (64): paler and yellower toward the stalk
+  for (let i = 0; i <= 64; i++) { const t = i / 64, near = t < 0.45, s = near ? t / 0.45 : (t - 0.45) / 0.55; for (let c = 0; c < 3; c++) SH[3 * i + c] = near ? lerp(C.inner[c], C.mid[c], s) : lerp(C.mid[c], C.outer[c], s); }
+
+  const canvas = newCanvas(w, h), ctx = canvas.getContext('2d', { willReadFrequently: true }), img = ctx.createImageData(w, h);
+  if (depth.length < w * h) depth = new Float32Array(w * h);
+  depth.fill(-1e9, 0, w * h);
+  const turning = !!C.green && o.green > -1;
+  fill(img.data, w, h, size, th, acrossFan(shape, turning ? o.green : null), C, turning);
+  ctx.putImageData(img, 0, 0);
+  return { canvas, ox, oy, w, h };
 }
+
+// drawn triangle by triangle, the nearer over the farther, every pixel lit
+function fill(out, w, h, size, th, { E, SK, GR }, C, turning) {
+  const [g0, g1, g2] = C.green || C.mid, [u0, u1, u2] = C.under, [r0, r1, r2] = C.rim, [s0, s1, s2] = C.shadow, [h0, h1, h2] = C.high, gloss = C.gloss;
+  const [L0, L1, L2] = LIGHT, [H0, H1, H2] = HALF, ke = 0.5 * EN / (th * 1.06), ks = EN / (2.12 * th), rs = RAD * size;
+  for (let t = 0; t < NU * NV * 2; t++) {
+    const cellAt = t >> 1, A0 = cellAt + ((cellAt / NU) | 0), second = t & 1, A = second ? A0 + 1 : A0, B = second ? A0 + ROW + 1 : A0 + 1, K = A0 + ROW;
+    const xa = X[A], ya = Y[A], xb = X[B] - xa, yb = Y[B] - ya, xc = X[K] - xa, yc = Y[K] - ya, area = xb * yc - xc * yb;
+    if (area < 1e-4 && area > -1e-4) continue;
+    const xl = Math.max(0, Math.ceil(xa + Math.min(0, xb, xc) - 0.5)), xr = Math.min(w - 1, Math.floor(xa + Math.max(0, xb, xc) - 0.5)), yl = Math.max(0, Math.ceil(ya + Math.min(0, yb, yc) - 0.5)), yr = Math.min(h - 1, Math.floor(ya + Math.max(0, yb, yc) - 0.5));
+    if (xl > xr || yl > yr) continue;
+    const ia = 1 / area, bx = yc * ia, by = -xc * ia, cx = -yb * ia, cy = xb * ia;       // how far it is from A to B, from A to K, a pixel on
+    const ua = TU[A], ub = TU[B] - ua, uc = TU[K] - ua, va = TV[A], vb = TV[B] - va, vc = TV[K] - va, za = Z[A], zb = Z[B] - za, zc = Z[K] - za;
+    const nxa = NX[A], nxb = NX[B] - nxa, nxc = NX[K] - nxa, nya = NY[A], nyb = NY[B] - nya, nyc = NY[K] - nya, nza = NZ[A], nzb = NZ[B] - nza, nzc = NZ[K] - nza;
+    // how the place on the blade changes across the page
+    const uX = bx * ub + cx * uc, uY = by * ub + cy * uc, vX = bx * vb + cx * vc, vY = by * vb + cy * vc, iu = 1 / (Math.sqrt(uX * uX + uY * uY) || 1e-6);
+    for (let y = yl; y <= yr; y++) {
+      const py = y + 0.5 - ya, px = xl + 0.5 - xa;
+      let wb = px * bx + py * by, wc = px * cx + py * cy, k = y * w + xl;
+      for (let x = xl; x <= xr; x++, k++, wb += bx, wc += cx) {
+        if (wb < -1e-4 || wc < -1e-4 || wb + wc > 1.0001) continue;
+        const z = za + wb * zb + wc * zc;
+        if (z < depth[k]) continue;
+        const u = ua + wb * ub + wc * uc, rho = va + wb * vb + wc * vc, wide = th * (0.86 + 0.14 * (rho < 1 ? rho : 1)), phi = u * wide;
+        // inside the outline? how far (px)
+        const e = phi * ke + 0.5 * EN, ei = e < 0 ? 0 : e > EN ? EN : e | 0, de = E[ei + 1] - E[ei], m = E[ei] + de * (e - ei), slope = de * ks * wide, ax = vX - slope * uX, ay = vY - slope * uY;
+        const dEdge = (m - rho) / Math.sqrt(ax * ax + ay * ay + 1e-12), dSide = (1 - (u < 0 ? -u : u)) * iu, inset = dEdge < dSide ? dEdge : dSide;
+        if (inset <= -0.5) continue;
+        depth[k] = z;
+        let nx = nxa + wb * nxb + wc * nxc, ny = nya + wb * nyb + wc * nyc, nz = nza + wb * nzb + wc * nzc;
+        const under = nz < 0;
+        if (under) { nx = -nx; ny = -ny; nz = -nz; }
+
+        // the veins: how near one is
+        const vi = rho > 1.2 ? 254 : (rho * 212) | 0, lev = VL[vi], dl = VD[vi], c = phi / dl, cell = Math.floor(c), fr = c - cell - 0.5, at = 0.08 + 0.45 * hash(cell, lev);
+        const S = 0.25 * smoothstep(at, at + 0.45, VT[vi]), off = (fr < 0 ? -fr : fr) - S, dv = (off < 0 ? -off : off) * dl * rs * rho;
+        if (dv < 1.6) {
+          const ridge = (1 - smoothstep(0.5, 1.6, dv)) * ((off < 0) === (fr < 0) ? 1 : -1) * (under ? 0.2 : 0.13) * iu;
+          nx += ridge * uX; ny -= ridge * uY;
+        }
+        const nl = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz); nx *= nl; ny *= nl; nz *= nl;
+
+        // the light on it, and through it
+        const lit = nx * L0 + ny * L1 + nz * L2;
+        let v = 0.36 + (lit > 0 ? 0.66 * lit : -0.34 * lit) + 0.07 * ny + SK[ei];
+        if (dv < 1.05) v -= (1 - smoothstep(0.2, 1.05, dv)) * smoothstep(0.03, 0.2, rho) * (under ? 0.05 : 0.085) * (0.6 + 0.4 * rho);
+        if (rho < 0.16) v -= 0.1 * (1 - smoothstep(0, 0.16, rho));                 // (a little shade in its throat)
+
+        const rm = rho / m, ci = (rm < 1 ? (rm * 64 + 0.5) | 0 : 64) * 3;
+        let r = SH[ci], g = SH[ci + 1], bb = SH[ci + 2];
+        if (turning) {
+          // a turning leaf: its green draws back from the edge toward the stalk, unevenly, along the veins
+          const reach = GR[ei], k2 = 0.94 * (1 - smoothstep(reach - 0.32, reach + 0.3, rm));
+          if (k2 > 0) { r += (g0 - r) * k2; g += (g1 - g) * k2; bb += (g2 - bb) * k2; }
+        }
+        if (under) { r += (u0 - r) * 0.55; g += (u1 - g) * 0.55; bb += (u2 - bb) * 0.55; }
+        if (inset < 1.9) { const rim = 0.34 * (1 - smoothstep(0.4, 1.9, inset)); r += (r0 - r) * rim; g += (r1 - g) * rim; bb += (r2 - bb) * rim; }      // its thin edge lets the light through
+        if (v < 0.94) { const q = v > 0.12 ? (v - 0.12) / 0.82 : 0; r = s0 + (r - s0) * q; g = s1 + (g - s1) * q; bb = s2 + (bb - s2) * q; }
+        else { const q = Math.min(0.5, (v - 0.94) * 0.9); r += (h0 - r) * q; g += (h1 - g) * q; bb += (h2 - bb) * q; }
+        const hl = nx * H0 + ny * H1 + nz * H2;
+        if (hl > 0.8) { const q2 = hl * hl, q4 = q2 * q2, q8 = q4 * q4, q = q8 * q8 * q8 * q2 * gloss * (under ? 0.4 : 1); r += (1 - r) * q; g += (1 - g) * q; bb += (1 - bb) * q; }
+        const i4 = k * 4;
+        out[i4] = r * 255; out[i4 + 1] = g * 255; out[i4 + 2] = bb * 255; if (out[i4 + 3] < 253) out[i4 + 3] = inset >= 0.5 ? 255 : (inset + 0.5) * 255;
+      }
+    }
+  }
+}
+
+export const newCanvas = (w, h) => (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }));
+// a finished drawing, to be stamped many times: as a bitmap (much faster) where there are such
+export const bitmapOf = (canvas) => (canvas.transferToImageBitmap ? canvas.transferToImageBitmap() : canvas);
+export const rgba = (c, a = 1) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
 
 // ---------------------------------------------------------------- colors
-// the leaves green on the dark page, autumn gold on the blue one; the wood
-// grey-brown, light enough to read on the near-black page. `real` holds the
-// realistic leaf's colors (OKLCH: lightness, chroma, hue); the rest is the
-// florilegium style's ramp
+// One palette, the same on the dark page and on the blue one (OKLCH: lightness, chroma, hue;
+// taken from photographs): lime buds, green leaves, leaves turning from green to yellow, and
+// clean gold ones (no spots, no browned edges). inner, mid, outer: from the stalk to the edge;
+// shadow: in the shade; high: in full light; rim: the thin edge; under: the underside
 const ok = (L, C, h) => oklchClamped(L, C, h);
-export function palette(theme) {
-  if (theme === 'light') {
-    const leafC = {
-      inner: ok(0.91, 0.14, 100), mid: ok(0.84, 0.16, 90), outer: ok(0.77, 0.16, 76),
-      shadow: ok(0.55, 0.12, 70), petiole: ok(0.8, 0.13, 96), vein: ok(0.62, 0.12, 72), edge: ok(0.52, 0.11, 60),
-      patch: ok(0.78, 0.15, 118), patches: [0, 3], spot: ok(0.5, 0.1, 55), spots: [1, 5],
-      edgeColor: ok(0.55, 0.11, 58), edgeTint: 0.75,
-      foldLight: 0.32, foldDark: 0.4, veinDark: 0.28, veinLight: 0.16, veinSpace: 0.0095, gloss: 0.16,
-    };
-    return {
-      real: {
-        leaf: leafC,
-        young: { ...leafC, inner: ok(0.93, 0.14, 104), mid: ok(0.88, 0.15, 98), outer: ok(0.83, 0.15, 90), spots: [0, 1], edgeTint: 0.3 },
-      },
-      leaf: new Ramp('#e3a612', { chroma: 1.25, L: [0.5, 0.975] }),
-      q: 0.5, young: 0.66,
-      veins: [14, 18], veinOp: 1.5,
-      // the bark, darker on the blue page so it stands against it
-      wood: {
-        lit: ok(0.56, 0.028, 68), shadow: ok(0.27, 0.02, 55), young: ok(0.52, 0.09, 108),
-        fissure: ok(0.2, 0.02, 50), lenticel: ok(0.7, 0.03, 75), rim: ok(0.18, 0.02, 50),
-        lichen: ok(0.62, 0.06, 128), pale: ok(0.66, 0.02, 80),
-        youngLit: ok(0.6, 0.08, 108), youngShadow: ok(0.32, 0.05, 100),
-        scale: ok(0.46, 0.07, 52), scaleDark: ok(0.24, 0.05, 45),
-      },
-    };
-  }
-  const leafC = {
-    inner: ok(0.76, 0.15, 124), mid: ok(0.64, 0.15, 134), outer: ok(0.57, 0.14, 139),
-    shadow: ok(0.38, 0.09, 142), petiole: ok(0.72, 0.13, 122), vein: ok(0.42, 0.1, 140), edge: ok(0.4, 0.09, 138),
-    patch: ok(0.78, 0.15, 116), patches: [0, 2], spot: ok(0.45, 0.07, 95), spots: [0, 1],
-    edgeColor: ok(0.62, 0.12, 108), edgeTint: 0.25,
-    foldLight: 0.3, foldDark: 0.45, veinDark: 0.26, veinLight: 0.13, veinSpace: 0.0095, gloss: 0.14,
-  };
-  return {
-    real: {
-      leaf: leafC,
-      young: { ...leafC, inner: ok(0.84, 0.15, 118), mid: ok(0.76, 0.16, 124), outer: ok(0.7, 0.16, 128), spots: [0, 0] },
+let PAL = null;
+export function palette() {
+  if (PAL) return PAL;
+  PAL = {
+    bud: {
+      inner: ok(0.88, 0.135, 114), mid: ok(0.82, 0.17, 117), outer: ok(0.785, 0.172, 119), shadow: ok(0.46, 0.115, 126), high: ok(0.95, 0.11, 110), rim: ok(0.91, 0.13, 113), under: ok(0.84, 0.13, 116),
+      petiole: ok(0.8, 0.145, 118), petioleDark: ok(0.56, 0.125, 123), gloss: 0.2,
     },
-    leaf: new Ramp('#4c9a2a'),
-    q: 0.5, young: 0.68,
-    veins: [14, 18], veinOp: 1.5,
-    // the bark, a light grey-brown so it reads on the near-black page
-    wood: {
-      lit: ok(0.72, 0.022, 75), shadow: ok(0.34, 0.018, 60), young: ok(0.62, 0.09, 110),
-      fissure: ok(0.27, 0.02, 55), lenticel: ok(0.82, 0.03, 80), rim: ok(0.24, 0.02, 55),
-      lichen: ok(0.74, 0.06, 128), pale: ok(0.8, 0.02, 85),
-      youngLit: ok(0.72, 0.08, 110), youngShadow: ok(0.4, 0.05, 104),
-      scale: ok(0.52, 0.07, 55), scaleDark: ok(0.3, 0.05, 48),
+    green: {
+      inner: ok(0.76, 0.15, 124), mid: ok(0.665, 0.152, 131), outer: ok(0.61, 0.145, 135), shadow: ok(0.345, 0.09, 141), high: ok(0.86, 0.145, 121), rim: ok(0.78, 0.14, 124), under: ok(0.7, 0.105, 128),
+      petiole: ok(0.75, 0.135, 119), petioleDark: ok(0.5, 0.11, 128), gloss: 0.17,
     },
+    turning: {
+      inner: ok(0.84, 0.15, 109), mid: ok(0.865, 0.168, 100), outer: ok(0.85, 0.17, 93), shadow: ok(0.6, 0.13, 103), high: ok(0.95, 0.125, 102), rim: ok(0.92, 0.14, 99), under: ok(0.85, 0.12, 102),
+      petiole: ok(0.82, 0.135, 110), petioleDark: ok(0.58, 0.115, 106), green: ok(0.625, 0.148, 129), gloss: 0.17,
+    },
+    gold: {
+      inner: ok(0.905, 0.145, 101), mid: ok(0.885, 0.168, 94), outer: ok(0.855, 0.17, 89), shadow: ok(0.7, 0.148, 80), high: ok(0.965, 0.1, 101), rim: ok(0.945, 0.12, 98), under: ok(0.89, 0.12, 95),
+      petiole: ok(0.87, 0.135, 98), petioleDark: ok(0.64, 0.12, 84), gloss: 0.18,
+    },
+    scale: { foot: ok(0.5, 0.085, 72), green: ok(0.73, 0.12, 116), pale: ok(0.86, 0.09, 112), cream: ok(0.93, 0.045, 102), shade: ok(0.42, 0.075, 100) },
   };
+  return PAL;
+}
+// the colors C on their way to the colors K, t of the way
+export function between(C, K, t) {
+  if (t <= 0) return C;
+  const out = { ...C };
+  for (const k of ['inner', 'mid', 'outer', 'shadow', 'high', 'rim', 'under', 'petiole', 'petioleDark']) out[k] = C[k].map((v, i) => lerp(v, K[k][i], t));
+  return out;
 }

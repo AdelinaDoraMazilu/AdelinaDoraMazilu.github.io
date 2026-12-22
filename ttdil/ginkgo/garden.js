@@ -1,12 +1,11 @@
 /*
- * garden.js: the ginkgo branch of "Things to do in life", laid out down the page
- * and grown as the page is scrolled: one spur shoot of leaves per goal, each
- * label beside its own leaves.
+ * garden.js: the ginkgo of "Things to do in life" on its page: a limb for every goal, its label
+ * over it, a title where each section starts, and the core written by the roots. The whole
+ * tree is painted at once, and shown at once: nothing moves, and nothing is left to be painted
+ * as the page is scrolled.
  *
- * The growth is ported from florilegium (https://github.com/kevinraymond/florilegium),
- * florilegium-grow.lua: a stem grows with a pointed tip, and a motif opens by
- * scaling through BLOOM (quick, then settling) to its full size. Here the branch's
- * drawn length follows the scroll instead of a timeline.
+ * Built on code ported from florilegium (https://github.com/kevinraymond/florilegium):
+ * see the other files here.
  *
  * Copyright (c) 2026 Kevin Raymond
  *
@@ -31,416 +30,231 @@
  * SOFTWARE.
  *
  * Credits, as florilegium gives them:
- *   mulberry32 (the plant's every random draw): Tommy Ettinger, 2017, public domain.
+ *   mulberry32 (the tree's every random draw): Tommy Ettinger, 2017, public domain.
  *   Oklab / OKLCH (its colors): Björn Ottosson, 2020, public domain.
  *
- * How it is built: the whole plant (branch.js) is computed in units of the
- * column's width, so it is the same branch at every width, only scaled. The bark
- * is painted in tiles down the page and each spur's leaves in their own canvas,
- * all lazily (near the viewport), in a worker where possible (worker.js), and
- * freed far from the viewport. The branch grows by revealing its tiles under a
- * clip with a pointed end. A theme change repaints the colors only; a resize lays
- * the same branch out again.
+ * How it is built: the labels are measured first, at the page's width and font size, and the
+ * tree (tree.js) is laid out round them, in units of the page's width; the same labels give
+ * the same tree, in both themes. The page is divided into tiles, bands across it from the
+ * tree's tip to the soil's end, and all of them are painted side by side by a crew of workers
+ * (worker.js; band.js paints a tile), then shown together, with the labels; only a device too
+ * slow for that shows what is on its screen first. Where there can be no workers they are
+ * painted here. A change of the window's width lays it all out again; the
+ * tree that is there stays until the new one is whole.
  */
 
-import { palette, paintMotif } from './ginkgo.js';
-import { P, plant, paintBark, stemW, pointAt, sAtY } from './branch.js';
+import { plant, STAGES, NARROW } from './tree.js';
+import { paintBand } from './band.js';
 
-const BLOOM = [0.25, 0.45, 0.62, 0.76, 0.87, 0.95, 1];   // florilegium-grow.lua
+const TALL = 450;              // a tile's height (device px), near enough
+const PIXELS = 75e6;           // the whole tree is painted in no more pixels than this
+const PATIENCE = 2000;         // where that takes longer than this (ms), it shows as soon as what is on the screen is painted
 
-// the column and the labels, between a 406 px and a 1707 px wide window
-// (the proportions of the page's earlier layout)
-const ANCHORS = {
-  406:  { colPct: 80, shiftPct: 2.5, boxPct: 35, labelLeft: 0.205, fontSize: 10 },
-  1707: { colPct: 57, shiftPct: 2.5, boxPct: 25, labelLeft: 0.245, fontSize: 15 },
-};
-const OPEN_DELAY = 120, BLOOM_MS = 900, YOUNG_MS = 650, LABEL_DELAY = 520;
+// ---------------------------------------------------------------- the crew
+// workers, as many as the processor has threads to spare, up to ten (more would only get in each
+// other's way), called at once, so they are ready when the labels have been measured. (None
+// where they cannot paint)
+function call() {
+  if (typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined') return [];
+  const n = Math.max(1, Math.min(10, (navigator.hardwareConcurrency || 4) - 2));
+  try {
+    return Array.from({ length: n }, () => {
+      const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+      w.onerror = () => { w.lost = true; };                    // (until paint() listens)
+      return w;
+    });
+  } catch { return []; }
+}
+let waiting = call();
 
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp01 = (t) => Math.max(0, Math.min(1, t));
+// how much work there is at the height y (seconds for a square as wide as the page, measured on
+// one laptop): more, the thicker the wood and the larger the leaves; at the foot most where the
+// roots are
+const WORK = { bud: 0.24, green: 0.34, turning: 0.47, gold: 0.62 };
+function workAt(g, y, foot) {
+  if (foot) return 0.55 + 1.35 * Math.exp(-(((y - g.foot.y - 0.07) / 0.14) ** 2));
+  return WORK[g.slots.filter((o) => o.kind === 'goal').reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a)).stage];
+}
 
 // ---------------------------------------------------------------- the garden
-export function growGarden(stack, goals) {
+// sections: [{ title, stage, checkboxes, goals: [{ desc, checked }] }], down the page; a
+// stage is one of tree.js's STAGES, or 'root' for the last (the core, which the roots write)
+export function growGarden(stack, sections) {
   if (!stack) return;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const theme = () => (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
-  const g = plant(goals.length);
-  let pal = palette(theme());
-  let L = null;                              // the layout in px (rebuilt on resize)
-  let grown = 0, target = 0;                 // the branch's drawn length and where it is going (units)
-  let raf = 0, last = 0;
-  const state = new Map();                   // node -> { t0, done }
-  const queue = new Set();
-  let paintVersion = 0;
+  const goals = sections.flatMap((s) => s.goals.map((goal) => ({ ...goal, box: s.checkboxes, stage: s.stage })));
+  const stages = sections.map((s) => ({ stage: s.stage, n: s.goals.length }));
+  let shown = null, coming = null;                               // the layout on the page, and the one being painted
 
-  // ------------------------------------------------ layout
   function config() {
-    const w = window.innerWidth;
-    const t = clamp01((w - 406) / (1707 - 406));
-    const out = {};
-    for (const k of Object.keys(ANCHORS[406])) out[k] = lerp(ANCHORS[406][k], ANCHORS[1707][k], t);
-    return out;
+    const vw = stack.clientWidth, W = Math.min(vw, 2400), narrow = W < 720;
+    // TUNE: the labels' size
+    return { vw, W, left: (vw - W) / 2, narrow, font: narrow ? 13.5 : Math.max(12.5, Math.min(18, W * 0.0098)) };
   }
-
-  function canvasAt(cls, x, y, w, h, z) {
-    const c = document.createElement('canvas');
-    c.className = cls;
-    c.setAttribute('aria-hidden', 'true');
-    Object.assign(c.style, {
-      position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px',
-      zIndex: String(z), pointerEvents: 'none', display: 'block',
-    });
-    stack.appendChild(c);
-    return c;
+  function el(tag, cls, parent, style = {}) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    Object.assign(e.style, style);
+    parent.appendChild(e);
+    return e;
   }
 
   function build() {
-    const cfg = config();
-    const vw = stack.clientWidth;
-    const W = vw * cfg.colPct / 100;
-    const left = (vw - W) / 2 - vw * cfg.shiftPct / 100;
-    const H = (g.pts[g.pts.length - 1][1] + 0.08) * W;
-    const X = (x) => left + x * W, Y = (y) => y * W;
+    if (coming) coming.leave();
+    const t0 = performance.now(), cfg = config(), W = cfg.W, layer = el('div', 'ginkgo is-growing', stack);
+    const crew = (waiting || call()).filter((w) => !w.lost); waiting = null;
 
-    gen++;
-    stack.innerHTML = '';
-    stack.style.position = 'relative';
-    stack.style.height = H + 'px';
-    L = { cfg, vw, W, left, H, X, Y, tiles: [], nodes: [], items: [] };
-
-    // the bark, in tiles (below every leaf)
-    g.tiles.forEach((t, k) => {
-      const c = canvasAt('ginkgo-bark', X(t.x0), Y(t.y0), (t.x1 - t.x0) * W, (t.y1 - t.y0) * W, 0);
-      c.style.visibility = 'hidden';
-      const v = { tile: k, t, canvas: c, wrap: c, painted: -1, cy: (t.y0 + t.y1) / 2, clip: 'hide' };
-      c.__item = v;
-      L.tiles.push(v);
+    // ------------------------------------------------ the labels and titles first, measured
+    // where they will stand: the tree grows round them
+    const wide = (stage) => (cfg.narrow ? NARROW : STAGES)[stage === 'root' ? 'gold' : stage].lab * W + 'px';
+    const labels = goals.map((goal) => {
+      if (goal.stage === 'root') return null;
+      const e = el('div', 'goal-overlay', layer, { width: 'max-content', maxWidth: wide(goal.stage), fontSize: cfg.font + 'px', left: '0px', top: '0px' });
+      if (goal.box) el('div', 'goal-checkbox' + (goal.checked ? ' checked' : ''), e);
+      el('div', 'goal-desc', e).textContent = goal.desc;
+      return e;
     });
-    // the leaves (above the bark; the lower clusters in front, by document order)
-    // and the labels (above every leaf)
-    for (const n of g.nodes) {
-      const b = n.box;
-      const wrap = document.createElement('div');
-      wrap.className = 'ginkgo-leaves';
-      wrap.setAttribute('aria-hidden', 'true');
-      Object.assign(wrap.style, {
-        position: 'absolute', left: X(n.ox + b.left) + 'px', top: Y(n.oy + b.top) + 'px',
-        width: (b.right - b.left) * W + 'px', height: (b.bottom - b.top) * W + 'px', zIndex: '1', pointerEvents: 'none',
-      });
-      const c = document.createElement('canvas');
-      c.setAttribute('aria-hidden', 'true');
-      Object.assign(c.style, {
-        width: '100%', height: '100%', display: 'block', opacity: '0',
-        transformOrigin: `${(-b.left / (b.right - b.left) * 100).toFixed(2)}% ${(-b.top / (b.bottom - b.top) * 100).toFixed(2)}%`,
-      });
-      wrap.appendChild(c);
-      stack.appendChild(wrap);
-      const v = { n, canvas: c, wrap, painted: -1, cy: n.oy };
-      wrap.__item = v;
-      if (n.goal !== undefined && goals[n.goal]) v.label = makeLabel(n, goals[n.goal], cfg);
-      L.nodes.push(v);
-    }
-    L.items = [...L.tiles, ...L.nodes];
-    observe();
-    reveal();
-    // what had grown before (a resize) stands at once
-    for (const v of L.nodes) {
-      const st = state.get(v.n);
-      if (st && st.done) showFinal(v);
-    }
-  }
+    const titles = sections.map((s) => {
+      const root = s.stage === 'root', e = el('div', root ? 'ginkgo-core' : 'ginkgo-title', layer, { width: 'max-content', maxWidth: wide(s.stage), left: '0px', top: '0px' });
+      el('h2', '', e).textContent = s.title;
+      // the core: the roots write it, so it is read from the wood (and here, for a screen reader)
+      if (root) el('p', 'visually-hidden', e).textContent = s.goals.map((q) => q.desc).join(' ');
+      return e;
+    });
+    // each as wide as its words (up to its stage's width, its lines balanced), and no wider after
+    const units = (px) => Math.round(px / W * 1e4) / 1e4, range = document.createRange();
+    const widthOf = (e, text) => {
+      range.selectNodeContents(text);
+      return units(Math.ceil(text.getBoundingClientRect().left - e.getBoundingClientRect().left + range.getBoundingClientRect().width) + 2);
+    };
+    const widths = labels.map((e) => (e ? widthOf(e, e.lastChild) : 0)), titleW = titles.map((e) => widthOf(e, e.firstChild));
+    labels.forEach((e, i) => { if (e) Object.assign(e.style, { width: widths[i] * W + 'px', maxWidth: '' }); });
+    titles.forEach((e, i) => Object.assign(e.style, { width: titleW[i] * W + 'px', maxWidth: '' }));
+    const heights = labels.map((e) => (e ? units(e.offsetHeight + 2) : 0)), titleH = titles.map((e) => units(e.offsetHeight));
+    const spec = { sections: stages, heights, widths, titleH, titleW, narrow: cfg.narrow };
+    for (const w of crew) w.postMessage({ spec });                // (they lay it out as well, meanwhile)
+    const g = plant(spec);
 
-  function makeLabel(n, goal, cfg) {
-    const { W, X, Y } = L;
-    const boxW = W * cfg.boxPct / 100;
-    const fx = n.x + n.side * P.labelDx;
-    const x = n.side > 0 ? X(fx) - P.labelRight * W : X(fx) - cfg.labelLeft * W;
-    const overlay = document.createElement('div');
-    overlay.className = 'goal-overlay is-waiting';
-    overlay.style.position = 'absolute';
-    overlay.style.top = Y(n.y + P.labelDy) + 'px';
-    overlay.style.left = x + 'px';
-    overlay.style.width = boxW + 'px';
-    overlay.style.fontSize = cfg.fontSize + 'px';
-    const checkbox = document.createElement('div');
-    checkbox.className = 'goal-checkbox' + (goal.checked ? ' checked' : '');
-    const desc = document.createElement('div');
-    desc.className = 'goal-desc';
-    desc.textContent = goal.desc;
-    overlay.appendChild(checkbox);
-    overlay.appendChild(desc);
-    stack.appendChild(overlay);
-    return overlay;
-  }
+    // ------------------------------------------------ the page: as tall as the tree; the tree
+    // on the screen's own pixels, so it is as sharp as it is painted
+    if (!shown) stack.style.height = Math.ceil(g.H * W) + 'px';
+    const box = stack.getBoundingClientRect(), page = document.documentElement;
+    const below = Math.max(0, page.scrollHeight - (box.bottom + scrollY)) / W;     // (the soil goes on to the page's end)
+    const unit = Math.min(W * Math.min(window.devicePixelRatio || 1, 2), Math.sqrt(PIXELS / (g.H + below))), k = unit / W;
+    const snap = (v) => Math.ceil(v * k - 1e-3) / k - v, left = cfg.left + snap(box.left + scrollX + cfg.left), top = snap(box.top + scrollY);
+    const place = (e, b) => Object.assign(e.style, { left: left + b.x0 * W + 'px', top: top + b.y0 * W + 'px' });
+    for (const b of g.labels) if (b) place(labels[b.goal], b);
+    for (const t of g.titles) { place(titles[t.section], t); titles[t.section].style.textAlign = t.align; }
 
-  // ------------------------------------------------ the branch growing
-  // Every tile is painted whole; what has grown shows under a clip: all of a tile
-  // above the growing end, which is rounded, as a shoot's is, nothing below it.
-  function reveal() {
-    if (!L) return;
-    const full = grown >= g.Ltot - 1e-9;
-    const R = stemW(grown, g.Ltot) / 2 * 1.15;
-    const [cx, cy, dx, dy] = pointAt(g, Math.max(0, grown - R));   // the rounded end's center
-    const nx = -dy, ny = dx;                                          // across the branch
-    const yt = cy + R;
-    for (const v of L.tiles) {
-      const t = v.t;
-      let clip;
-      if (full || t.y1 <= cy - R) clip = 'none';
-      else if (t.y0 >= yt + 0.002) clip = 'hide';
-      else {
-        // in the tile's px: everything above the end's center, then round its end
-        const W = L.W, px = (x, y) => `${((x - t.x0) * W).toFixed(1)}px ${((y - t.y0) * W).toFixed(1)}px`;
-        const arc = [];
-        for (let k = 0; k <= 10; k++) {
-          const a = Math.PI * (1 - k / 10);
-          arc.push(px(cx + (nx * Math.cos(a) + dx * Math.sin(a)) * R, cy + (ny * Math.cos(a) + dy * Math.sin(a)) * R));
-        }
-        const yL = Math.min(cy - ny * R, cy + ny * R);       // where the arc meets the sides
-        clip = `polygon(${px(t.x0, t.y0 - 1)}, ${px(t.x1, t.y0 - 1)}, ${px(t.x1, yL)}, ${arc.join(', ')}, ${px(t.x0, yL)})`;
-      }
-      if (clip === v.clip) continue;
-      v.clip = clip;
-      v.canvas.style.visibility = clip === 'hide' ? 'hidden' : 'visible';
-      v.canvas.style.clipPath = clip === 'none' || clip === 'hide' ? '' : clip;
+    // ------------------------------------------------ the tiles, in device pixels: bands across
+    // the tree, and a little past its sides, where a leaf may reach; at its foot, where there is
+    // more to paint, two side by side, across the window
+    const tiles = [], tall = Math.ceil((g.H + below) * unit), n = Math.max(1, Math.round(tall / TALL)), ground = (g.foot.y - 0.2) * unit;
+    const x0 = Math.floor((-cfg.left - box.left) / W * unit), x1 = Math.ceil((cfg.vw - cfg.left + page.clientWidth - box.right) / W * unit), mid = Math.round(unit / 2), past = Math.round(0.03 * unit);
+    for (let i = 0; i < n; i++) {
+      const y = Math.round(i * tall / n), h = Math.round((i + 1) * tall / n) - y, foot = y + h > ground;
+      for (const [a, b] of foot ? [[x0, mid], [mid, x1]] : [[Math.max(x0, -past), Math.min(x1, Math.ceil(unit) + past)]]) tiles.push({ id: tiles.length, x: a, y, w: b - a, h, work: workAt(g, (y + h / 2) / unit, foot) * (b - a) * h / unit ** 2, last: i === n - 1 });
     }
+    for (const t of tiles) {
+      t.rect = { x0: t.x / unit, x1: (t.x + t.w) / unit, y0: t.y / unit, y1: (t.y + t.h) / unit };
+      t.canvas = el('canvas', 'ginkgo-tile', layer, { left: left + t.x / k + 'px', top: top + t.y / k + 'px', width: t.w / k + 'px', height: t.h / k + 'px', zIndex: t.last ? '0' : '1' });
+      t.canvas.setAttribute('aria-hidden', 'true');
+    }
+
+    // ------------------------------------------------ and when they are painted, all of it shows
+    const job = { g, spec, cfg, unit, tiles, ms: {} }, now = () => Math.round(performance.now() - t0);
+    // how far off the screen a tile is (px): of each worker's, the nearest is painted first
+    const off = (t) => { const y = stack.getBoundingClientRect().top + top + t.y / k; return Math.max(0, y - innerHeight, -y - t.h / k); };
+    const show = () => {
+      if (coming !== job) return;
+      coming = null;
+      stack.style.height = Math.ceil(g.H * W) + 'px';
+      layer.classList.remove('is-growing');
+      if (shown) shown.leave();
+      shown = job; job.ms.shown = now();
+      stack.__ginkgo = job;                                      // (for a look from the console)
+    };
+    const check = (left) => {
+      if (!left || (now() > PATIENCE && tiles.every((t) => t.done || off(t) > innerHeight))) show();
+      if (!left) { clearTimeout(late); job.ms.painted = now(); stack.dataset.painted = 'whole'; }
+    };
+    const late = setTimeout(() => check(tiles.length), PATIENCE + 1);
+    const stop = paint(job, crew, off, check);
+    job.leave = () => { clearTimeout(late); stop(); layer.remove(); if (coming === job) coming = null; };
+    job.ms.laid = now();
+    coming = job;
+    delete stack.dataset.painted;
   }
 
   // ------------------------------------------------ painting
-  // Bark and leaves are painted in a worker (worker.js, on an OffscreenCanvas)
-  // where they can be: the main thread only draws the finished picture.
-  // Elsewhere they are painted here, a few milliseconds a frame.
-  const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
-  let worker = null, jobId = 0, gen = 0;
-  const pending = new Map();                 // job id -> { v, version, gen }
-  try {
-    if (typeof OffscreenCanvas !== 'undefined' && typeof Worker !== 'undefined') {
-      worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-      worker.onmessage = (e) => painted(e.data);
-      worker.onerror = () => noWorker();
-    }
-  } catch (e) { worker = null; }
-  function noWorker() {
-    if (!worker) return;
-    worker.terminate();
-    worker = null;
-    for (const { v } of pending.values()) { v.inflight = 0; enqueue(v); }
-    pending.clear();
-  }
-  function job(v) {
-    const d = dpr(), W = L.W;
-    if (v.t) {
-      const t = v.t;
-      return { kind: 'bark', tile: v.tile, nGoals: goals.length, unit: W * d,
-        w: Math.max(1, Math.round((t.x1 - t.x0) * W * d)), h: Math.max(1, Math.round((t.y1 - t.y0) * W * d)) };
-    }
-    const n = v.n, b = n.box;
-    return {
-      w: Math.max(1, Math.round((b.right - b.left) * W * d)), h: Math.max(1, Math.round((b.bottom - b.top) * W * d)),
-      kind: n.kind, seed: n.seed, ox: -b.left * W * d, oy: -b.top * W * d, unit: n.unit * W * d, side: n.side, turn: n.turn,
+  // Each worker has a run of neighbouring tiles (they have leaves in common, which it draws
+  // once), and when it is through with it, takes over from the one with the most still to do.
+  // off(tile): how far away it is; done(left): called for every tile, with how many are left.
+  // Returns how to stop it.
+  function paint({ g, unit, tiles }, crew, off, done) {
+    let left = tiles.length, gone = false;
+    const dismiss = () => { for (const w of crew.splice(0)) w.terminate(); };
+    const put = (t, bmp) => {
+      const { canvas } = t;
+      canvas.width = t.w; canvas.height = t.h;
+      const c = canvas.getContext('bitmaprenderer');
+      if (c) c.transferFromImageBitmap(bmp); else { canvas.getContext('2d').drawImage(bmp, 0, 0); bmp.close(); }
+      finished(t);
     };
-  }
-  function show(v, w, h, draw) {
-    const c = v.canvas;
-    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const ctx = c.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, w, h);
-    draw(ctx);
-  }
-  // here, now
-  function paint(v) {
-    const j = job(v);
-    show(v, j.w, j.h, (ctx) => {
-      if (j.kind === 'bark') paintBark(ctx, { g, k: j.tile, pal, unit: j.unit });
-      else paintMotif(ctx, { ...j, pal });
-    });
-    v.painted = paintVersion;
-    v.inflight = 0;
-    queue.delete(v);
-  }
-  // in the worker
-  function send(v) {
-    const id = ++jobId;
-    pending.set(id, { v, version: paintVersion, gen });
-    v.inflight = id;
-    queue.delete(v);
-    worker.postMessage({ id, theme: theme(), ...job(v) });
-  }
-  function painted({ id, bmp, error }) {
-    const p = pending.get(id);
-    pending.delete(id);
-    if (error) { if (bmp) bmp.close(); noWorker(); return; }
-    if (!p || p.gen !== gen || p.v.inflight !== id) { if (bmp) bmp.close(); schedule(); return; }
-    const v = p.v;
-    v.inflight = 0;
-    show(v, bmp.width, bmp.height, (ctx) => ctx.drawImage(bmp, 0, 0));
-    bmp.close();
-    v.painted = p.version;
-    if (p.version !== paintVersion) queue.add(v);   // the theme changed meanwhile
-    schedule();
-  }
-  function free(v) {
-    v.canvas.width = 0; v.canvas.height = 0;
-    v.painted = -1;
-    v.inflight = 0;
-    queue.delete(v);
-  }
-  // paint what is queued, nearest the viewport first: in the worker a few at a
-  // time (so the nearest always go first), here a few milliseconds a frame
-  let painting = 0;
-  function schedule() { if (!painting && queue.size) painting = requestAnimationFrame(pump); }
-  function pump() {
-    painting = 0;
-    if (!queue.size || !L) return;
-    const t0 = performance.now();
-    const mid = window.scrollY + innerHeight / 2 - stackTop();
-    const list = [...queue].sort((a, b) => Math.abs(L.Y(a.cy) - mid) - Math.abs(L.Y(b.cy) - mid));
-    for (const v of list) {
-      if (worker) {
-        if (pending.size >= 3) break;
-        send(v);
-      } else {
-        paint(v);
-        if (performance.now() - t0 > 6) break;
-      }
+    const finished = (t) => { t.done = true; if (!--left) dismiss(); done(left); };
+
+    // here, one after the other, the page kept awake in between
+    const here = () => {
+      const t = tiles.filter((q) => !q.done).sort((a, b) => off(a) - off(b))[0];
+      if (gone || !t) return;
+      t.canvas.width = t.w; t.canvas.height = t.h;
+      paintBand(t.canvas.getContext('2d', { willReadFrequently: true }), { g, rect: t.rect, unit });
+      finished(t);
+      setTimeout(here);
+    };
+
+    // each worker: its run of tiles still to do, and the one it is at
+    const hands = crew.map((w) => ({ w, run: [], at: null })), toDo = (h) => h.run.reduce((a, t) => a + t.work, 0);
+    const total = tiles.reduce((a, t) => a + t.work, 0);
+    let sum = 0;
+    for (const t of tiles) { hands[Math.min(hands.length - 1, Math.floor((sum + t.work / 2) / total * hands.length))]?.run.push(t); sum += t.work; }
+    const next = (h) => {
+      h.at = h.run.length ? h.run.shift() : hands.reduce((a, b) => (toDo(b) > toDo(a) ? b : a)).run.pop();
+      if (h.at) h.w.postMessage({ id: h.at.id, rect: h.at.rect, w: h.at.w, h: h.at.h, unit });
+    };
+    // one that fails is sent off, and the others do what it had to; if none is left, the rest is
+    // painted here
+    const lose = (h, why) => {
+      if (!crew.includes(h.w)) return;
+      console.warn('ginkgo: a worker failed: ' + why);
+      h.w.terminate(); crew.splice(crew.indexOf(h.w), 1);
+      if (h.at) h.run.unshift(h.at);
+      h.at = null;
+      if (!crew.length) here(); else for (const o of hands) if (!o.at && crew.includes(o.w)) next(o);
+    };
+    for (const h of hands) {
+      const far = new Map(h.run.map((t) => [t, off(t)]));
+      h.run.sort((a, b) => far.get(a) - far.get(b));
+      h.w.onmessage = ({ data: { id, bmp, error } }) => {
+        if (!crew.includes(h.w)) return;                         // (sent off meanwhile)
+        if (error) { lose(h, error); return; }
+        put(tiles[id], bmp); next(h);
+      };
+      h.w.onerror = (e) => lose(h, e.message || 'it could not start');
     }
-    if (!worker) schedule();
-  }
-  function enqueue(v) {
-    if (v.painted === paintVersion) return;
-    if (v.inflight && pending.get(v.inflight)?.version === paintVersion) return;
-    queue.add(v);
-    schedule();
-  }
-
-  let near = null, far = null;
-  function observe() {
-    if (near) near.disconnect();
-    if (far) far.disconnect();
-    near = new IntersectionObserver((es) => {
-      for (const e of es) if (e.isIntersecting) enqueue(e.target.__item);
-    }, { rootMargin: '100% 0px' });
-    far = new IntersectionObserver((es) => {
-      for (const e of es) {
-        const v = e.target.__item;
-        if (!e.isIntersecting && (v.painted !== -1 || v.inflight)) free(v);
-      }
-    }, { rootMargin: '300% 0px' });
-    for (const v of L.items) { near.observe(v.wrap); far.observe(v.wrap); }
-  }
-
-  // ------------------------------------------------ growth
-  const stackTop = () => stack.getBoundingClientRect().top + window.scrollY;
-  function aim() {
-    if (!L) return;
-    const bottom = window.scrollY + innerHeight * 1.12 - stackTop();
-    target = Math.max(target, sAtY(g, bottom / L.W));
-    kick();
-  }
-  function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-
-  const opens = (n) => (n.kind === 'cluster' ? BLOOM_MS : YOUNG_MS);
-  function trigger(v, now) {
-    const n = v.n;
-    const st = { t0: now, done: false, delay: OPEN_DELAY };
-    state.set(n, st);
-    const turn0 = (n.kind === 'cluster' ? 14 : 8) * (n.side || 1);
-    v.canvas.style.opacity = '1';
-    v.anim = v.canvas.animate(BLOOM.map((s, k) => ({
-      transform: `rotate(${(turn0 * (1 - (s - 0.25) / 0.75)).toFixed(2)}deg) scale(${s})`,
-      opacity: k === 0 ? 0 : 1,
-    })), { duration: opens(n), delay: st.delay, easing: 'linear', fill: 'backwards' });
-    if (v.label) setTimeout(() => v.label.classList.remove('is-waiting'), st.delay + LABEL_DELAY);
-  }
-  function showFinal(v) {
-    state.set(v.n, { t0: 0, done: true });
-    if (v.anim) { v.anim.cancel(); v.anim = null; }
-    v.canvas.style.opacity = '1';
-    if (v.label) v.label.classList.remove('is-waiting');
-    enqueue(v);
-  }
-
-  function frame(now) {
-    raf = 0;
-    if (!L) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    let busy = false;
-    if (grown < target) {
-      // about a screen a second, faster when far behind
-      const speed = Math.max(innerHeight / L.W * 0.9, (target - grown) * 3.5);
-      grown = Math.min(target, grown + speed * dt);
-      reveal();
-      busy = true;
-    }
-    // a spur's leaves open once the branch has reached it and they are in view
-    const viewBottom = window.scrollY + innerHeight * 0.95 - stackTop();
-    const viewTop = window.scrollY - stackTop();
-    for (const v of L.nodes) {
-      const n = v.n;
-      let st = state.get(n);
-      if (!st) {
-        if (grown < n.s) continue;
-        if (L.Y(n.oy) > viewBottom) continue;
-        if (L.Y(n.oy + n.box.bottom) < viewTop) { showFinal(v); continue; }   // passed while out of sight
-        // it opens once painted: the paint queue's few milliseconds a frame, never a long frame here
-        if (v.painted !== paintVersion) { enqueue(v); busy = true; continue; }
-        trigger(v, now);
-        st = state.get(n);
-      }
-      if (!st.done) {
-        if (now - st.t0 > st.delay + opens(n)) { st.done = true; v.anim = null; } else busy = true;
-      }
-    }
-    if (busy || grown < target) raf = requestAnimationFrame(frame);
-  }
-
-  // ------------------------------------------------ everything at once (reduced motion)
-  function finish() {
-    grown = target = g.Ltot;
-    reveal();
-    for (const v of L.nodes) showFinal(v);
+    for (const h of hands) next(h);
+    if (!crew.length) setTimeout(here);
+    return () => { gone = true; dismiss(); };
   }
 
   // ------------------------------------------------ events
-  let resizeT = 0, lastW = window.innerWidth;
-  function onResize() {
-    clearTimeout(resizeT);
-    resizeT = setTimeout(() => {
-      if (window.innerWidth === lastW && L) { aim(); return; }
-      lastW = window.innerWidth;
-      queue.clear();
-      build();
-      if (reduced.matches) finish(); else aim();
-    }, 180);
-  }
-  function onTheme() {
-    pal = palette(theme());
-    paintVersion++;
-    if (!L) return;
-    // repaint what is painted, the nearest first (in the worker, or here: what is
-    // on screen at once, the rest as the queue gets to it)
-    for (const v of L.items) {
-      if (v.painted === -1 && !v.inflight) continue;
-      const r = v.wrap.getBoundingClientRect();
-      if (!worker && r.bottom > 0 && r.top < innerHeight) paint(v);
-      else enqueue(v);
-    }
-  }
-
-  function start() {
-    pal = palette(theme());
-    build();
-    if (reduced.matches) finish(); else aim();
-    window.addEventListener('scroll', aim, { passive: true });
-    window.addEventListener('resize', onResize);
-    new MutationObserver((ms) => { if (ms.some((m) => m.attributeName === 'data-theme')) onTheme(); })
-      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    reduced.addEventListener?.('change', () => { if (reduced.matches) finish(); });
-  }
-  // after /scripts.js has set the theme (it does so on DOMContentLoaded)
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(start));
-  else requestAnimationFrame(start);
+  let resizing = 0, was = '';
+  const size = () => stack.clientWidth + ' ' + window.devicePixelRatio;
+  const start = () => {
+    was = size(); build();
+    window.addEventListener('resize', () => {
+      clearTimeout(resizing);
+      resizing = setTimeout(() => { if (size() !== was) { was = size(); build(); } }, 180);
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 }

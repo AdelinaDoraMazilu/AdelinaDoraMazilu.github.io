@@ -1,7 +1,7 @@
 /*
- * worker.js: paints the ginkgo's leaves and bark off the main thread, on an OffscreenCanvas,
- * and hands back the finished picture (an ImageBitmap), so painting never holds up
- * scrolling. garden.js falls back to painting on the main thread where this cannot run.
+ * worker.js: one of the crew that paints the ginkgo of "Things to do in life" (garden.js): it
+ * lays out the same tree as the page, from the same labels, and paints the tiles it is given,
+ * each on an OffscreenCanvas, handing back the finished picture (an ImageBitmap).
  *
  * Part of the ginkgo of "Things to do in life", built on code ported from
  * florilegium (https://github.com/kevinraymond/florilegium).
@@ -33,25 +33,19 @@
  *   Oklab / OKLCH: Björn Ottosson, 2020, public domain.
  */
 
-import { palette, paintMotif } from './ginkgo.js';
-import { plant, paintBark } from './branch.js';
+import { plant } from './tree.js';
+import { paintBand } from './band.js';
 
-const palettes = {}, plants = {};
-
-self.onmessage = (e) => {
-  const { id, theme, w, h, ...job } = e.data;
+let g = null;                                                // the tree
+self.onmessage = ({ data: { spec, id, rect, w, h, unit } }) => {
   try {
-    const pal = palettes[theme] || (palettes[theme] = palette(theme));
-    const canvas = new OffscreenCanvas(w, h);
-    const ctx = canvas.getContext('2d');
+    if (spec) { g = plant(spec); return; }
+    const canvas = new OffscreenCanvas(w, h), ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('no 2d context on OffscreenCanvas');
-    if (job.kind === 'bark') {
-      const g = plants[job.nGoals] || (plants[job.nGoals] = plant(job.nGoals));   // the same branch as the page's
-      paintBark(ctx, { g, k: job.tile, pal, unit: job.unit });
-    } else paintMotif(ctx, { ...job, pal });
+    paintBand(ctx, { g, rect, unit });
     const bmp = canvas.transferToImageBitmap();
     self.postMessage({ id, bmp }, [bmp]);
   } catch (err) {
-    self.postMessage({ id, error: String(err && err.message || err) });
+    self.postMessage({ id, error: String((err && err.stack) || err) });
   }
 };

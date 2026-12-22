@@ -7,9 +7,22 @@
   <title>Things to do in life - Adelina Mazilu</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/ttdil/ttdil_style.css">
+  <!-- the ginkgo's modules, fetched all at once (each would else wait for the one that asks for it) -->
+  <link rel="modulepreload" href="/ttdil/ginkgo/garden.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/tree.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/roots.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/hershey.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/band.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/leaves.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ginkgo.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/fruit.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/wood.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ground.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/geom.js">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ink.js">
   <script src="/scripts.js" defer></script>
 </head>
-<body style="padding-bottom: 60px;">
+<body style="padding-bottom: 0;">
 
   <div class="ttdil-intro">
     This is a list of goals I would like to achieve or things I would like to do during my lifetime
@@ -24,62 +37,127 @@
 
   <script>
     /* ================================================================
-       GOALS  (id 0–45)
+       GOALS, in five sections down the tree.
+       Done with one? Change its  checked: false  to  checked: true
+       (only the first two sections have checkboxes).
        ================================================================ */
-    const goals = [
-      { id: 0,  desc: "Finish my Bachelor's degree",                                 checked: false },
-      { id: 1,  desc: "Work a job that I like before starting my Master's degree",   checked: true },
-      { id: 2,  desc: "Continue to have a positive outlook on life",                 checked: true  },
-      { id: 3,  desc: "Become a Teaching Assistant",                                 checked: true },
-      { id: 4,  desc: "Get a PhD",                                                   checked: false },
-      { id: 5,  desc: "Lecture at a university",                                     checked: false },
-      { id: 6,  desc: "Continue to be happy",                                        checked: true },
-      { id: 7,  desc: "Get married to the right person for me",                      checked: false },
-      { id: 8,  desc: "Make an ML/RL application in aviation project",               checked: false },
-      { id: 9,  desc: "Stay close with my family",                                   checked: true  },
-      { id: 10, desc: "Keep and cherish the friendships I have",                     checked: true  },
-      { id: 11, desc: "Visit Peru",                                                  checked: false },
-      { id: 12, desc: "Visit Kyoto",                                                 checked: false },
-      { id: 13, desc: "Visit Rio de Janeiro",                                        checked: false },
-      { id: 14, desc: "Take a tour around Iceland",                                  checked: false },
-      { id: 15, desc: "Hike in the Himalayas",                                       checked: false },
-      { id: 16, desc: "Hike in the Andes",                                           checked: false },
-      { id: 17, desc: "Conquer Kilimanjaro",                                         checked: false },
-      { id: 18, desc: "Conquer Mont Blanc",                                          checked: false },
-      { id: 19, desc: "Thru-hike the entire Carpathians",                            checked: false },
-      { id: 20, desc: "Learn German to level C1",                                    checked: false },
-      { id: 21, desc: "Learn Spanish to level C1",                                   checked: false },
-      { id: 22, desc: "Live in Switzerland for at least a year",                     checked: false },
-      { id: 23, desc: "Write the libretto for an opera",                             checked: false },
-      { id: 24, desc: "Make 10 vintage inspired pieces of clothing for myself",      checked: false  },
-      { id: 25, desc: "Do a planche push up",                                        checked: false },
-      { id: 26, desc: "Finish an Ironman",                                           checked: false },
-      { id: 27, desc: "Finish a semi-marathon",                                      checked: false },
-      { id: 28, desc: "Complete the Tour de France femme",                           checked: false },
-      { id: 29, desc: "Learn to cook 15 dishes from Japan",                          checked: false },
-      { id: 30, desc: "Learn to cook 10 dishes from China",                          checked: false },
-      { id: 31, desc: "Learn to cook 5 dishes from India",                           checked: false },
-      { id: 32, desc: "Learn to cook 5 dishes from the Middle East",                 checked: false },
-      { id: 33, desc: "Learn to cook 5 dishes from South America",                   checked: false },
-      { id: 34, desc: "Improve my Sushi making skills",                              checked: true  },
-      { id: 35, desc: "Be regarded as the best cook in my family after my grandma",  checked: true  },
-      { id: 36, desc: "Write a book on woodworking for scouts",                      checked: false },
-      { id: 37, desc: "Become a mentor for woodwork for scouts",                     checked: false },
-      { id: 38, desc: "Develop my photography skills",                               checked: true  },
-      { id: 39, desc: "Get a full frame camera and super telephoto lens",            checked: false },
-      { id: 40, desc: "Learn to play 5 folk songs on the guitar",                    checked: false },
-      { id: 41, desc: "Learn to play 5 classical songs on the violin",               checked: false },
-      { id: 42, desc: "Do a 2000km bike trip around Europe",                         checked: false },
-      { id: 43, desc: "Start a YouTube channel on MLOps explained",                  checked: false },
-      { id: 44, desc: "Get a piloting licence & fly at mach 1.5",                    checked: false },
-      { id: 45, desc: "Speak in a session of the EU parliament",                     checked: false },
-      { id: 46, desc: "Be as articulate as Grant Sanderson",                         checked: false },
+    const sections = [
+      { // buds on a thin stem
+        title: "Nice things to do", stage: "bud", checkboxes: true,
+        goals: [
+          { desc: "Finish my Bachelor's degree in January 2027",                                 checked: false },
+          { desc: "Make a fun game for Demo day for AI Engineering",                             checked: false },
+          { desc: "Make an ML/RL application in aviation project",                               checked: false },
+          { desc: "Fill my website with useful things",                                          checked: false },
+          { desc: "Take a month long trip in South America",                                     checked: false },
+          { desc: "Visit Japan and its historical places",                                       checked: false },
+          { desc: "Go to Reynisfjara and the blue lagoon in Iceland",                            checked: false },
+          { desc: "Hike in the Himalayas",                                                       checked: false },
+          { desc: "Hike in the Andes",                                                           checked: false },
+          { desc: "Conquer Mont Blanc",                                                          checked: false },
+          { desc: "Visit Tibet",                                                                 checked: false },
+          { desc: "Live in Switzerland for at least a year",                                     checked: false },
+          { desc: "Write the libretto for an opera",                                             checked: false },
+          { desc: "Write and publish a volume of poetry",                                        checked: false },
+          { desc: "Make 10 vintage inspired pieces of clothing for myself",                      checked: false },
+          { desc: "Do a planche push up",                                                        checked: false },
+          { desc: "Finish an Ironman",                                                           checked: false },
+          { desc: "Finish a semi-marathon",                                                      checked: false },
+          { desc: "Learn to cook 15 dishes from Japan",                                          checked: false },
+          { desc: "Learn to cook 10 dishes from China",                                          checked: false },
+          { desc: "Learn to cook 5 dishes from India",                                           checked: false },
+          { desc: "Learn to cook 5 dishes from the Middle East",                                 checked: false },
+          { desc: "Make the best Sarmale",                                                       checked: false },
+          { desc: "Get a full frame camera and super telephoto lens",                            checked: false },
+          { desc: "Learn to play 5 folk songs on the guitar",                                    checked: false },
+          { desc: "Learn to play 5 classical songs on the violin",                               checked: false },
+          { desc: "Speak in a session of the EU parliament",                                     checked: false },
+        ],
+      },
+      { // green leaves and young fruit on a medium stem
+        title: "Wishes", stage: "green", checkboxes: true,
+        goals: [
+          { desc: "Work a job that I like before starting my Master's degree",                   checked: true },
+          { desc: "Finish a Master's degree",                                                    checked: false },
+          { desc: "Get a PhD",                                                                   checked: false },
+          { desc: "Become a Teaching Assistant",                                                 checked: true },
+          { desc: "Lecture at a university",                                                     checked: false },
+          { desc: "Be as articulate as Grant Sanderson or Taylor Swift",                         checked: false },
+          { desc: "Thru-hike the Romanian Carpathians (from Putna to Prisăcina)",                checked: false },
+          { desc: "Learn German to level C1",                                                    checked: false },
+          { desc: "Learn Spanish to level C1",                                                   checked: false },
+          { desc: "Complete the Tour de France femme",                                           checked: false },
+          { desc: "Make my website reflect who I am",                                            checked: false },
+          { desc: "Be regarded as the best cook in my family after my grandma",                  checked: true },
+          { desc: "Write a book on woodworking for scouts",                                      checked: false },
+          { desc: "Become a mentor for scouts",                                                  checked: false },
+          { desc: "Call or meet with my friends at least once a month",                          checked: false },
+          { desc: "Develop amazing photography skills",                                          checked: false },
+          { desc: "Do a 2000km bike trip around Europe",                                         checked: false },
+          { desc: "Start a YouTube channel on MLOps explained",                                  checked: false },
+          { desc: "TA the AI Engineering and Software Engineering courses until my PhD",         checked: false },
+          { desc: "Be the lecturer for the AI Engineering course as PhD student",                checked: false },
+          { desc: "Get a piloting license & fly at mach 1.5",                                    checked: false },
+          { desc: "Get into reading as a hobby",                                                 checked: false },
+          { desc: "Meet and talk with the Pope",                                                 checked: false },
+        ],
+      },
+      { // yellow-green leaves and ripe fruit on a thick stem
+        title: "Aspirations and goals", stage: "turning", checkboxes: false,
+        goals: [
+          { desc: "Have a positive yet realistic outlook on life" },
+          { desc: "Be great at communicating" },
+          { desc: "Get married to the person who is right for me" },
+          { desc: "Stay with the right person for the rest of my life" },
+          { desc: "Have children and raise them well" },
+          { desc: "Keep good self control" },
+          { desc: "Have amazing self-control" },
+          { desc: "Be great at reading people" },
+          { desc: "See straight trough bullshit" },
+          { desc: "Become a teacher/professor" },
+          { desc: "Be a good educator" },
+          { desc: "Stay close with my family" },
+          { desc: "Keep the true friendships I have" },
+          { desc: "Live in a sustainable way" },
+          { desc: "Become a mentor to people" },
+          { desc: "Always thank people for the good they do to me" },
+          { desc: "Help those in need when I can" },
+          { desc: "Keep practicing the scouting way of life for the rest of my days" },
+          { desc: "Keep & cherish those who have been there for me" },
+          { desc: "Keep my resilience" },
+          { desc: "Continue to be perseverant" },
+          { desc: "Be calm" },
+          { desc: "Do my best in any situation" },
+          { desc: "Find meaning in what I do" },
+        ],
+      },
+      { // yellow leaves and old fruit on a very thick stem
+        title: "Pillars", stage: "gold", checkboxes: false,
+        goals: [
+          { desc: "Keep my peace" },
+          { desc: "Keep my happiness" },
+          { desc: "Keep on being kind" },
+          { desc: "Stay humble and be grateful" },
+          { desc: "Continuously improve my energy" },
+          { desc: "Use my strength in the service of those who don't have it" },
+          { desc: "Keep clear alignment between my actions and my values" },
+          { desc: "Keep clear alignment between my words and my intentions" },
+          { desc: "Keep my thoughts in accordance to what is right to do" },
+          { desc: "Remain faithful to and trust God" },
+        ],
+      },
+      { // the root
+        title: "Core", stage: "root", checkboxes: false,
+        goals: [
+          { desc: "Fulfill my purpose to the best of my ability" },
+        ],
+      },
     ];
   </script>
-  <!-- the ginkgo branch: drawn in the browser, in the hand of florilegium (see /ttdil/ginkgo/) -->
+  <!-- the ginkgo: drawn in the browser, from its buds to its root (see /ttdil/ginkgo/) -->
   <script type="module">
     import { growGarden } from '/ttdil/ginkgo/garden.js';
-    growGarden(document.getElementById('stemStack'), goals);
+    growGarden(document.getElementById('stemStack'), sections);
   </script>
 </body>
 </html>
