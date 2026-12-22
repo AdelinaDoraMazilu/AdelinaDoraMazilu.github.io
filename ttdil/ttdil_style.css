@@ -28,15 +28,11 @@
   font-family: system-ui, sans-serif;
   font-size: 1.2rem;
   font-weight: 600;
-  color: #659fdf;
+  color: #ffffff;
   max-width: 800px;
   margin: 0 auto;
   margin-top: 1rem;
   line-height: 1.4;
-}
-
-[data-theme="light"] .ttdil-subintro {
-  color: #ffffff;
 }
 
 
@@ -166,12 +162,9 @@ html {
   line-height: 1.45;
   min-width: 0;
   text-wrap: balance;
-  color: #659fdf;        /* TUNE: goal text colour (dark mode) */
+  color: #ffffff;        /* TUNE: goal text colour (dark mode) */
 }
 
-[data-theme="light"] .goal-desc {
-  color: #ffffff;
-}
 
 .goal-checkbox {
   width: 1.3em;          /* TUNE: checkbox size */
