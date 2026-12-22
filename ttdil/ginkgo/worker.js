@@ -1,7 +1,8 @@
 /*
- * worker.js: one of the crew that paints the ginkgo of "Things to do in life" (garden.js): it
- * lays out the same tree as the page, from the same labels, and paints the tiles it is given,
- * each on an OffscreenCanvas, handing back the finished picture (an ImageBitmap).
+ * worker.js: one of the crew that paints the ginkgo of "Things to do in life" (crew.js,
+ * garden.js): it lays out the same tree as the page, from the same labels, says that it is ready,
+ * and paints the tiles it is given, each on an OffscreenCanvas, handing back the finished picture
+ * (an ImageBitmap).
  *
  * Part of the ginkgo of "Things to do in life", built on code ported from
  * florilegium (https://github.com/kevinraymond/florilegium).
@@ -33,13 +34,13 @@
  *   Oklab / OKLCH: Björn Ottosson, 2020, public domain.
  */
 
-import { plant } from './tree.js';
-import { paintBand } from './band.js';
+import { plant } from './tree.js?v=2';
+import { paintBand } from './band.js?v=2';
 
 let g = null;                                                // the tree
 self.onmessage = ({ data: { spec, id, rect, w, h, unit } }) => {
   try {
-    if (spec) { g = plant(spec); return; }
+    if (spec) { g = plant(spec); self.postMessage({ ready: true }); return; }
     const canvas = new OffscreenCanvas(w, h), ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('no 2d context on OffscreenCanvas');
     paintBand(ctx, { g, rect, unit });

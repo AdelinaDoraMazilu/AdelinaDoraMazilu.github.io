@@ -37,35 +37,22 @@
  * tree (tree.js) is laid out round them, in units of the page's width; the same labels give
  * the same tree, in both themes. The page is divided into tiles, bands across it from the
  * tree's tip to the soil's end, and all of them are painted side by side by a crew of workers
- * (worker.js; band.js paints a tile), then shown together, with the labels; only a device too
- * slow for that shows what is on its screen first. Where there can be no workers they are
- * painted here. A change of the window's width lays it all out again; the
- * tree that is there stays until the new one is whole.
+ * (crew.js, worker.js; band.js paints a tile), then shown together, with the labels. Where that
+ * takes too long, what is on the screen, and a screen further, shows first, and the rest as it
+ * is painted, wherever the page is scrolled to before anything else. Where there can be no
+ * workers the tiles are painted here. A change of the window's width lays it all out again; the
+ * tree that is there stays until the new one shows.
  */
 
-import { plant, STAGES, NARROW } from './tree.js';
-import { paintBand } from './band.js';
+import { plant, STAGES, NARROW } from './tree.js?v=2';
+import { paintBand } from './band.js?v=2';
+import { call, first } from './crew.js?v=2';
 
 const TALL = 450;              // a tile's height (device px), near enough
 const PIXELS = 75e6;           // the whole tree is painted in no more pixels than this
-const PATIENCE = 2000;         // where that takes longer than this (ms), it shows as soon as what is on the screen is painted
+const PATIENCE = 1500;         // the tree shows as a whole, or this long after the click that opened the page (ms), as soon as what is on the screen is painted
 
-// ---------------------------------------------------------------- the crew
-// workers, as many as the processor has threads to spare, up to ten (more would only get in each
-// other's way), called at once, so they are ready when the labels have been measured. (None
-// where they cannot paint)
-function call() {
-  if (typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined') return [];
-  const n = Math.max(1, Math.min(10, (navigator.hardwareConcurrency || 4) - 2));
-  try {
-    return Array.from({ length: n }, () => {
-      const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-      w.onerror = () => { w.lost = true; };                    // (until paint() listens)
-      return w;
-    });
-  } catch { return []; }
-}
-let waiting = call();
+let waiting = first;           // the crew, called while the page was still loading
 
 // how much work there is at the height y (seconds for a square as wide as the page, measured on
 // one laptop): more, the thicker the wood and the larger the leaves; at the foot most where the
@@ -100,7 +87,7 @@ export function growGarden(stack, sections) {
 
   function build() {
     if (coming) coming.leave();
-    const t0 = performance.now(), cfg = config(), W = cfg.W, layer = el('div', 'ginkgo is-growing', stack);
+    const t0 = shown ? performance.now() : 0, cfg = config(), W = cfg.W, layer = el('div', 'ginkgo is-growing', stack);
     const crew = (waiting || call()).filter((w) => !w.lost); waiting = null;
 
     // ------------------------------------------------ the labels and titles first, measured
@@ -177,7 +164,7 @@ export function growGarden(stack, sections) {
       if (!left || (now() > PATIENCE && tiles.every((t) => t.done || off(t) > innerHeight))) show();
       if (!left) { clearTimeout(late); job.ms.painted = now(); stack.dataset.painted = 'whole'; }
     };
-    const late = setTimeout(() => check(tiles.length), PATIENCE + 1);
+    const late = setTimeout(() => check(tiles.length), Math.max(0, PATIENCE - now()) + 1);
     const stop = paint(job, crew, off, check);
     job.leave = () => { clearTimeout(late); stop(); layer.remove(); if (coming === job) coming = null; };
     job.ms.laid = now();
@@ -186,8 +173,10 @@ export function growGarden(stack, sections) {
   }
 
   // ------------------------------------------------ painting
-  // Each worker has a run of neighbouring tiles (they have leaves in common, which it draws
-  // once), and when it is through with it, takes over from the one with the most still to do.
+  // A worker asks for a tile when it is ready, and again each time it has painted one. What is on
+  // the screen comes first, and a screen further; then each has its own run of neighbouring
+  // tiles (they have leaves in common, which it draws once), and when it is through with it, takes
+  // over from the one with the most still to do.
   // off(tile): how far away it is; done(left): called for every tile, with how many are left.
   // Returns how to stop it.
   function paint({ g, unit, tiles }, crew, off, done) {
@@ -212,13 +201,16 @@ export function growGarden(stack, sections) {
       setTimeout(here);
     };
 
-    // each worker: its run of tiles still to do, and the one it is at
-    const hands = crew.map((w) => ({ w, run: [], at: null })), toDo = (h) => h.run.reduce((a, t) => a + t.work, 0);
-    const total = tiles.reduce((a, t) => a + t.work, 0);
+    // each worker: its run of tiles still to do, and the one it is at (what is near is done by all
+    // of them, and counts in no one's share)
+    const hands = crew.map((w) => ({ w, run: [], at: null, ready: false })), toDo = (h) => h.run.reduce((a, t) => a + t.work, 0);
+    const near = (t) => off(t) <= innerHeight, share = tiles.map((t) => (near(t) ? 0 : t.work)), total = share.reduce((a, b) => a + b, 0) || 1;
     let sum = 0;
-    for (const t of tiles) { hands[Math.min(hands.length - 1, Math.floor((sum + t.work / 2) / total * hands.length))]?.run.push(t); sum += t.work; }
+    tiles.forEach((t, i) => { hands[Math.min(hands.length - 1, Math.floor((sum + share[i] / 2) / total * hands.length))]?.run.push(t); sum += share[i]; });
     const next = (h) => {
-      h.at = h.run.length ? h.run.shift() : hands.reduce((a, b) => (toDo(b) > toDo(a) ? b : a)).run.pop();
+      const [t, o] = hands.flatMap((q) => q.run.filter(near).map((v) => [v, q])).sort(([a], [b]) => off(a) - off(b))[0] || [];
+      if (t) o.run.splice(o.run.indexOf(t), 1);
+      h.at = t || h.run.shift() || hands.reduce((a, b) => (toDo(b) > toDo(a) ? b : a)).run.pop();
       if (h.at) h.w.postMessage({ id: h.at.id, rect: h.at.rect, w: h.at.w, h: h.at.h, unit });
     };
     // one that fails is sent off, and the others do what it had to; if none is left, the rest is
@@ -229,7 +221,7 @@ export function growGarden(stack, sections) {
       h.w.terminate(); crew.splice(crew.indexOf(h.w), 1);
       if (h.at) h.run.unshift(h.at);
       h.at = null;
-      if (!crew.length) here(); else for (const o of hands) if (!o.at && crew.includes(o.w)) next(o);
+      if (!crew.length) here(); else for (const o of hands) if (o.ready && !o.at && crew.includes(o.w)) next(o);
     };
     for (const h of hands) {
       const far = new Map(h.run.map((t) => [t, off(t)]));
@@ -237,11 +229,12 @@ export function growGarden(stack, sections) {
       h.w.onmessage = ({ data: { id, bmp, error } }) => {
         if (!crew.includes(h.w)) return;                         // (sent off meanwhile)
         if (error) { lose(h, error); return; }
-        put(tiles[id], bmp); next(h);
+        h.ready = true;
+        if (bmp) put(tiles[id], bmp);
+        next(h);
       };
       h.w.onerror = (e) => lose(h, e.message || 'it could not start');
     }
-    for (const h of hands) next(h);
     if (!crew.length) setTimeout(here);
     return () => { gone = true; dismiss(); };
   }

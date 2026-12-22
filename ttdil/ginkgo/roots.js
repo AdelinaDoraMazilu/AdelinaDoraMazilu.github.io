@@ -41,10 +41,10 @@
  * COS Z + SIN h near the viewer.
  */
 
-import { fbm1 } from './ink.js';
-import { RAD, lerp, clamp01, smoothstep, norm, spline, tube } from './geom.js';
-import { SCRIPT } from './hershey.js';
-import { woodTube } from './wood.js';
+import { fbm1 } from './ink.js?v=2';
+import { RAD, lerp, clamp01, smoothstep, norm, spline, tube } from './geom.js?v=2';
+import { SCRIPT } from './hershey.js?v=2';
+import { woodTube } from './wood.js?v=2';
 
 const SIN = 0.5, COS = Math.sqrt(1 - SIN * SIN), COT = COS / SIN;
 

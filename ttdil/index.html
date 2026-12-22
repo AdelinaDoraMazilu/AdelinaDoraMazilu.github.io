@@ -6,20 +6,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Things to do in life - Adelina Mazilu</title>
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/ttdil/ttdil_style.css">
-  <!-- the ginkgo's modules, fetched all at once (each would else wait for the one that asks for it) -->
-  <link rel="modulepreload" href="/ttdil/ginkgo/garden.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/tree.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/roots.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/hershey.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/band.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/leaves.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/ginkgo.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/fruit.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/wood.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/ground.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/geom.js">
-  <link rel="modulepreload" href="/ttdil/ginkgo/ink.js">
+  <!-- What is ?v=2 for? Browsers keep these files for hours, so a change to one would not show, or the
+       tree not at all, with some of its files old and some new. A new number makes them fetch it afresh:
+       ttdil_style.css changed: raise the number after its name, here below.
+       A file in ginkgo/ changed: raise it in all of them, too (replace ?v=2 with ?v=3 in the whole folder ttdil/) -->
+  <link rel="stylesheet" href="/ttdil/ttdil_style.css?v=2">
+  <!-- the ginkgo's painters first, so they are ready when the goals have been measured; then its other
+       modules, fetched all at once (each would else wait for the one that asks for it) -->
+  <script type="module" async src="/ttdil/ginkgo/crew.js?v=2"></script>
+  <link rel="modulepreload" href="/ttdil/ginkgo/garden.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/tree.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/roots.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/hershey.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/band.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/leaves.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ginkgo.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/fruit.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/wood.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ground.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/geom.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ink.js?v=2">
+  <link rel="modulepreload" href="/ttdil/ginkgo/worker.js?v=2">
   <script src="/scripts.js" defer></script>
 </head>
 <body style="padding-bottom: 0;">
@@ -156,7 +163,7 @@
   </script>
   <!-- the ginkgo: drawn in the browser, from its buds to its root (see /ttdil/ginkgo/) -->
   <script type="module">
-    import { growGarden } from '/ttdil/ginkgo/garden.js';
+    import { growGarden } from '/ttdil/ginkgo/garden.js?v=2';
     growGarden(document.getElementById('stemStack'), sections);
   </script>
 </body>

@@ -38,8 +38,8 @@
  * across the fan in degrees.
  */
 
-import { oklchClamped } from './ink.js';
-import { RAD, clamp01, lerp, smoothstep } from './geom.js';
+import { oklchClamped } from './ink.js?v=2';
+import { RAD, clamp01, lerp, smoothstep } from './geom.js?v=2';
 
 // the light, on the page (x right, y up, z to the viewer): from the upper left, in front
 const LIGHT = unit3([-0.46, 0.62, 0.64]);

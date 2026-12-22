@@ -9,8 +9,8 @@
  * fruit are. It is worked out block by block, and only where there is wood.
  */
 
-import { rng, oklchClamped } from './ink.js';
-import { newCanvas } from './ginkgo.js';
+import { rng, oklchClamped } from './ink.js?v=2';
+import { newCanvas } from './ginkgo.js?v=2';
 
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
