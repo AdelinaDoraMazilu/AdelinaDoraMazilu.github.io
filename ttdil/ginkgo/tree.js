@@ -42,9 +42,9 @@
  * every load and in every worker, for the same labels.
  */
 
-import { rng, fbm1 } from './ink.js?v=2';
-import { RAD, lerp, clamp01, smoothstep, pchip, tube, along } from './geom.js?v=2';
-import { growRoots } from './roots.js?v=2';
+import { rng, fbm1 } from './ink.js?v=3';
+import { RAD, lerp, clamp01, smoothstep, pchip, tube, along } from './geom.js?v=3';
+import { growRoots } from './roots.js?v=3';
 
 const SEED = 0x91c0b;                        // the tree (any number: another, equally fixed, one)
 
@@ -74,7 +74,7 @@ export const NARROW = Object.fromEntries(Object.entries(STAGES).map(([k, T]) => 
 
 const P = {
   top: 0.046,       // the leader's tip, at least
-  first: 0.082,     // the first title's middle
+  first: 0.082,     // the first label's top, at least
   step: 0.004,      // the trunk's sampling, down the page
   seg: 0.0025,      // a limb's sampling, along it
   margin: 0.012,    // no leaf grows closer than this to the page's sides
@@ -97,52 +97,42 @@ export const POSES = [
 
 // ---------------------------------------------------------------- the tree
 // spec: { sections: [{ stage, n }] down the page (the last may be 'root'), heights, widths:
-// each goal's label's height and width, titleH, titleW: each section's title's (units of the
-// page's width), narrow: a phone's layout }
+// each goal's label's height and width, coreH, coreW: the core's title's (units of the page's
+// width), narrow: a phone's layout }
 export function plant(spec) {
   const r = rng(SEED);
   const swayN = fbm1(r.fork(), 2), R = { slots: r.fork(), leader: r.fork(), roots: r.fork() };
-  const heights = spec.heights || [], widths = spec.widths || [], titleH = spec.titleH || [], titleW = spec.titleW || [];
+  const heights = spec.heights || [], widths = spec.widths || [], coreH = spec.coreH ?? 0.03, coreW = spec.coreW || 0.2;
   const narrow = !!spec.narrow, ST = narrow ? NARROW : STAGES, X0 = narrow ? 0.13 : 0.5;
   // (the leaves at its tip stay on the page: the larger they are, the lower it starts)
   const yTop = Math.max(P.top, ST.bud.leaf * 1.14), yFirst = P.first + yTop - P.top, clear = P.clear * ST.bud.leaf / STAGES.bud.leaf;
 
-  // ------------------------------------------------ the slots down the trunk: each section's
-  // title, then its goals, alternating sides. Between a limb and the next one on its side
-  // there is room for the label and for the leaves above and below it; both limbs rise, so a
-  // label takes more room the wider it is
+  // ------------------------------------------------ the slots down the trunk: the goals,
+  // alternating sides all the way down, whatever section they are in, and the core's title
+  // last. Between a limb and the next one on its side there is room for the label and for the
+  // leaves above and below it; both limbs rise, so a label takes more room the wider it is
   const slots = [];
-  const roof = { '-1': null, 1: null };                        // what a side's next label hangs under
-  let side = narrow ? 1 : -1, goal = 0, core = null, y = yFirst, read = -Infinity;
+  const roof = { '-1': { flat: yFirst }, 1: { flat: yFirst } };  // what a side's next label hangs under
+  let side = 1, goal = 0, y = yFirst + 0.05, read = -Infinity;
   const flip = () => { if (!narrow) side = -side; };
-  const under = (s, u) => { const q = roof[s]; return !q ? -Infinity : q.flat !== undefined ? q.flat : q.y - Math.max(0, u - q.r) * q.tan + q.hang; };
+  const under = (s, u) => { const q = roof[s]; return q.flat !== undefined ? q.flat : q.y - Math.max(0, u - q.r) * q.tan + q.hang; };
   spec.sections.forEach((sec, si) => {
-    const th = titleH[si] ?? 0.03, tw = titleW[si] || 0.2;
     if (sec.stage === 'root') {
-      core = { section: si, goal0: goal }; goal += sec.n;
+      goal += sec.n;
       const last = slots[slots.length - 1], u0 = 0.09;
       const y0 = Math.max(under(side, u0) + 0.02, last.y + 0.05);
-      slots.push({ kind: 'title', section: si, stage: 'gold', side, h: th, w: tw, y: y0 + th / 2, u0 });
+      slots.push({ kind: 'core', section: si, stage: 'gold', side, h: coreH, w: coreW, y: y0 + coreH / 2, u0 });
       return;
     }
     const T = ST[sec.stage], q = R.slots;
     const rAtGoal = (i) => lerp(T.trunk[0], T.trunk[1], sec.n > 1 ? i / (sec.n - 1) : 0.5);
-    // the title, under the limb above it on its side; its side's next goal under it
-    {
-      const u0 = rAtGoal(0) + 0.028, first = !slots.length;
-      const y0 = Math.max(first ? yFirst - th / 2 : y + 0.03, under(side, u0) + 0.012);
-      slots.push({ kind: 'title', section: si, stage: sec.stage, side, h: th, w: tw, y: y0 + th / 2, u0 });
-      roof[side] = { flat: y0 + th + 0.016 };
-      read = y0 + th * 0.5;
-      flip();
-    }
     for (let i = 0; i < sec.n; i++) {
       const t = sec.n > 1 ? i / (sec.n - 1) : 0.5, h = heights[goal] ?? 0.03, w = widths[goal] || T.lab;
       const rt = rAtGoal(i), rb = lerp(T.rb[0], T.rb[1], t) * q.range(0.92, 1.08), elev = lerp(T.elev[0], T.elev[1], t) + q.sym(narrow ? 1.6 : 2.6);
       const tan = Math.tan(elev * RAD), u0 = rt + 0.024 + q.range(0, narrow ? 0.02 : 0.018);
       const above = T.leaf * 0.84 + rb * 0.7 + 0.002, hang = T.leaf * 0.9 + rb;
       const top = Math.max(under(side, u0), read), fit = top + h + above + (u0 + w - rt) * tan;
-      y = Math.max((slots.length > 1 ? y : yFirst + 0.05) + T.slot * q.range(0.97, 1.05), fit);
+      y = Math.max(y + T.slot * q.range(0.97, 1.05), fit);
       read = y - (u0 + w - rt) * tan - above - h + 0.034;
       slots.push({ kind: 'goal', section: si, goal, stage: sec.stage, side, h, w, y, u0, elev, tan, rb, rt, above, top, T, ripe: t, index: i });
       roof[side] = { y, tan, r: rt, hang };
@@ -151,7 +141,7 @@ export function plant(spec) {
   });
   const goals = slots.filter((o) => o.kind === 'goal');
   const yLast = goals[goals.length - 1].y, endSlot = slots[slots.length - 1];
-  const yG = Math.max(yLast + P.toGround, endSlot.kind === 'title' ? endSlot.y + endSlot.h / 2 + 0.15 : 0);
+  const yG = Math.max(yLast + P.toGround, endSlot.kind === 'core' ? endSlot.y + endSlot.h / 2 + 0.15 : 0);
 
   // ------------------------------------------------ the trunk: its radius rises through each
   // stage's own, smoothly (no step anywhere), and flares at the foot
@@ -182,14 +172,14 @@ export function plant(spec) {
   const tr = { xAt, rAt, top: yTop };
 
   // ------------------------------------------------ the labels, the limbs and their shoots
-  const labels = [], titles = [], limbs = [], boxes = [];
-  let seen = -Infinity;
+  const labels = [], limbs = [], boxes = [];
+  let core = null, seen = -Infinity;
   const box = (b, m) => boxes.push({ x0: b.x0 - m, x1: b.x1 + m, y0: b.y0 - m, y1: b.y1 + m });
   for (const o of slots) {
     const xc = xAt(o.y), x0 = o.side > 0 ? xc + o.u0 : xc - o.u0 - o.w;
-    if (o.kind === 'title') {
-      const b = { section: o.section, side: o.side, x0, x1: x0 + o.w, y0: o.y - o.h / 2, y1: o.y + o.h / 2, align: o.side > 0 ? 'left' : 'right' };
-      titles.push(b); box(b, clear * 1.3); seen = b.y0;
+    if (o.kind === 'core') {
+      core = { side: o.side, x0, x1: x0 + o.w, y0: o.y - o.h / 2, y1: o.y + o.h / 2, align: o.side > 0 ? 'left' : 'right' };
+      box(core, clear * 1.3);
       continue;
     }
     const q = rng((Math.imul(o.goal + 1, 0x9e3779b1) ^ SEED) >>> 0);
@@ -217,7 +207,7 @@ export function plant(spec) {
   const foot = growRoots(R.roots, { x: xAt(yG), y: yG, r: rAt(yG), rAt, narrow });
 
   return {
-    trunk, limbs, labels, titles, slots, core, xAt, rAt, yG, foot, H: foot.bottom, boxes, narrow, X0,
+    trunk, limbs, labels, core, slots, xAt, rAt, yG, foot, H: foot.bottom, boxes, narrow, X0,
     growth: foliage({ limbs, trunk, boxes, ST, q: R.leader, goals }),
   };
 }

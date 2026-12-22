@@ -7,11 +7,11 @@
  * leaves take a fraction of a second.
  */
 
-import { rng } from './ink.js?v=2';
-import { lerp } from './geom.js?v=2';
-import { leafShape, drawBlade, palette, between, newCanvas, bitmapOf, rgba } from './ginkgo.js?v=2';
-import { fruitSprite } from './fruit.js?v=2';
-import { POSES } from './tree.js?v=2';
+import { rng } from './ink.js?v=3';
+import { lerp } from './geom.js?v=3';
+import { leafShape, drawBlade, palette, between, newCanvas, bitmapOf, rgba } from './ginkgo.js?v=3';
+import { fruitSprite } from './fruit.js?v=3';
+import { POSES } from './tree.js?v=3';
 
 const TURNS = 6;                                              // the directions a blade is drawn in
 const prints = new Map(), shapes = new Map();                  // what has been drawn, by name; and the shapes it was drawn from

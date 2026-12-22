@@ -37,9 +37,9 @@
  * Lengths in units of the page's width, y down.
  */
 
-import { rng, oklchClamped } from './ink.js?v=2';
-import { newCanvas, rgba } from './ginkgo.js?v=2';
-import { lerp, clamp01 } from './geom.js?v=2';
+import { rng, oklchClamped } from './ink.js?v=3';
+import { newCanvas, rgba } from './ginkgo.js?v=3';
+import { lerp, clamp01 } from './geom.js?v=3';
 
 const ok = oklchClamped;
 const C = {

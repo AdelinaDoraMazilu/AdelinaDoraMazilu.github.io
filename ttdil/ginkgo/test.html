@@ -55,10 +55,10 @@
   </section>
 
   <script type="module">
-    import { rng } from './ink.js?v=2';
-    import { plant, POSES } from './tree.js?v=2';
-    import { leafShape, drawBlade, palette } from './ginkgo.js?v=2';
-    import { paintBand } from './band.js?v=2';
+    import { rng } from './ink.js?v=3';
+    import { plant, POSES } from './tree.js?v=3';
+    import { leafShape, drawBlade, palette } from './ginkgo.js?v=3';
+    import { paintBand } from './band.js?v=3';
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2), STAGES = ['bud', 'green', 'turning', 'gold'];
     const time = {};
@@ -85,7 +85,7 @@
     // a small tree, in one piece
     function tree() {
       const each = (n, v) => new Array(n).fill(v), unit = 1000 * dpr, n = 2 * STAGES.length;
-      const g = plant({ sections: [...STAGES.map((stage) => ({ stage, n: 2 })), { stage: 'root', n: 1 }], heights: [...each(n, 0.025), 0], widths: [...each(n, 0.14), 0], titleH: each(5, 0.03), titleW: each(5, 0.12), narrow: false });
+      const g = plant({ sections: [...STAGES.map((stage) => ({ stage, n: 2 })), { stage: 'root', n: 1 }], heights: [...each(n, 0.025), 0], widths: [...each(n, 0.14), 0], coreH: 0.03, coreW: 0.12, narrow: false });
       const c = Object.assign(document.createElement('canvas'), { width: unit, height: Math.ceil(g.H * unit) });
       paintBand(c.getContext('2d', { willReadFrequently: true }), { g, rect: { x0: 0, x1: 1, y0: 0, y1: c.height / unit }, unit });
       for (const to of document.querySelectorAll('.tree')) copy(c, to);

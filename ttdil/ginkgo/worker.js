@@ -34,8 +34,8 @@
  *   Oklab / OKLCH: Björn Ottosson, 2020, public domain.
  */
 
-import { plant } from './tree.js?v=2';
-import { paintBand } from './band.js?v=2';
+import { plant } from './tree.js?v=3';
+import { paintBand } from './band.js?v=3';
 
 let g = null;                                                // the tree
 self.onmessage = ({ data: { spec, id, rect, w, h, unit } }) => {

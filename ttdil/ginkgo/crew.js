@@ -11,7 +11,7 @@ export function call() {
   const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
   try {
     return Array.from({ length: n }, () => {
-      const w = new Worker(new URL('./worker.js?v=2', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./worker.js?v=3', import.meta.url), { type: 'module' });
       w.onerror = () => { w.lost = true; };                      // (until garden.js listens)
       return w;
     });

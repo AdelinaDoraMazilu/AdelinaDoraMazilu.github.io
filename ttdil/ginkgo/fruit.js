@@ -5,7 +5,7 @@
  * where they hang.
  */
 
-import { rng, oklchClamped } from './ink.js?v=2';
+import { rng, oklchClamped } from './ink.js?v=3';
 
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };

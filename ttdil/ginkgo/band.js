@@ -5,11 +5,11 @@
  * painted on its own, in any order, by any worker; they meet without a seam.
  */
 
-import { grown } from './tree.js?v=2';
-import { paintLeaves, paintScales, paintFallen, shadeFar } from './leaves.js?v=2';
-import { paintWood, woodOf } from './wood.js?v=2';
-import { paintGround } from './ground.js?v=2';
-import { newCanvas } from './ginkgo.js?v=2';
+import { grown } from './tree.js?v=3';
+import { paintLeaves, paintScales, paintFallen, shadeFar } from './leaves.js?v=3';
+import { paintWood, woodOf } from './wood.js?v=3';
+import { paintGround } from './ground.js?v=3';
+import { newCanvas } from './ginkgo.js?v=3';
 
 // paint the band over `rect` (units of the page's width) onto ctx, an empty canvas, `unit` device
 // px a unit

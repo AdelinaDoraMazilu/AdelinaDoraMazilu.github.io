@@ -105,10 +105,9 @@ html {
 
 
 /* ============================================================
-   SECTION TITLES, AND THE CORE BY THE ROOTS
+   THE CORE'S TITLE, BY THE ROOTS
    top, left, width set via inline style by JS
    ============================================================ */
-.ginkgo-title,
 .ginkgo-core {
   position: absolute;
   z-index: 5;
@@ -116,7 +115,6 @@ html {
   color: #ffffff;
 }
 
-.ginkgo-title h2,
 .ginkgo-core h2 {
   margin: 0;
   font-size: clamp(1.15rem, 0.75rem + 1.1vw, 1.8rem); /* TUNE: title size */
@@ -127,39 +125,60 @@ html {
 
 
 /* ============================================================
-   GOAL LABELS, each over its limb
+   GOAL LABELS, each over its limb: the lead ("I would like to"),
+   small, and the goal under it, large
    top, left, width, font-size set via inline style by JS
    ============================================================ */
 .goal-overlay {
   position: absolute;
   z-index: 5;
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.55em;
+  flex-direction: column;
+  align-items: center;
   font-family: system-ui, sans-serif;
+  text-align: center;
   white-space: normal;
   word-wrap: break-word;
   overflow-wrap: break-word;
+  box-sizing: border-box;
+}
+
+/* room for the checkbox, so that the lead is centred over the goal's own text */
+.goal-overlay.has-checkbox {
+  padding-left: 1.6em;
+}
+
+.goal-lead {
+  font-size: 0.8em;      /* TUNE: lead size, next to the goal's */
+  font-weight: 400;
+  line-height: 1.4;
+  text-wrap: balance;
+  color: #d9d9d9;        /* TUNE: lead text colour */
+}
+
+/* the goal, and to the left of it its checkbox, where it has one */
+.goal-line {
+  position: relative;
+  max-width: 100%;
 }
 
 .goal-desc {
-  line-height: 1.45;
-  min-width: 0;
+  font-weight: 700;
+  line-height: 1.25;
   text-wrap: balance;
-  color: #ffffff;        /* TUNE: goal text colour (dark mode) */
+  color: #ffffff;        /* TUNE: goal text colour */
 }
 
 
 .goal-checkbox {
-  width: 1.3em;          /* TUNE: checkbox size */
-  height: 1.3em;
-  margin-top: 0.08em;
-  border: 0.15em solid #ffffff; /* TUNE: border colour (dark mode) */
+  width: 1.1em;          /* TUNE: checkbox size */
+  height: 1.1em;
+  position: absolute;
+  left: -1.6em;
+  top: 0.1em;
+  border: 0.13em solid #ffffff; /* TUNE: border colour (dark mode) */
   border-radius: 0.25em;
   box-sizing: border-box;
-  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;

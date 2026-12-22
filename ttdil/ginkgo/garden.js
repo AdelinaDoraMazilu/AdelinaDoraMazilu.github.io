@@ -1,8 +1,8 @@
 /*
  * garden.js: the ginkgo of "Things to do in life" on its page: a limb for every goal, its label
- * over it, a title where each section starts, and the core written by the roots. The whole
- * tree is painted at once, and shown at once: nothing moves, and nothing is left to be painted
- * as the page is scrolled.
+ * over it (a few words that lead to the goal, and under them the goal), and the core written by
+ * the roots. The whole tree is painted at once, and shown at once: nothing moves, and nothing is
+ * left to be painted as the page is scrolled.
  *
  * Built on code ported from florilegium (https://github.com/kevinraymond/florilegium):
  * see the other files here.
@@ -44,9 +44,9 @@
  * tree that is there stays until the new one shows.
  */
 
-import { plant, STAGES, NARROW } from './tree.js?v=2';
-import { paintBand } from './band.js?v=2';
-import { call, first } from './crew.js?v=2';
+import { plant, STAGES, NARROW } from './tree.js?v=3';
+import { paintBand } from './band.js?v=3';
+import { call, first } from './crew.js?v=3';
 
 const TALL = 450;              // a tile's height (device px), near enough
 const PIXELS = 75e6;           // the whole tree is painted in no more pixels than this
@@ -64,18 +64,19 @@ function workAt(g, y, foot) {
 }
 
 // ---------------------------------------------------------------- the garden
-// sections: [{ title, stage, checkboxes, goals: [{ desc, checked }] }], down the page; a
-// stage is one of tree.js's STAGES, or 'root' for the last (the core, which the roots write)
+// sections: [{ stage, lead, checkboxes, goals: [{ desc, checked, lead }] }], down the page; lead:
+// the words over every goal of the section, or over the one goal that has its own; a stage is one
+// of tree.js's STAGES, or 'root' for the last (the core, which the roots write: it has a title)
 export function growGarden(stack, sections) {
   if (!stack) return;
-  const goals = sections.flatMap((s) => s.goals.map((goal) => ({ ...goal, box: s.checkboxes, stage: s.stage })));
+  const goals = sections.flatMap((s) => s.goals.map((goal) => ({ lead: s.lead, ...goal, box: s.checkboxes, stage: s.stage })));
   const stages = sections.map((s) => ({ stage: s.stage, n: s.goals.length }));
   let shown = null, coming = null;                               // the layout on the page, and the one being painted
 
   function config() {
     const vw = stack.clientWidth, W = Math.min(vw, 2400), narrow = W < 720;
-    // TUNE: the labels' size
-    return { vw, W, left: (vw - W) / 2, narrow, font: narrow ? 13.5 : Math.max(12.5, Math.min(18, W * 0.0098)) };
+    // TUNE: the goals' size (the words over them go with it: .goal-lead in ttdil_style.css)
+    return { vw, W, left: (vw - W) / 2, narrow, font: narrow ? 16 : Math.max(14.5, Math.min(21, W * 0.0115)) };
   }
   function el(tag, cls, parent, style = {}) {
     const e = document.createElement(tag);
@@ -90,34 +91,33 @@ export function growGarden(stack, sections) {
     const t0 = shown ? performance.now() : 0, cfg = config(), W = cfg.W, layer = el('div', 'ginkgo is-growing', stack);
     const crew = (waiting || call()).filter((w) => !w.lost); waiting = null;
 
-    // ------------------------------------------------ the labels and titles first, measured
-    // where they will stand: the tree grows round them
+    // ------------------------------------------------ the labels first, and the core's title,
+    // measured where they will stand: the tree grows round them
     const wide = (stage) => (cfg.narrow ? NARROW : STAGES)[stage === 'root' ? 'gold' : stage].lab * W + 'px';
     const labels = goals.map((goal) => {
       if (goal.stage === 'root') return null;
-      const e = el('div', 'goal-overlay', layer, { width: 'max-content', maxWidth: wide(goal.stage), fontSize: cfg.font + 'px', left: '0px', top: '0px' });
-      if (goal.box) el('div', 'goal-checkbox' + (goal.checked ? ' checked' : ''), e);
-      el('div', 'goal-desc', e).textContent = goal.desc;
+      const e = el('div', 'goal-overlay' + (goal.box ? ' has-checkbox' : ''), layer, { width: 'max-content', maxWidth: wide(goal.stage), fontSize: cfg.font + 'px', left: '0px', top: '0px' });
+      if (goal.lead) el('div', 'goal-lead', e).textContent = goal.lead;
+      const line = el('div', 'goal-line', e);
+      if (goal.box) el('div', 'goal-checkbox' + (goal.checked ? ' checked' : ''), line);
+      el('div', 'goal-desc', line).textContent = goal.desc;
       return e;
     });
-    const titles = sections.map((s) => {
-      const root = s.stage === 'root', e = el('div', root ? 'ginkgo-core' : 'ginkgo-title', layer, { width: 'max-content', maxWidth: wide(s.stage), left: '0px', top: '0px' });
-      el('h2', '', e).textContent = s.title;
-      // the core: the roots write it, so it is read from the wood (and here, for a screen reader)
-      if (root) el('p', 'visually-hidden', e).textContent = s.goals.map((q) => q.desc).join(' ');
-      return e;
-    });
+    // the core: the roots write it, so it is read from the wood (and here, for a screen reader)
+    const root = sections.find((s) => s.stage === 'root'), core = root && el('div', 'ginkgo-core', layer, { width: 'max-content', maxWidth: wide('root'), left: '0px', top: '0px' });
+    if (core) {
+      el('h2', '', core).textContent = root.title;
+      el('p', 'visually-hidden', core).textContent = root.goals.map((q) => q.desc).join(' ');
+    }
     // each as wide as its words (up to its stage's width, its lines balanced), and no wider after
     const units = (px) => Math.round(px / W * 1e4) / 1e4, range = document.createRange();
-    const widthOf = (e, text) => {
-      range.selectNodeContents(text);
-      return units(Math.ceil(text.getBoundingClientRect().left - e.getBoundingClientRect().left + range.getBoundingClientRect().width) + 2);
-    };
-    const widths = labels.map((e) => (e ? widthOf(e, e.lastChild) : 0)), titleW = titles.map((e) => widthOf(e, e.firstChild));
+    const wordsOf = (text) => { range.selectNodeContents(text); return range.getBoundingClientRect().width; };
+    const widthOf = (e, ...texts) => units(Math.ceil(parseFloat(getComputedStyle(e).paddingLeft) + Math.max(...texts.map(wordsOf))) + 2);
+    const widths = labels.map((e) => (e ? widthOf(e, ...e.querySelectorAll('.goal-lead, .goal-desc')) : 0)), coreW = core ? widthOf(core, core.firstChild) : 0;
     labels.forEach((e, i) => { if (e) Object.assign(e.style, { width: widths[i] * W + 'px', maxWidth: '' }); });
-    titles.forEach((e, i) => Object.assign(e.style, { width: titleW[i] * W + 'px', maxWidth: '' }));
-    const heights = labels.map((e) => (e ? units(e.offsetHeight + 2) : 0)), titleH = titles.map((e) => units(e.offsetHeight));
-    const spec = { sections: stages, heights, widths, titleH, titleW, narrow: cfg.narrow };
+    if (core) Object.assign(core.style, { width: coreW * W + 'px', maxWidth: '' });
+    const heights = labels.map((e) => (e ? units(e.offsetHeight + 2) : 0)), coreH = core ? units(core.offsetHeight) : 0;
+    const spec = { sections: stages, heights, widths, coreH, coreW, narrow: cfg.narrow };
     for (const w of crew) w.postMessage({ spec });                // (they lay it out as well, meanwhile)
     const g = plant(spec);
 
@@ -130,7 +130,7 @@ export function growGarden(stack, sections) {
     const snap = (v) => Math.ceil(v * k - 1e-3) / k - v, left = cfg.left + snap(box.left + scrollX + cfg.left), top = snap(box.top + scrollY);
     const place = (e, b) => Object.assign(e.style, { left: left + b.x0 * W + 'px', top: top + b.y0 * W + 'px' });
     for (const b of g.labels) if (b) place(labels[b.goal], b);
-    for (const t of g.titles) { place(titles[t.section], t); titles[t.section].style.textAlign = t.align; }
+    if (core) { place(core, g.core); core.style.textAlign = g.core.align; }
 
     // ------------------------------------------------ the tiles, in device pixels: bands across
     // the tree, and a little past its sides, where a leaf may reach; at its foot, where there is

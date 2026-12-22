@@ -6,27 +6,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Things to do in life - Adelina Mazilu</title>
   <link rel="stylesheet" href="/style.css">
-  <!-- What is ?v=2 for? Browsers keep these files for hours, so a change to one would not show, or the
+  <!-- What is ?v=3 for? Browsers keep these files for hours, so a change to one would not show, or the
        tree not at all, with some of its files old and some new. A new number makes them fetch it afresh:
        ttdil_style.css changed: raise the number after its name, here below.
-       A file in ginkgo/ changed: raise it in all of them, too (replace ?v=2 with ?v=3 in the whole folder ttdil/) -->
-  <link rel="stylesheet" href="/ttdil/ttdil_style.css?v=2">
+       A file in ginkgo/ changed: raise it in all of them, too (replace ?v=3 with ?v=4 in the whole folder ttdil/) -->
+  <link rel="stylesheet" href="/ttdil/ttdil_style.css?v=3">
   <!-- the ginkgo's painters first, so they are ready when the goals have been measured; then its other
        modules, fetched all at once (each would else wait for the one that asks for it) -->
-  <script type="module" async src="/ttdil/ginkgo/crew.js?v=2"></script>
-  <link rel="modulepreload" href="/ttdil/ginkgo/garden.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/tree.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/roots.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/hershey.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/band.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/leaves.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/ginkgo.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/fruit.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/wood.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/ground.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/geom.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/ink.js?v=2">
-  <link rel="modulepreload" href="/ttdil/ginkgo/worker.js?v=2">
+  <script type="module" async src="/ttdil/ginkgo/crew.js?v=3"></script>
+  <link rel="modulepreload" href="/ttdil/ginkgo/garden.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/tree.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/roots.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/hershey.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/band.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/leaves.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ginkgo.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/fruit.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/wood.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ground.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/geom.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/ink.js?v=3">
+  <link rel="modulepreload" href="/ttdil/ginkgo/worker.js?v=3">
   <script src="/scripts.js" defer></script>
 </head>
 <body style="padding-bottom: 0;">
@@ -42,10 +42,13 @@
        GOALS, in five sections down the tree.
        Done with one? Change its  checked: false  to  checked: true
        (only the first two sections have checkboxes).
+       lead: the small text over each goal of the section. A goal with
+       a lead of its own has that one instead (see GOAL, ASPIRATION).
        ================================================================ */
+    const GOAL = "It is a goal of mine to", ASPIRATION = "It is an aspiration of mine to";
     const sections = [
-      { // buds on a thin stem
-        title: "Nice things to do", stage: "bud", checkboxes: true,
+      { // NICE THINGS TO DO: buds on a thin stem
+        lead: "It would be nice to", stage: "bud", checkboxes: true,
         goals: [
           { desc: "Finish my Bachelor's degree in January 2027",                                 checked: false },
           { desc: "Make a fun game for Demo day for AI Engineering",                             checked: false },
@@ -76,13 +79,14 @@
           { desc: "Speak in a session of the EU parliament",                                     checked: false },
         ],
       },
-      { // green leaves and young fruit on a medium stem
-        title: "Wishes", stage: "green", checkboxes: true,
+      { // WISHES: green leaves and young fruit on a medium stem
+        lead: "I would like to", stage: "green", checkboxes: true,
         goals: [
           { desc: "Work a job that I like before starting my Master's degree",                   checked: true },
           { desc: "Finish a Master's degree",                                                    checked: false },
           { desc: "Get a PhD",                                                                   checked: false },
-          { desc: "Become a Teaching Assistant",                                                 checked: true },
+          { desc: "Become a Teaching Assistant",                                                 checked: false },
+          { desc: "Become a teacher/professor" ,                                                 checked: false  },
           { desc: "Lecture at a university",                                                     checked: false },
           { desc: "Be as articulate as Grant Sanderson or Taylor Swift",                         checked: false },
           { desc: "Thru-hike the Romanian Carpathians (from Putna to Prisăcina)",                checked: false },
@@ -104,52 +108,51 @@
           { desc: "Meet and talk with the Pope",                                                 checked: false },
         ],
       },
-      { // yellow-green leaves and ripe fruit on a thick stem
-        title: "Aspirations and goals", stage: "turning", checkboxes: false,
+      { // ASPIRATIONS AND GOALS: yellow-green leaves and ripe fruit on a thick stem
+        stage: "turning", checkboxes: false,   // (each goal here says which it is)
         goals: [
-          { desc: "Have a positive yet realistic outlook on life" },
-          { desc: "Be great at communicating" },
-          { desc: "Get married to the person who is right for me" },
-          { desc: "Stay with the right person for the rest of my life" },
-          { desc: "Have children and raise them well" },
-          { desc: "Keep good self control" },
-          { desc: "Have amazing self-control" },
-          { desc: "Be great at reading people" },
-          { desc: "See straight trough bullshit" },
-          { desc: "Become a teacher/professor" },
-          { desc: "Be a good educator" },
-          { desc: "Stay close with my family" },
-          { desc: "Keep the true friendships I have" },
-          { desc: "Live in a sustainable way" },
-          { desc: "Become a mentor to people" },
-          { desc: "Always thank people for the good they do to me" },
-          { desc: "Help those in need when I can" },
-          { desc: "Keep practicing the scouting way of life for the rest of my days" },
-          { desc: "Keep & cherish those who have been there for me" },
-          { desc: "Keep my resilience" },
-          { desc: "Continue to be perseverant" },
-          { desc: "Be calm" },
-          { desc: "Do my best in any situation" },
-          { desc: "Find meaning in what I do" },
+          { desc: "Have a positive yet realistic outlook on life",                    lead: ASPIRATION },
+          { desc: "Be great at communicating",                                        lead: GOAL },
+          { desc: "Get married to the person who is right for me",                    lead: GOAL },
+          { desc: "Stay with the right person for the rest of my life",               lead: GOAL },
+          { desc: "Have children and raise them well",                                lead: GOAL },
+          { desc: "Keep good self control",                                           lead: GOAL },
+          { desc: "Have amazing self-control",                                        lead: ASPIRATION },
+          { desc: "Be great at reading people",                                       lead: GOAL },
+          { desc: "See straight trough bullshit",                                     lead: GOAL },
+          { desc: "Be a good educator",                                               lead: GOAL },
+          { desc: "Stay close with my family",                                        lead: GOAL },
+          { desc: "Keep the true friendships I have",                                 lead: GOAL },
+          { desc: "Live in a sustainable way",                                        lead: GOAL },
+          { desc: "Become a mentor to people",                                        lead: ASPIRATION },
+          { desc: "Always thank people for the good they do to me",                   lead: GOAL },
+          { desc: "Help those in need when I can",                                    lead: GOAL },
+          { desc: "Keep practicing the scouting way of life for the rest of my days", lead: GOAL },
+          { desc: "Keep & cherish those who have been there for me",                  lead: GOAL },
+          { desc: "Keep my resilience",                                               lead: GOAL },
+          { desc: "Continue to be perseverant",                                       lead: GOAL },
+          { desc: "Be calm",                                                          lead: GOAL },
+          { desc: "Do my best in any situation",                                      lead: GOAL },
+          { desc: "Find meaning in what I do",                                        lead: ASPIRATION },
         ],
       },
-      { // yellow leaves and old fruit on a very thick stem
-        title: "Pillars", stage: "gold", checkboxes: false,
+      { // PILLARS: yellow leaves and old fruit on a very thick stem
+        lead: "In my life I am committed to", stage: "gold", checkboxes: false,
         goals: [
-          { desc: "Keep my peace" },
-          { desc: "Keep my happiness" },
-          { desc: "Keep on being kind" },
-          { desc: "Stay humble and be grateful" },
-          { desc: "Continuously improve my energy" },
-          { desc: "Use my strength in the service of those who don't have it" },
-          { desc: "Keep clear alignment between my actions and my values" },
-          { desc: "Keep clear alignment between my words and my intentions" },
-          { desc: "Keep my thoughts in accordance to what is right to do" },
-          { desc: "Remain faithful to and trust God" },
+          { desc: "Keeping my peace" },
+          { desc: "Keeping my happiness" },
+          { desc: "Keeping on being kind" },
+          { desc: "Staying humble and be grateful" },
+          { desc: "Continuously improveing my energy" },
+          { desc: "Using my strength in the service of those who don't have it" },
+          { desc: "Keeping clear alignment between my actions and my values" },
+          { desc: "Keeping clear alignment between my words and my intentions" },
+          { desc: "Keeping my thoughts in accordance to what is right to do" },
+          { desc: "Remaining faithful to and trust God" },
         ],
       },
-      { // the root
-        title: "Core", stage: "root", checkboxes: false,
+      { // CORE: the root, the only one with a title 
+        title: "", stage: "root", checkboxes: false,
         goals: [
           { desc: "Fulfill my purpose to the best of my ability" },
         ],
@@ -158,7 +161,7 @@
   </script>
   <!-- the ginkgo: drawn in the browser, from its buds to its root (see /ttdil/ginkgo/) -->
   <script type="module">
-    import { growGarden } from '/ttdil/ginkgo/garden.js?v=2';
+    import { growGarden } from '/ttdil/ginkgo/garden.js?v=3';
     growGarden(document.getElementById('stemStack'), sections);
   </script>
 </body>
