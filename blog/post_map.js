@@ -10,7 +10,7 @@
      a panel; clicking a heading closes the panel again.
 
    To reuse on another post: copy the <aside class="post-map"> block from
-   /blog/post_2/index.html and include this script.
+   /blog/Living_in_society_I_Growing_to_be_a_woman_in_society/index.html and include this script.
 */
 
 document.addEventListener('DOMContentLoaded', function () {
