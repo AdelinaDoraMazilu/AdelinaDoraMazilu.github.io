@@ -170,7 +170,7 @@ html {
   width: 1.3em;          /* TUNE: checkbox size */
   height: 1.3em;
   margin-top: 0.08em;
-  border: 0.15em solid #659fdf; /* TUNE: border colour (dark mode) */
+  border: 0.15em solid #ffffff; /* TUNE: border colour (dark mode) */
   border-radius: 0.25em;
   box-sizing: border-box;
   flex-shrink: 0;
@@ -180,19 +180,12 @@ html {
   background: transparent;
 }
 
-[data-theme="light"] .goal-checkbox {
-  border-color: #ffffff;
-}
 
 .goal-checkbox.checked {
-  background-color: #659fdf;
-  border-color: #659fdf;
-}
-
-[data-theme="light"] .goal-checkbox.checked {
   background-color: #ffffff;
   border-color: #ffffff;
 }
+
 
 .goal-checkbox.checked::after {
   content: '';
