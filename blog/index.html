@@ -1,148 +1,136 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="library-page">
 <head>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Blog - Adelina Mazilu</title>
+  <!-- pick day or night before anything is drawn, so the wrong one never flashes -->
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch (e) {}</script>
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/blog/blog_style.css">
+  <link rel="stylesheet" href="/blog/library.css?v=2">
   <script src="/scripts.js" defer></script>
-  <script src="/blog/blog_script.js" defer></script>
+  <script src="/blog/library.js?v=2" defer></script>
 </head>
 <body>
 
-  <div class="blog-wrap">
+  <main class="library">
+    <h1 class="only-read-aloud">Blog</h1>
 
-    <!--
-    <a class="blog-card balloon-white" href="/blog/My_Philosophy_6_Changing_age_groups/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">Changing age groups</div>
-      </div>
-    </a>
-    -->
+    <div class="scene" id="scene">
 
-    <!--
-    <a class="blog-card balloon-pink" href="/blog/My_Philosophy_5_Becoming_a_Teaching_Assistant/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">Becoming a Teaching Assistant</div>
-      </div>
-    </a>
-    -->
+      <!-- ============================================================
+           THE BOOKCASE (one picture for dark mode, one for light mode)
+           ============================================================ -->
+      <picture class="shot night">
+        <source media="(max-aspect-ratio: 5/8)"   type="image/avif" srcset="/blog/library/phone-night.avif?v=2">
+        <source media="(max-aspect-ratio: 5/8)"   type="image/webp" srcset="/blog/library/phone-night.webp?v=2">
+        <source media="(max-aspect-ratio: 13/11)" type="image/avif" srcset="/blog/library/tablet-night.avif?v=2">
+        <source media="(max-aspect-ratio: 13/11)" type="image/webp" srcset="/blog/library/tablet-night.webp?v=2">
+        <source type="image/avif" sizes="min(173vw, calc(321vh - 193px))" srcset="/blog/library/wide-night-2000.avif?v=2 2000w, /blog/library/wide-night-3000.avif?v=2 3000w, /blog/library/wide-night-4200.avif?v=2 4200w">
+        <img src="/blog/library/wide-night.webp?v=2" alt="" loading="lazy" decoding="async" fetchpriority="high" draggable="false">
+      </picture>
+      <picture class="shot day">
+        <source media="(max-aspect-ratio: 5/8)"   type="image/avif" srcset="/blog/library/phone-day.avif?v=2">
+        <source media="(max-aspect-ratio: 5/8)"   type="image/webp" srcset="/blog/library/phone-day.webp?v=2">
+        <source media="(max-aspect-ratio: 13/11)" type="image/avif" srcset="/blog/library/tablet-day.avif?v=2">
+        <source media="(max-aspect-ratio: 13/11)" type="image/webp" srcset="/blog/library/tablet-day.webp?v=2">
+        <source type="image/avif" sizes="min(173vw, calc(321vh - 193px))" srcset="/blog/library/wide-day-2000.avif?v=2 2000w, /blog/library/wide-day-3000.avif?v=2 3000w, /blog/library/wide-day-4200.avif?v=2 4200w">
+        <img src="/blog/library/wide-day.webp?v=2" alt="" loading="lazy" decoding="async" fetchpriority="high" draggable="false">
+      </picture>
 
-    <!--
-    <a class="blog-card balloon-blue" href="/blog/My_Philosophy_4_A_reflection_on_leaving_Romania/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">A reflection on leaving Romania</div>
-      </div>
-    </a>
-    -->
 
-    <!--
-    <a class="blog-card balloon-black" href="/blog/My_Philosophy_3_My_way_of_life/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">My way of life</div>
-      </div>
-    </a>
-    -->
+      <!-- ============================================================
+           THE BOOKS
+           The date you type here is what appears on the spine.
 
-    <!--
-    <a class="blog-card balloon-green" href="/blog/My_Philosophy_2_A_reflection_on_healing/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">A reflection on healing</div>
-      </div>
-    </a>
-    -->
+           TO PUBLISH A BOOK:
+             1. change  data-soon=  to  href=
+             2. write the real date
+           TO TAKE ONE DOWN: change  href=  back to  data-soon=
 
-    <!--
-    <a class="blog-card balloon-orange" href="/blog/My_Philosophy_1_Learning_is_an_uncomfortable_process/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">Learning is an uncomfortable process</div>
-      </div>
-    </a>
-    -->
+           data-note=  is optional: what the card says while the book is
+           not published. Without it, it says "Coming soon".
+           ============================================================ -->
 
-    <!--
-    <a class="blog-card balloon-purple" href="/blog/Living_in_society_IV_Some_people_have_it_a_lot_harder/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">Some people have it a lot harder</div>
-      </div>
-    </a>
-    -->
+      <!-- MY PHILOSOPHY   (date: DD/MM/YYYY) -->
+      <section class="series philosophy" aria-label="My Philosophy">
 
-    <!--
-    <a class="blog-card balloon-red" href="/blog/Living_in_society_III_Getting_a_job/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">Getting a job</div>
-      </div>
-    </a>
-    -->
+        <a class="book" id="ph1" data-volume="1" data-soon="/blog/My_Philosophy_1_Learning_is_an_uncomfortable_process/">
+          <span class="book-title">Learning is an uncomfortable process</span>
+          <span class="book-date">00/00/2026</span>
+        </a>
 
-    <!--
-    <a class="blog-card balloon-yellow" href="/blog/Living_in_society_II_Being_a_secure_person/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">Being a secure person</div>
-      </div>
-    </a>
-    -->
+        <a class="book" id="ph2" data-volume="2" data-soon="/blog/My_Philosophy_2_A_reflection_on_healing/">
+          <span class="book-title">A reflection on healing</span>
+          <span class="book-date">00/00/2026</span>
+        </a>
 
-    <!--
-    <a class="blog-card balloon-white" href="/blog/The_Website_2_What_this_website_has_become/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">What this website has become</div>
-      </div>
-    </a>
-    -->
+        <a class="book" id="ph3" data-volume="3" data-soon="/blog/My_Philosophy_3_My_way_of_life/">
+          <span class="book-title">My way of life</span>
+          <span class="book-date">00/00/2026</span>
+        </a>
 
-    <a class="blog-card balloon-pink" href="/blog/Living_in_society_I_Growing_to_be_a_woman_in_society/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">Thoughts on growing older</div>
-      </div>
-    </a>
+        <a class="book" id="ph4" data-volume="4" data-soon="/blog/My_Philosophy_4_A_reflection_on_leaving_Romania/">
+          <span class="book-title">A reflection on leaving Romania</span>
+          <span class="book-date">00/00/2026</span>
+        </a>
 
-    <a class="blog-card balloon-blue" href="/blog/The_Website_1_The_making_of_this_website/">
-      <div class="firefly-img-wrap">
-        <img src="/blog/fireflies/firefly_without_light.png" alt="Firefly" />
-      </div>
-      <div class="blog-card-content">
-        <div class="blog-card-title">Making of this website</div>
-      </div>
-    </a>
+        <a class="book" id="ph5" data-volume="5" data-note="Coming: December 2026 or January 2027" data-soon="/blog/My_Philosophy_5_Becoming_a_Teaching_Assistant/">
+          <span class="book-title">Becoming a Teaching Assistant</span>
+          <span class="book-date">00/00/2026</span>
+        </a>
 
-  </div>
+        <a class="book" id="ph6" data-volume="6" data-soon="/blog/My_Philosophy_6_Changing_age_groups/">
+          <span class="book-title">Changing age groups</span>
+          <span class="book-date">00/00/2026</span>
+        </a>
+
+      </section>
+
+      <!-- THE WEBSITE   (date: DD-MM-YYYY) -->
+      <section class="series website" aria-label="The Website">
+
+        <!-- thin book: <wbr> is where the date breaks onto a second line -->
+        <a class="book" id="ws1" data-volume="1" href="/blog/The_Website_1_The_making_of_this_website/">
+          <span class="book-title">The making of this website</span>
+          <span class="book-date">01-04-<wbr>2026</span>
+        </a>
+
+        <a class="book" id="ws2" data-volume="2" data-soon="/blog/The_Website_2_What_this_website_has_become/">
+          <span class="book-title">What this website has become</span>
+          <span class="book-date">00-00-2026</span>
+        </a>
+
+      </section>
+
+      <!-- LIVING IN SOCIETY   (date: DD.MM.YYYY) -->
+      <section class="series society" aria-label="Living in society">
+
+        <a class="book" id="lv1" data-volume="I" href="/blog/Living_in_society_I_Growing_to_be_a_woman_in_society/">
+          <span class="book-title">Growing to be a woman in society</span>
+          <span class="book-date">07.12.2026</span>
+        </a>
+
+        <a class="book" id="lv2" data-volume="II" data-soon="/blog/Living_in_society_II_Being_a_secure_person/">
+          <span class="book-title">Being a secure person</span>
+          <span class="book-date">00.00.2026</span>
+        </a>
+
+        <a class="book" id="lv3" data-volume="III" data-soon="/blog/Living_in_society_III_Getting_a_job/">
+          <span class="book-title">Getting a job</span>
+          <span class="book-date">00.00.2026</span>
+        </a>
+
+        <a class="book" id="lv4" data-volume="IV" data-soon="/blog/Living_in_society_IV_Some_people_have_it_a_lot_harder/">
+          <span class="book-title">Some people have it a lot harder</span>
+          <span class="book-date">00.00.2026</span>
+        </a>
+
+      </section>
+
+    </div>
+  </main>
 
 </body>
 </html>

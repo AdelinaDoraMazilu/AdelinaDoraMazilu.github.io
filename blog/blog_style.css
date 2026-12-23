@@ -1,500 +1,136 @@
 /* ============================================================
-   BLOG STYLE — Dark: Firefly Cards | Light: Hot Air Balloon Cards
+   INSIDE THE BOOKS: style of the blog posts
+   (the bookcase itself, /blog/, has its own file: library.css)
+
+   A post is a page of a book, with the library out of focus
+   behind it. Each series has its own lettering and colours;
+   the series is the class on <body>:
+     <body class="post philosophy">   My Philosophy
+     <body class="post society">      Living in society
+     <body class="post website">      The Website
    ============================================================ */
 
-/* ------------------------------------------------------------------
-   BACKGROUNDS
-   ------------------------------------------------------------------ */
-body {
-  background-image: url('/blog/night.png') !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-}
+@font-face { font-family: 'Literata'; src: url('/blog/library/fonts/literata.woff2')        format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Literata'; src: url('/blog/library/fonts/literata-italic.woff2') format('woff2'); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Almendra'; src: url('/blog/library/fonts/almendra-bold.woff2')   format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Fraunces'; src: url('/blog/library/fonts/fraunces.woff2')        format('woff2'); font-weight: 620; font-display: swap; }
+@font-face { font-family: 'Outfit';   src: url('/blog/library/fonts/outfit.woff2')          format('woff2'); font-weight: 100 900; font-display: swap; }
 
-[data-theme="light"] body {
-  background-image: url('/blog/day.png') !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-}
-
+@view-transition { navigation: auto; }          /* soft cross-fade between the library and a post */
+html { scroll-behavior: smooth; }
 
 /* ------------------------------------------------------------------
-   BLOG WRAP (dark mode default)
+   COLOURS   dark mode first, light mode below, then the three series
    ------------------------------------------------------------------ */
-.blog-wrap {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 2.5rem 2rem 4rem;
+.post {
+  --paper: #1d1611;  --paper-edge: #2a2019;  --paper-line: #120c08;
+  --ink: #eaddc8;    --ink-soft: #b9a68a;    --rule: #c79a52;
+  --accent: #ecc277; --link: #f0c680;        --glow: #ffb95833;
+  --heading-font: 'Literata', Georgia, serif; --heading-weight: 700; --heading-size: 1;
+}
+[data-theme="light"] .post {
+  --paper: #fcf7ec;  --paper-edge: #fffdf7;  --paper-line: #d9cbb0;
+  --ink: #2d231b;    --ink-soft: #75614a;    --rule: #b48a4a;
+  --accent: #7a4a14; --link: #8a4b12;        --glow: transparent;
 }
 
+.philosophy { --heading-font: 'Almendra', Georgia, serif;     --heading-size: 1.12; }
+.society    { --heading-font: 'Fraunces', Georgia, serif;     --heading-weight: 620; }
+.website    { --heading-font: 'Outfit', system-ui, sans-serif; }
 
-/* ==================================================================
-   DARK MODE — FIREFLY CARDS
-   ==================================================================
-   Each card is a row: [firefly image] + [text content].
-   The firefly image swaps on hover via blog_script.js.
-   ================================================================== */
-
-/* --- FIREFLY LAYOUT PARAMETERS --- */
-:root {
-  --firefly-img-width: 120px;           /* Width of the firefly PNG */
-  --firefly-img-height: 120px;          /* Height of the firefly PNG */
-  --firefly-gap: 2rem;                  /* Gap between firefly image and text */
-  --firefly-card-margin-bottom: 2.5rem; /* Vertical space between firefly cards */
-  --firefly-card-padding: 0.5rem 0;     /* Padding around the entire card row */
-  --firefly-img-margin-top: 0.25rem;    /* Fine-tune vertical alignment of firefly vs text */
-  --firefly-transition-duration: 0.3s;  /* Speed of the glow fade on hover */
-}
-
-/* The card itself: a flex row, no background box */
-.blog-card {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: var(--firefly-gap);
-  text-decoration: none;
-  margin-bottom: var(--firefly-card-margin-bottom);
-  padding: var(--firefly-card-padding);
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  border-radius: 0;
-  transition: none;
-  cursor: pointer;
-}
-
-/* Firefly image wrapper */
-.blog-card .firefly-img-wrap {
-  flex-shrink: 0;
-  margin-top: var(--firefly-img-margin-top);
-  position: relative;
-  width: var(--firefly-img-width);
-  height: var(--firefly-img-height);
-}
-
-.blog-card .firefly-img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  transition: filter var(--firefly-transition-duration) ease,
-              opacity var(--firefly-transition-duration) ease;
-}
-
-/* Text content area next to firefly */
-.blog-card .blog-card-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.blog-card-title {
-  font-family: system-ui, sans-serif;
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #fff;
-  margin: 0 0 0.5rem;
-  line-height: 1.25;
-  transition: color var(--firefly-transition-duration) ease,
-              text-shadow var(--firefly-transition-duration) ease;
-}
-
-.blog-post-summary {
-  font-family: system-ui, sans-serif;
-  font-size: 0.95rem;
-  color: #c8d8e8;
-  line-height: 1.7;
-  margin: 0;
-}
-
-/* Hover: title glows like the firefly lit up */
-.blog-card:hover .blog-card-title {
-  color: #fffbe6;
-  text-shadow: 0 0 12px #ffe066cc, 0 0 28px #ffcc0088;
-}
-
-
-/* ==================================================================
-   LIGHT MODE — HOT AIR BALLOON CARDS
-   ==================================================================
-
-   DESKTOP LAYOUT:
-   Balloons alternate left / right of the screen center, stacked
-   vertically. The first card (odd) sits to the left, the second
-   (even) to the right, and so on.
-
-   TWEAKING PARAMETERS — change the variables below.
-   ================================================================== */
-
-[data-theme="light"] {
-
-  /* --- BALLOON SIZE ---
-     These control the clickable card area AND how large the PNG renders. */
-  --balloon-width: 260px;               /* Card width in px */
-  --balloon-height: 300px;              /* Card height in px */
-
-  /* --- BALLOON IMAGE SCALE & NUDGE ---
-     Use these to fine-tune the PNG inside its card box after sizing. */
-  --balloon-img-scale: 1;               /* 1 = fills card; >1 crops edges; <1 adds whitespace */
-  --balloon-img-top: 0px;               /* Shift PNG up (negative) or down (positive) */
-  --balloon-img-left: 0px;              /* Shift PNG left (negative) or right (positive) */
-
-  /* --- TEXT POSITION INSIDE THE BALLOON ---
-     The text is absolutely positioned relative to the card box.
-     Adjust these until the title sits inside the coloured envelope. */
-  --balloon-text-top: 30%;              /* % from top of card — move down if envelope starts lower */
-  --balloon-text-left: 50%;             /* Keep at 50% for centred text inside the balloon */
-  --balloon-text-width: 60%;            /* Width of the text box as % of card */
-  --balloon-text-max-height: 40%;       /* Clips text if title is very long */
-
-  /* --- TEXT STYLE --- */
-  --balloon-title-size: 1.5rem;           /* Font size of the post title */
-  --balloon-title-weight: 700;          /* Font weight of the title */
-  --balloon-title-color: #fff;          /* Default title color; overridden per balloon color below */
-
-  /* --- DESKTOP ALTERNATING LAYOUT ---
-     Cards are positioned relative to the horizontal center of .blog-wrap.
-     --balloon-offset: how far each balloon sits from that center line.
-     --balloon-row-height: vertical distance between successive balloon tops.
-     Increase --balloon-row-height if balloons overlap too much vertically. */
-  --balloon-offset: 160px;              /* px — distance from centre to card's own centre */
-  --balloon-row-height: 320px;          /* px — vertical step between consecutive balloons */
-  --balloon-first-top: 2rem;            /* top padding before the first balloon */
-
-  /* --- HOVER EFFECT --- */
-  --balloon-hover-lift: -12px;          /* px — how high the balloon floats on hover */
-  --balloon-hover-duration: 0.35s;      /* transition speed */
-}
+.society { --accent: #f0a9b2; --link: #f4b7be; }
+.website { --accent: #ff9f84; --link: #9db9ff; }
+[data-theme="light"] .philosophy { --accent: #6b1622; --link: #8a4b12; }
+[data-theme="light"] .society    { --accent: #97405a; --link: #1f6660; }
+[data-theme="light"] .website    { --accent: #c8401f; --link: #2348b8; }
 
 /* ------------------------------------------------------------------
-   LIGHT MODE BLOG-WRAP
-   On desktop: tall enough to contain all absolutely-positioned balloons.
-   The JS in blog_script.js sets --blog-wrap-height dynamically,
-   or you can set a fixed min-height here as a fallback.
+   THE LIBRARY, OUT OF FOCUS
    ------------------------------------------------------------------ */
-[data-theme="light"] .blog-wrap {
-  position: relative;          /* anchor for absolute balloon cards */
-  display: block;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 0 2rem 4rem;
-  /* min-height is set dynamically by blog_script.js;
-     fallback below covers 2 cards — adjust if you add more */
-  min-height: calc(var(--balloon-first-top) + 2 * var(--balloon-row-height) + var(--balloon-height));
+.post { margin: 0; background: #150c08; }
+.post::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background: url('/blog/library/behind-night.webp?v=2') center / cover no-repeat;
 }
+[data-theme="light"] .post { background: #7a4a2e; }
+[data-theme="light"] .post::before { background-image: url('/blog/library/behind-day.webp?v=2'); }
+
+.post .site-nav { z-index: 60; }
+.post .footer { z-index: 0; color: #e9d3b48c; text-shadow: 0 1px 2px #000a; pointer-events: none; }
+[data-theme="light"] .post .footer { color: #fff1dcb8; text-shadow: 0 1px 2px #2a1206; }
 
 /* ------------------------------------------------------------------
-   LIGHT MODE CARD — base reset + absolute positioning
+   THE PAGE
    ------------------------------------------------------------------ */
-[data-theme="light"] .blog-card {
-  position: absolute;          /* placed by nth-child rules below */
-  width: var(--balloon-width);
-  height: var(--balloon-height);
-  padding: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  border-radius: 0;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform var(--balloon-hover-duration) cubic-bezier(.34, 1.56, .64, 1);
-  overflow: visible;
-  /* horizontally: left=50% then shift by offset ± half card width */
-  left: calc(50% - var(--balloon-offset) - var(--balloon-width) / 2);
-}
-
-/* Hover: just float up, no shadow */
-[data-theme="light"] .blog-card:hover {
-  transform: translateY(var(--balloon-hover-lift));
-  filter: none;
-  box-shadow: none;
-}
-
-/* --- ALTERNATING LEFT / RIGHT ---
-   Odd cards sit left-of-centre, even cards right-of-centre.
-   top is staggered by --balloon-row-height per card. */
-
-/* Card 1 — left */
-[data-theme="light"] .blog-card:nth-child(1) {
-  top: calc(var(--balloon-first-top) + 0 * var(--balloon-row-height));
-  left: calc(50% - var(--balloon-offset) - var(--balloon-width) / 2);
-}
-/* Card 2 — right */
-[data-theme="light"] .blog-card:nth-child(2) {
-  top: calc(var(--balloon-first-top) + 1 * var(--balloon-row-height));
-  left: calc(50% + var(--balloon-offset) - var(--balloon-width) / 2);
-}
-/* Card 3 — left */
-[data-theme="light"] .blog-card:nth-child(3) {
-  top: calc(var(--balloon-first-top) + 2 * var(--balloon-row-height));
-  left: calc(50% - var(--balloon-offset) - var(--balloon-width) / 2);
-}
-/* Card 4 — right */
-[data-theme="light"] .blog-card:nth-child(4) {
-  top: calc(var(--balloon-first-top) + 3 * var(--balloon-row-height));
-  left: calc(50% + var(--balloon-offset) - var(--balloon-width) / 2);
-}
-/* Card 5 — left */
-[data-theme="light"] .blog-card:nth-child(5) {
-  top: calc(var(--balloon-first-top) + 4 * var(--balloon-row-height));
-  left: calc(50% - var(--balloon-offset) - var(--balloon-width) / 2);
-}
-/* Card 6 — right */
-[data-theme="light"] .blog-card:nth-child(6) {
-  top: calc(var(--balloon-first-top) + 5 * var(--balloon-row-height));
-  left: calc(50% + var(--balloon-offset) - var(--balloon-width) / 2);
-}
-/* Card 7 — left */
-[data-theme="light"] .blog-card:nth-child(7) {
-  top: calc(var(--balloon-first-top) + 6 * var(--balloon-row-height));
-  left: calc(50% - var(--balloon-offset) - var(--balloon-width) / 2);
-}
-/* Card 8 — right */
-[data-theme="light"] .blog-card:nth-child(8) {
-  top: calc(var(--balloon-first-top) + 7 * var(--balloon-row-height));
-  left: calc(50% + var(--balloon-offset) - var(--balloon-width) / 2);
-}
-/* Card 9 — left */
-[data-theme="light"] .blog-card:nth-child(9) {
-  top: calc(var(--balloon-first-top) + 8 * var(--balloon-row-height));
-  left: calc(50% - var(--balloon-offset) - var(--balloon-width) / 2);
-}
-
-/* ------------------------------------------------------------------
-   MOBILE — stack balloons centred, no alternating offset
-   ------------------------------------------------------------------ */
-@media (max-width: 600px) {
-  [data-theme="light"] .blog-wrap {
-    min-height: unset;
-    position: relative;        /* keep relative so absolute children work if needed */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2rem;
-    padding-top: 2rem;
-  }
-
-  [data-theme="light"] .blog-card,
-  [data-theme="light"] .blog-card:nth-child(n) {
-    position: relative !important;
-    left: 0 !important;
-    top: 0 !important;
-    margin: 0 auto;
-  }
-}
-
-/* ------------------------------------------------------------------
-   Hide firefly wrapper in light mode
-   ------------------------------------------------------------------ */
-[data-theme="light"] .blog-card .firefly-img-wrap {
-  display: none;
-}
-
-/* ------------------------------------------------------------------
-   Balloon background PNG
-   ------------------------------------------------------------------ */
-[data-theme="light"] .blog-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--balloon-png);
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center top;
-  transform: scale(var(--balloon-img-scale))
-             translate(var(--balloon-img-left), var(--balloon-img-top));
-  transform-origin: top center;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ------------------------------------------------------------------
-   Text overlay — positioned inside the balloon envelope
-   ------------------------------------------------------------------ */
-[data-theme="light"] .blog-card .blog-card-content {
-  position: absolute;
-  top: var(--balloon-text-top);
-  left: var(--balloon-text-left);
-  transform: translateX(-50%);
-  width: var(--balloon-text-width);
-  max-height: var(--balloon-text-max-height);
-  overflow: hidden;
-  z-index: 1;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-[data-theme="light"] .blog-card-title {
-  font-family: system-ui, sans-serif;
-  font-size: var(--balloon-title-size);
-  font-weight: var(--balloon-title-weight);
-  color: var(--balloon-title-color);
-  text-shadow: var(--balloon-title-glow); /* contrasting glow for legibility; set per color class */
-  margin: 0;
-  line-height: 1.25;
-}
-
-/* Kill the dark-mode yellow hover glow in light mode */
-[data-theme="light"] .blog-card:hover .blog-card-title {
-  color: var(--balloon-title-color);
-  text-shadow: var(--balloon-title-glow);
-}
-
-[data-theme="light"] .blog-post-summary {
-  font-family: system-ui, sans-serif;
-  font-size: 1.2 rem;
-  color: #000000;
-  margin-bottom: 1.4rem;
-  text-shadow: none;
-}
-
-
-/* ------------------------------------------------------------------
-   BALLOON COLOR CLASSES
-   Usage in index.html: <a class="blog-card balloon-red" href="...">
-   Each sets the PNG and optionally overrides title/summary color.
-   ------------------------------------------------------------------ */
-/* Dark balloons → white title → black glow outlines the text */
-/* Light balloons → dark title → white glow outlines the text  */
-/* Adjust the spread (last value) or opacity to taste          */
-[data-theme="light"] .balloon-black  { --balloon-png: url('/blog/balloons/black_balloon.png');  --balloon-title-color: #ffffff; --balloon-title-glow: 0 0 6px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.7); }
-[data-theme="light"] .balloon-blue   { --balloon-png: url('/blog/balloons/blue_balloon.png');   --balloon-title-color: #ffffff; --balloon-title-glow: 0 0 6px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.7); }
-[data-theme="light"] .balloon-green  { --balloon-png: url('/blog/balloons/green_balloon.png');  --balloon-title-color: #000000; --balloon-title-glow: 0 0 6px rgba(255,255,255,0.95), 0 0 12px rgba(255,255,255,0.95); }
-[data-theme="light"] .balloon-orange { --balloon-png: url('/blog/balloons/orange_balloon.png'); --balloon-title-color: #000000; --balloon-title-glow: 0 0 6px rgba(255,255,255,0.95), 0 0 12px rgba(255,255,255,0.95); }
-[data-theme="light"] .balloon-pink   { --balloon-png: url('/blog/balloons/pink_balloon.png');   --balloon-title-color: #000000; --balloon-title-glow: 0 0 6px rgba(255,255,255,0.95), 0 0 12px rgba(255,255,255,0.95); }
-[data-theme="light"] .balloon-purple { --balloon-png: url('/blog/balloons/purple_balloon.png'); --balloon-title-color: #000000; --balloon-title-glow: 0 0 6px rgba(255,255,255,0.95), 0 0 12px rgba(255,255,255,0.95); }
-[data-theme="light"] .balloon-red    { --balloon-png: url('/blog/balloons/red_balloon.png');    --balloon-title-color: #000000; --balloon-title-glow: 0 0 6px rgba(255,255,255,0.95), 0 0 12px rgba(255,255,255,0.95); }
-[data-theme="light"] .balloon-white  { --balloon-png: url('/blog/balloons/white_balloon.png');  --balloon-title-color: #000000; --balloon-title-glow: 0 0 6px rgba(255,255,255,0.95), 0 0 12px rgba(255,255,255,0.95); }
-[data-theme="light"] .balloon-yellow { --balloon-png: url('/blog/balloons/yellow_balloon.png'); --balloon-title-color: #000000; --balloon-title-glow: 0 0 6px rgba(255,255,255,0.95), 0 0 12px rgba(255,255,255,0.95); }
-
-
-/* ==================================================================
-   POST PAGE STYLES
-   ================================================================== */
-/* ── POST / ARTICLE CONTENT OVERLAY ── */
 .post-content-overlay {
-  background: rgba(0, 0, 0, 0.80);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-
-  /* Fade into background on all edges */
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      black 5%,
-      black 95%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      black 5%,
-      black 95%,
-      transparent 100%
-    );
-
-  padding: 3rem 4rem;
-  max-width: 800px;
-  margin: 0 auto;
-  min-height: 100vh;
-  box-sizing: border-box;
+  position: relative; z-index: 1; box-sizing: border-box;            /* above the fixed footer, which shows below the page */
+  width: min(800px, calc(100% - 2rem)); min-height: calc(100vh - 60px - 5rem);
+  margin: 2.5rem auto; padding: 3.6rem 4.6rem 4.5rem;
+  color: var(--ink); font-family: 'Literata', Georgia, serif; font-size: 1.0625rem;
+  border-radius: 2px 4px 4px 2px;
+  /* paper: a soft shade towards the spine on the left, a little light in the middle */
+  background:
+    linear-gradient(90deg, #0000002e, #00000012 2.2%, transparent 7%),
+    radial-gradient(120% 60% at 60% 0, #ffffff0a, transparent),
+    var(--paper);
+  /* the edges of the pages underneath, then the shadow on the shelf */
+  box-shadow:
+    1px 1px 0 var(--paper-line), 2px 2px 0 var(--paper-edge), 3px 3px 0 var(--paper-line), 4px 4px 0 var(--paper-edge),
+    5px 5px 0 var(--paper-line), 6px 6px 0 var(--paper-edge), 7px 7px 0 var(--paper-line),
+    0 24px 70px #000000b3;
 }
-
 [data-theme="light"] .post-content-overlay {
-  background: rgba(255, 255, 255, 0.80);
+  background:
+    linear-gradient(90deg, #6b4a2433, #6b4a2414 2.2%, transparent 7%),
+    radial-gradient(120% 60% at 60% 0, #ffffff80, transparent),
+    var(--paper);
 }
-
-/* ── POST TEXT ── */
-.post-content-overlay h1,
-.post-content-overlay h2,
-.post-content-overlay h3 {
-  color: #fff;
-  font-family: system-ui, sans-serif;
-}
-
-[data-theme="light"] .post-content-overlay h1,
-[data-theme="light"] .post-content-overlay h2,
-[data-theme="light"] .post-content-overlay h3 {
-  color: #0a1520;
-}
-
-.post-content-overlay p,
-.post-content-overlay li {
-  color: rgba(255, 255, 255, 0.90);
-  font-family: system-ui, sans-serif;
-  line-height: 1.7;
-}
-
-[data-theme="light"] .post-content-overlay p,
-[data-theme="light"] .post-content-overlay li {
-  color: rgba(10, 21, 32, 0.90);
-}
-
-.post-wrap {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 2.5rem 2rem 5rem;
-  font-family: system-ui, sans-serif;
+/* gilt double line at the head of the page, as on the spines */
+.post-content-overlay::before {
+  content: ''; position: absolute; left: 4.6rem; right: 4.6rem; top: 1.7rem; height: 5px; box-sizing: border-box;
+  border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); opacity: .75;
 }
 
 .post-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #5ab0f7;
-  font-size: 14px;
-  text-decoration: none;
-  margin-bottom: 2rem;
-  font-family: system-ui, sans-serif;
+  display: inline-block; margin-bottom: 2.2rem;
+  color: var(--ink-soft); font-size: .92rem; text-decoration: none; transition: color .2s;
 }
-
-.post-back:hover { color: #00c6ff; }
+.post-back:hover { color: var(--accent); }
 
 .post-title {
-  font-size: 2.2rem;
-  font-weight: 700;
-  color: #fff;
-  margin: 0 0 0.75rem;
-  line-height: 1.25;
+  margin: 0 0 .7rem; color: var(--accent); text-shadow: 0 0 22px var(--glow); text-wrap: balance;
+  font-family: var(--heading-font); font-weight: var(--heading-weight); font-size: calc(2.35rem * var(--heading-size)); line-height: 1.18;
 }
-
-.post-date {
-  font-size: 0.95rem;
-  color: #5ab0f7;
-  margin: 0 0 2rem;
-  font-family: system-ui, sans-serif;
-}
+.post-date { margin: 0 0 1.4rem; color: var(--ink-soft); font-style: italic; font-size: .98rem; }
+.blog-post-summary { margin: 0 0 1.6rem; color: var(--ink-soft); font-size: 1.08rem; line-height: 1.65; font-style: italic; }
+.blog-post-summary:empty { display: none; }
 
 .post-divider {
-  height: 2px;
-  background: linear-gradient(to right, #1a6fc4, #00c6ff, #1a6fc4);
-  box-shadow: 0 0 10px #00c6ff88, 0 0 24px #1a6fc455;
-  border: none;
-  border-radius: 2px;
-  margin-bottom: 2rem;
+  height: 1px; margin: 0 0 2.2rem; border: 0;
+  background: linear-gradient(to right, var(--rule), color-mix(in srgb, var(--rule) 25%, transparent));
 }
 
-.post-body p {
-  font-size: 1rem;
-  color: #c8d8e8;
-  line-height: 1.85;
-  margin: 0 0 1.4rem;
-}
-
+/* ------------------------------------------------------------------
+   THE TEXT
+   ------------------------------------------------------------------ */
+.post-body p, .post-body li { color: var(--ink); line-height: 1.78; }
+.post-body p { margin: 0 0 1.35rem; }
 .post-body p:last-child { margin-bottom: 0; }
+.post-body ul { margin: 0 0 1.4rem; padding-left: 1.4rem; }
+.post-body li { margin-bottom: .75rem; }
+.post-body li::marker { color: var(--rule); }
 
-[data-theme="light"] .post-title  { color: #0a1520; }
-[data-theme="light"] .post-date   { color: #1a6fc4; }
-[data-theme="light"] .post-body p { color: #333; }
+/* the first letter of a post, as in an old book */
+.post-body > p:first-of-type::first-letter {
+  float: left; margin: .09em .1em 0 0; color: var(--accent); text-shadow: 0 0 18px var(--glow);
+  font-family: var(--heading-font); font-weight: var(--heading-weight); font-size: 3.5em; line-height: .78;
+}
 
-/* ==================================================================
-   POST SECTIONS — headings, dividers, images, poem
+.post-body a { color: var(--link); text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent); text-underline-offset: .18em; overflow-wrap: anywhere; transition: color .2s, text-decoration-color .2s; }
+.post-body a:hover { color: var(--accent); text-decoration-color: currentColor; }
+
+/* ------------------------------------------------------------------
+   POST SECTIONS: headings and dividers
    Heading 1 = <h2>  (big divider with ✦ above it)
    Heading 2 = <h3>  (small divider with ◆ above it)
    Usage:
@@ -502,274 +138,110 @@ body {
      <h2 id="...">Heading 1</h2>
      <div class="section-divider divider-h2" aria-hidden="true"><span>◆</span></div>
      <h3 id="...">Heading 2</h3>
-   ================================================================== */
-html { scroll-behavior: smooth; }
-
-.post-body h2,
-.post-body h3 {
-  line-height: 1.3;
-  scroll-margin-top: 1.5rem;          /* breathing room when jumping from the post map */
+   ------------------------------------------------------------------ */
+.post-body h2, .post-body h3 {
+  color: var(--accent); font-family: var(--heading-font); font-weight: var(--heading-weight); line-height: 1.28; text-wrap: balance;
+  scroll-margin-top: 1.5rem;                    /* breathing room when jumping from the post map */
 }
+.post-body h2 { margin: 0 0 1.05rem; font-size: calc(1.72rem * var(--heading-size)); }
+.post-body h3 { margin: 0 0 .9rem;  font-size: calc(1.32rem * var(--heading-size)); }
 
-.post-body h2 { font-size: 1.75rem; font-weight: 700; margin: 0 0 1.1rem; }
-.post-body h3 { font-size: 1.35rem; font-weight: 600; margin: 0 0 1rem; }
+.section-divider { display: flex; align-items: center; gap: .9rem; color: var(--rule); }
+.section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; }
+.section-divider::before { background: linear-gradient(to right, transparent, var(--rule)); }
+.section-divider::after  { background: linear-gradient(to left,  transparent, var(--rule)); }
+.section-divider span { line-height: 1; text-shadow: 0 0 12px var(--glow); }
+.divider-h1 { margin: 3.6rem 0 1.4rem; }
+.divider-h1 span { font-size: 1.2rem; }
+.divider-h2 { width: 55%; margin: 2.8rem auto 1.1rem; }
+.divider-h2 span { font-size: .6rem; }
 
-/* ── DIVIDERS ── */
-.section-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  color: #00c6ff;
+/* My Philosophy: a gold ginkgo leaf instead of the star */
+.philosophy .divider-h1 span {
+  width: 30px; height: 30px; font-size: 0; background: var(--rule); filter: drop-shadow(0 0 6px var(--glow));
+  -webkit-mask: url('/blog/library/ginkgo.svg?v=2') center / contain no-repeat; mask: url('/blog/library/ginkgo.svg?v=2') center / contain no-repeat;
 }
-
-.section-divider::before,
-.section-divider::after {
-  content: '';
-  flex: 1;
-  border-radius: 2px;
-}
-
-.section-divider::before { background: linear-gradient(to right, transparent, #1a6fc4, #00c6ff); }
-.section-divider::after  { background: linear-gradient(to left,  transparent, #1a6fc4, #00c6ff); }
-
-.section-divider span {
-  line-height: 1;
-  text-shadow: 0 0 10px #00c6ff, 0 0 22px #1a6fc4;
-}
-
-/* Heading 1 divider — full width, thicker, glowing star */
-.divider-h1 { margin: 4rem 0 1.4rem; }
-.divider-h1::before,
-.divider-h1::after {
-  height: 2px;
-  box-shadow: 0 0 10px #00c6ff88, 0 0 24px #1a6fc455;
-}
-.divider-h1 span { font-size: 1.25rem; }
-
-/* Heading 2 divider — shorter, thinner, small diamond */
-.divider-h2 {
-  width: 55%;
-  margin: 3rem auto 1.2rem;
-}
-.divider-h2::before,
-.divider-h2::after {
-  height: 1px;
-  box-shadow: 0 0 6px #00c6ff66;
-}
-.divider-h2 span { font-size: 0.6rem; }
-
-[data-theme="light"] .section-divider { color: #1a6fc4; }
-[data-theme="light"] .section-divider::before { background: linear-gradient(to right, transparent, #397ABC, #4ba2f9); }
-[data-theme="light"] .section-divider::after  { background: linear-gradient(to left,  transparent, #397ABC, #4ba2f9); }
-[data-theme="light"] .section-divider::before,
-[data-theme="light"] .section-divider::after  { box-shadow: none; }
-[data-theme="light"] .section-divider span    { text-shadow: 0 0 6px #4ba2f988; }
-
-/* ── LISTS & LINKS inside a post ── */
-.post-body ul { margin: 0 0 1.4rem; padding-left: 1.4rem; }
-.post-body li {
-  font-size: 1rem;
-  color: #c8d8e8;
-  line-height: 1.85;
-  margin-bottom: 0.8rem;
-}
-[data-theme="light"] .post-body li { color: #333; }
-
-.post-body a { color: #5ab0f7; overflow-wrap: anywhere; }
-.post-body a:hover { color: #00c6ff; }
-[data-theme="light"] .post-body a { color: #1a6fc4; }
 
 /* ── PICTURES SIDE BY SIDE ──
    Give each <img> style="flex: width/height" so they share one height. */
-.post-figure-row {
-  display: flex;
-  gap: 1rem;
-  margin: 0.5rem 0 1.4rem;
-}
+.post-figure-row { display: flex; gap: 1rem; margin: .6rem 0 1.6rem; }
 .post-figure-row img {
-  min-width: 0;
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 8px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  display: block; min-width: 0; width: 100%; height: auto; box-sizing: border-box;
+  padding: 7px; border: 1px solid color-mix(in srgb, var(--rule) 55%, transparent); background: var(--paper-edge); box-shadow: 0 5px 18px #0004;
 }
 
 /* ── POEM (two columns: translation + original) ── */
-.poem-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  margin: 0.5rem 0 1.6rem;
-}
-.post-body .poem p {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  line-height: 1.6;
-  margin: 0 0 1rem;
-}
-.post-body .poem .poem-title { font-weight: 700; }
-
-@media (max-width: 700px) {
-  .poem-columns { grid-template-columns: 1fr; gap: 0.5rem; }
-}
-
+.poem-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: .6rem 0 1.7rem; }
+.post-body .poem p { font-style: italic; line-height: 1.6; margin: 0 0 1rem; }
+.post-body .poem .poem-title { font-weight: 700; color: var(--accent); }
 
 /* ==================================================================
-   POST MAP — side navigation with headings + PDF download
-   Wide screens (≥ 1300px): fixed panel to the right of the post.
-   Smaller screens: floating ☰ button bottom-right that
-   opens the same panel.
+   POST MAP: side navigation with the headings of the post
+   Wide screens (≥ 1300px): fixed panel to the right of the page.
+   Smaller screens: round ☰ button bottom-right that opens it.
    ================================================================== */
-.post-map {
-  font-family: system-ui, sans-serif;
-  position: fixed;
-  z-index: 50;
-}
-
+.post-map { position: fixed; z-index: 50; font-family: 'Literata', Georgia, serif; }
 .post-map-panel {
-  background: rgba(10, 18, 28, 0.82);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 1px solid #ffffff22;
-  border-radius: 12px;
-  box-shadow: 0 4px 30px #00c6ff22;
-  padding: 1.1rem 1.1rem 1rem;
-  overflow-y: auto;
+  box-sizing: border-box; padding: 1.1rem 1.2rem 1rem; overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--rule) 60%, transparent); border-radius: 3px;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px color-mix(in srgb, var(--rule) 35%, transparent), 0 12px 34px #0008;
 }
-
-/* Post title at the top of the map (click = back to top) */
+/* title of the post at the top of the map (click = back to top) */
 .post-map-title {
-  display: block;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.35;
-  color: #fff;
-  text-decoration: none;
-  padding-bottom: 0.75rem;
-  margin-bottom: 0.4rem;
-  border-bottom: 1px solid #ffffff22;
-  transition: color 0.2s ease, text-shadow 0.2s ease;
+  display: block; padding-bottom: .7rem; margin-bottom: .4rem; border-bottom: 1px solid color-mix(in srgb, var(--rule) 45%, transparent);
+  color: var(--accent); font-family: var(--heading-font); font-weight: var(--heading-weight); font-size: calc(1.02rem * var(--heading-size)); line-height: 1.32; text-decoration: none;
 }
-.post-map-title:hover {
-  color: #fffbe6;
-  text-shadow: 0 0 10px #00c6ff88;
-}
-
-.post-map-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
+.post-map-title:hover { text-shadow: 0 0 12px var(--glow); }
+.post-map-list { list-style: none; margin: 0; padding: 0; }
 .post-map-list li { margin: 0; }
-
 .post-map-list a {
-  display: block;
-  text-decoration: none;
-  color: #8a9bb0;
-  border-left: 2px solid transparent;
-  line-height: 1.35;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  display: block; line-height: 1.35; text-decoration: none; color: var(--ink-soft);
+  border-left: 2px solid transparent; transition: color .2s ease, border-color .2s ease;
 }
+.post-map-h1 a { font-size: .9rem; font-weight: 600; padding: .4rem 0 .4rem .6rem; margin-top: .35rem; }
+.post-map-h2 a { font-size: .82rem; padding: .3rem 0 .3rem 1.4rem; }
+.post-map-list a:hover { color: var(--ink); }
+.post-map-list a.active { color: var(--accent); border-left-color: var(--rule); }
 
-.post-map-h1 a {
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 0.4rem 0 0.4rem 0.6rem;
-  margin-top: 0.35rem;
+.post-map-toggle {                              /* only on smaller screens */
+  display: none; align-items: center; justify-content: center; width: 46px; height: 46px; padding: 0;
+  font-size: 1.25rem; line-height: 1; color: var(--accent); cursor: pointer;
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px color-mix(in srgb, var(--rule) 40%, transparent), 0 6px 18px #0008;
 }
+.post :is(a, button):focus-visible { outline: 2px solid var(--rule); outline-offset: 3px; border-radius: 2px; }
+.post-map-toggle:focus-visible { border-radius: 50%; }
 
-.post-map-h2 a {
-  font-size: 0.8rem;
-  padding: 0.3rem 0 0.3rem 1.4rem;
-}
-
-.post-map-list a:hover { color: #c8d8e8; }
-
-.post-map-list a.active {
-  color: #fff;
-  border-left-color: #00c6ff;
-  text-shadow: 0 0 10px #00c6ff66;
-}
-
-/* Light mode */
-[data-theme="light"] .post-map-panel {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: #00000015;
-  box-shadow: 0 4px 24px #1a6fc422;
-}
-[data-theme="light"] .post-map-title      { color: #0a1520; border-bottom-color: #00000015; }
-[data-theme="light"] .post-map-title:hover { color: #397ABC; text-shadow: none; }
-[data-theme="light"] .post-map-list a     { color: #5a6a7a; }
-[data-theme="light"] .post-map-list a:hover { color: #1a2a3a; }
-[data-theme="light"] .post-map-list a.active {
-  color: #0a1520;
-  border-left-color: #397ABC;
-  text-shadow: none;
-}
-
-/* Toggle button (only shown on smaller screens) */
-.post-map-toggle {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  font-size: 1.3rem;
-  line-height: 1;
-  color: #fff;
-  background: linear-gradient(135deg, #1a6fc4 0%, #00c6ff 100%);
-  border: none;
-  border-radius: 50%;
-  padding: 0;
-  box-shadow: 0 0 14px #00c6ff66;
-  cursor: pointer;
-}
-[data-theme="light"] .post-map-toggle {
-  background: linear-gradient(180deg, #4ba2f9 0%, #397ABC 100%);
-  box-shadow: 0 2px 10px #397ABC55;
-}
-
-/* ── WIDE SCREENS: fixed sidebar filling the space between the right
-      edge of the post (800px wide, centred) and the right edge of the screen.
-      Tweak the gaps below if you want it closer to / further from either edge. ── */
+/* ── WIDE SCREENS: the map fills the space between the right edge of
+      the page (800px wide, centred) and the right edge of the screen.
+      Tweak the gaps below to move it closer to / further from either edge. ── */
 :root {
-  --post-map-gap-left: 1rem;    /* space between the post and the map */
+  --post-map-gap-left: 1.6rem;  /* space between the page and the map */
   --post-map-gap-right: 1rem;   /* space between the map and the screen edge */
 }
-
 @media (min-width: 1300px) {
-  .post-map {
-    top: 90px;
-    left: calc(50% + 400px + var(--post-map-gap-left));
-    right: var(--post-map-gap-right);
-  }
-  .post-map-panel { max-height: calc(100vh - 140px); }
+  .post-map { top: 100px; left: calc(50% + 400px + var(--post-map-gap-left)); right: var(--post-map-gap-right); }
+  .post-map-panel { max-width: 330px; max-height: calc(100vh - 150px); }
 }
 
 /* ── SMALLER SCREENS: floating button + pop-up panel ── */
 @media (max-width: 1299px) {
-  .post-map {
-    right: 1rem;
-    bottom: 2.25rem;                /* stays above the fixed footer */
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.6rem;
-  }
+  .post-map { right: 1rem; bottom: 2.25rem; display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }   /* stays above the fixed footer */
   .post-map-toggle { display: inline-flex; order: 2; }
-  .post-map-panel {
-    display: none;
-    order: 1;
-    width: min(300px, calc(100vw - 2rem));
-    max-height: 65vh;
-  }
+  .post-map-panel { display: none; order: 1; width: min(300px, calc(100vw - 2rem)); max-height: 65vh; }
   .post-map.open .post-map-panel { display: block; }
 }
 
-/* Mobile: nav bar is sticky (60px), so leave room above headings */
-@media (max-width: 600px) {
-  .post-body h2,
-  .post-body h3 { scroll-margin-top: 80px; }
+/* ── PHONES ── */
+@media (max-width: 700px) {
+  .poem-columns { grid-template-columns: 1fr; gap: .5rem; }
+  .post-content-overlay { width: calc(100% - 1.4rem); margin: 1rem .6rem 3rem; padding: 2.7rem 1.35rem 3rem; }
+  .post-content-overlay::before { left: 1.35rem; right: 1.35rem; top: 1.2rem; }
+  .post-back { margin-bottom: 1.4rem; }
+  .post-title { font-size: calc(1.8rem * var(--heading-size)); }
 }
+@media (max-width: 600px) {                     /* the nav bar sticks to the top (60px): leave room above headings */
+  .post-body h2, .post-body h3 { scroll-margin-top: 80px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

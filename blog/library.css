@@ -1,0 +1,194 @@
+/* ============================================================
+   THE LIBRARY: front page of the blog
+
+   What you see is one photo-like picture of a bookcase (a dark
+   and a light version). On top of it, in this order:
+     1. an invisible link over every book spine      (.book)
+     2. the date of the book, as real text           (.book-date)
+     3. a picture of the book pulled out of the row,
+        shown when you point at it                    (.book::before)
+     4. the little catalogue card                     (.card)
+
+   Everything is measured in metres of the real bookcase and
+   multiplied by --u (how many pixels one metre is on this screen),
+   so it all stays in place at any window size.
+   ============================================================ */
+
+@font-face { font-family: 'Almendra';  src: url('/blog/library/fonts/almendra-bold.woff2') format('woff2'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'Josefin';   src: url('/blog/library/fonts/josefin.woff2')       format('woff2'); font-weight: 100 700; font-display: block; }
+@font-face { font-family: 'Outfit';    src: url('/blog/library/fonts/outfit.woff2')        format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'Fraunces';  src: url('/blog/library/fonts/fraunces.woff2')      format('woff2'); font-weight: 620; font-display: swap; }
+@font-face { font-family: 'Literata';  src: url('/blog/library/fonts/literata.woff2')      format('woff2'); font-weight: 400 700; font-display: swap; }
+
+@view-transition { navigation: auto; }          /* soft cross-fade between the library and a post */
+
+/* ── THE PAGE: no scrolling, the bookcase fills the window ── */
+.library-page, .library-page body { height: 100%; margin: 0; overflow: hidden; background: #150c08; }
+.library-page .site-nav { z-index: 100; }
+.library-page .footer   { z-index: 6; padding: .3rem; color: #e9d3b48c; text-shadow: 0 1px 2px #000a; }
+.library-page[data-theme="light"] .footer { color: #fff1dcb8; text-shadow: 0 1px 2px #2a1206; }
+
+.library {
+  position: fixed; inset: 60px 0 0;             /* 60px = the navigation bar */
+  overflow: hidden; container-type: size;
+}
+.scene {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  /* pixels per metre: both shelves always fit, and the woodwork always reaches the edges */
+  --u: max(min(100cqw / 1.40, 100cqh / .754), 100cqw / 2.42, 100cqh / 1.08);
+  --frame-w: 2.42; --frame-h: 1.08;
+}
+
+/* ── THE BOOKCASE ── */
+.scene::before, .shot {
+  position: absolute; left: calc(var(--frame-w) / -2 * var(--u)); top: calc(var(--frame-h) / -2 * var(--u));
+  width: calc(var(--frame-w) * var(--u)); height: calc(var(--frame-h) * var(--u));
+}
+.scene::before { content: ''; background: var(--tiny-night) center / 100% 100% no-repeat; }      /* a few hundred bytes: shows until the picture is there */
+[data-theme="light"] .scene::before { background-image: var(--tiny-day); }
+.shot img { display: block; width: 100%; height: 100%; user-select: none; }
+
+/* light picture lies over the dark one and fades in and out */
+.shot.day { opacity: 0; transition: opacity .9s ease; }
+[data-theme="light"] .shot.day { opacity: 1; }
+/* until everything else is ready, only the picture that is needed gets downloaded */
+.scene:not(.settled) .day { display: none; }
+[data-theme="light"] .scene:not(.settled) .day { display: block; transition: none; }
+[data-theme="light"] .scene:not(.settled) .night { display: none; }
+
+/* ── THE BOOKS ── */
+.book {
+  position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+  color: inherit; text-decoration: none; cursor: default; outline: 0; -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.book[href] { cursor: pointer; }
+.book-title, .only-read-aloud { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* pulled out of the row */
+.book::before {
+  content: ''; position: absolute; z-index: 1; opacity: 0; transition: opacity .32s ease; pointer-events: none;
+  left: calc(var(--px) * var(--u)); top: calc(var(--py) * var(--u)); width: calc(var(--pw) * var(--u)); height: calc(var(--ph) * var(--u));
+  background-repeat: no-repeat; background-size: calc(var(--sheet-w) * var(--u)) calc(var(--sheet-h) * var(--u)); background-position: calc(var(--pb) * var(--u)) 0;
+}
+.settled .book::before { background-image: var(--sheet-night); }
+[data-theme="light"] .settled .book::before { background-image: var(--sheet-day); }
+.settled .book:is(:hover, :focus-visible, .open)::before { opacity: 1; }
+.book:focus-visible::after { content: ''; position: absolute; z-index: 3; inset: -4px; border: 2px solid #ffd98a; border-radius: 6px; box-shadow: 0 0 0 1px #0008, 0 0 14px #ffc45e99; }
+
+/* ── THE DATES ── */
+@property --a { syntax: '<color>'; inherits: true; initial-value: #e9c98f; }
+@property --b { syntax: '<color>'; inherits: true; initial-value: #e9c98f; }
+@property --c { syntax: '<color>'; inherits: true; initial-value: #e9c98f; }
+.book-date {
+  --a: var(--n1); --b: var(--n2); --c: var(--n3);
+  position: absolute; z-index: 2; left: calc(var(--dx) * var(--u)); top: calc(var(--dy) * var(--u));
+  font-size: calc(var(--ds) * var(--u)); line-height: 1; white-space: nowrap; text-align: center; font-weight: 700; pointer-events: none;
+  transform: translate(-50%, calc(var(--base) * -1em));
+  background: linear-gradient(90deg, var(--a), var(--b), var(--c)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 .10em color-mix(in srgb, var(--b) 55%, transparent)) drop-shadow(0 0 .42em color-mix(in srgb, var(--b) 45%, transparent));
+  transition: transform .32s ease, --a .9s, --b .9s, --c .9s;
+}
+[data-theme="light"] .book-date { --a: var(--d1); --b: var(--d2); --c: var(--d3); filter: none; }
+.settled .book:is(:hover, :focus-visible, .open) .book-date {
+  transform: translate(calc(-50% + var(--mx) * var(--u)), calc(var(--base) * -1em + var(--my) * var(--u))) scale(var(--grow));
+}
+.philosophy .book-date { font-family: 'Almendra', serif;      letter-spacing: .0142em; --base: .803; }
+.society    .book-date { font-family: 'Josefin', sans-serif;  letter-spacing: .0153em; --base: .75; }
+.website    .book-date { font-family: 'Outfit', sans-serif;   letter-spacing: .0106em; --base: .87; }
+#ws1 .book-date { width: min-content; line-height: 1; }
+
+/* ── THE CATALOGUE CARD ── */
+.card {
+  position: absolute; z-index: 20; box-sizing: border-box; width: max-content; min-width: 190px; max-width: min(290px, calc(100vw - 24px)); padding: 13px 18px 12px;
+  left: 0; top: 0; opacity: 0; visibility: hidden; pointer-events: none;
+  font-family: 'Literata', Georgia, serif; text-align: center; text-decoration: none; color: #f3e2c6;
+  background: linear-gradient(#2b1c12f7, #1f130cf7); border: 1px solid #c79a5288; border-radius: 4px;
+  box-shadow: inset 0 0 0 3px #1f130c, inset 0 0 0 4px #c79a5255, 0 14px 40px #000c, 0 0 34px #ffb04e26;
+  transition: opacity .2s ease, visibility .2s;
+}
+.card.show { opacity: 1; visibility: visible; }
+.card.show[href] { pointer-events: auto; }
+.card-series { font: 600 11.5px/1.3 'Josefin', sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #e0b469; margin: 0 0 6px; }
+.card-title  { font: 620 18px/1.25 'Fraunces', serif; margin: 0 0 8px; text-wrap: balance; }
+.card-title.philosophy { font-family: 'Almendra', serif; font-weight: 700; font-size: 20px; }
+.card-title.website    { font-family: 'Outfit', sans-serif; font-weight: 700; }
+.card-foot   { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin: 0; padding-top: 7px; border-top: 1px solid #c79a5244; font-size: 13px; line-height: 1.35; color: #cdb592; }
+.card-foot b { font-weight: 600; color: #ffd48a; }
+[data-theme="light"] .card { color: #34210f; background: linear-gradient(#fffaf0fa, #f8ecd6fa); border-color: #b48a4a; box-shadow: inset 0 0 0 3px #fff8ea, inset 0 0 0 4px #b48a4a66, 0 12px 34px #1c0a02a6; }
+[data-theme="light"] .card-series { color: #8f5b1d; }
+[data-theme="light"] .card-foot   { color: #6d543a; border-top-color: #b48a4a55; }
+[data-theme="light"] .card-foot b { color: #9a3d1c; }
+
+@media (prefers-reduced-motion: reduce) { .shot.day, .book::before, .book-date, .card { transition: none; } }
+
+/* ============================================================
+   WHERE EVERYTHING IS (metres on the picture)
+   Everything below this comment is written by
+   library_source/update_site.py, so changes made here by hand get lost.
+     --x --y --w --h   the spine          --dx --dy --ds  the date and its letter size
+     --px … --pb       the pulled-out picture   --mx --my  how far the date moves with it
+     --d1…3 / --n1…3   colour of the date by day / by night, left to right
+   ============================================================ */
+.scene {
+  --grow: 1.01606; --sheet-w: 1.52172; --sheet-h: .3025;
+  --sheet-night: url('/blog/library/pulled-wide-night.avif?v=2'); --sheet-day: url('/blog/library/pulled-wide-day.avif?v=2');
+  --tiny-night: url(data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASokABAAPsFUn0snpSKhtVgIAPAYCWMAALkQfoffp3WzKswAEoQA/vkYcZbkN/68zjWNAzZKN5T5iEGi4SO6yhO08vwZvR+nhmjLmvztQkBeLd5WSmA8UH6uEYJd7HrCyK3+7f4nSU7/Nzd1F4HsNqK+f8lldOHBGWZAAA==);
+  --tiny-day: url(data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAAAQBQCdASokABAAPrlMn0snJKKhtUgA4BcJYgCdMoR48IBIgBt/w6gVZrf0v4+1NGAAAP47h0phhOxq5xj2oI2bkCjuPxRSzhdg/4efxaPf9WMKDNKV+I2tOGTpswKqsK2yFlMMyBksY1hlmSqdqkqunCdZqLGmE9P0r4nybzgiaBb4m1LbX0jbFhme291U0mhvVkLiHtPvrloA8KTJ1r3SENrK/t1VvwdQMyf4mAA=);
+}
+#ph1 { --x: -.63608; --y: -.28933; --w: .08099; --h: .27162; --dx: .04209; --dy: .26134; --ds: .01047; --mx: -.00954; --my: .00075; --px: -.02423; --py: -.01558; --pw: .12273; --ph: .3025; --pb: -.00346; }
+#ph2 { --x: -.55413; --y: -.28919; --w: .08094; --h: .27144; --dx: .04184; --dy: .26117; --ds: .01046; --mx: -.00822; --my: .00075; --px: -.02321; --py: -.01572; --pw: .12273; --ph: .3025; --pb: -.1331; }
+#ph3 { --x: -.47281; --y: -.28929; --w: .08097; --h: .27156; --dx: .04165; --dy: .26129; --ds: .01047; --mx: -.00692; --my: .00075; --px: -.02214; --py: -.01562; --pw: .1233; --ph: .3025; --pb: -.26274; }
+#ph4 { --x: -.3909; --y: -.2891; --w: .0809; --h: .27132; --dx: .04139; --dy: .26106; --ds: .01046; --mx: -.00561; --my: .00075; --px: -.0205; --py: -.01581; --pw: .12273; --ph: .3025; --pb: -.39296; }
+#ph5 { --x: -.30961; --y: -.28924; --w: .08096; --h: .2715; --dx: .0412; --dy: .26123; --ds: .01047; --mx: -.00431; --my: .00075; --px: -.01939; --py: -.01567; --pw: .12273; --ph: .3025; --pb: -.5226; }
+#ph6 { --x: -.22796; --y: -.28914; --w: .08092; --h: .27138; --dx: .04096; --dy: .26111; --ds: .01046; --mx: -.003; --my: .00075; --px: -.01807; --py: -.01577; --pw: .12273; --ph: .3025; --pb: -.65225; }
+#ws1 { --x: -.63553; --y: .07796; --w: .04539; --h: .25855; --dx: .02292; --dy: .24849; --ds: .00671; --mx: -.00983; --my: .00644; --px: -.02421; --py: -.01008; --pw: .08643; --ph: .28925; --pb: -.78189; }
+#ws2 { --x: -.59006; --y: .07019; --w: .07507; --h: .26668; --dx: .03832; --dy: .26017; --ds: .00928; --mx: -.00886; --my: .00651; --px: -.02358; --py: -.0098; --pw: .11639; --ph: .29731; --pb: -.87523; }
+#lv1 { --x: .01678; --y: .06516; --w: .08291; --h: .27144; --dx: .04133; --dy: .25506; --ds: .00967; --mx: .00093; --my: .00634; --px: -.0139; --py: -.00996; --pw: .12446; --ph: .3025; --pb: -.99854; }
+#lv2 { --x: .10035; --y: .06525; --w: .08297; --h: .27162; --dx: .04118; --dy: .25523; --ds: .00968; --mx: .00227; --my: .00635; --px: -.01277; --py: -.01005; --pw: .12503; --ph: .3025; --pb: -1.12991; }
+#lv3 { --x: .18373; --y: .06512; --w: .08289; --h: .27136; --dx: .03565; --dy: .25498; --ds: .00967; --mx: .00352; --my: .00634; --px: -.01145; --py: -.00992; --pw: .12503; --ph: .30192; --pb: -1.26186; }
+#lv4 { --x: .26738; --y: .06521; --w: .08294; --h: .27152; --dx: .04081; --dy: .26342; --ds: .00948; --mx: .00495; --my: .00648; --px: -.00982; --py: -.01001; --pw: .12446; --ph: .3025; --pb: -1.3938; }
+
+/* colours of the dates */
+#ph1 { --d1: #dab98f; --d2: #f3dfc5; --d3: #e2c6a1; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
+#ph2 { --d1: #ddbd94; --d2: #f2ddc3; --d3: #d8b88b; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
+#ph3 { --d1: #e2c49f; --d2: #f0dbbf; --d3: #d4b489; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
+#ph4 { --d1: #e6cba7; --d2: #f2dec3; --d3: #dbba8f; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
+#ph5 { --d1: #debf95; --d2: #dfc39d; --d3: #caa46e; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
+#ph6 { --d1: #dfc099; --d2: #ebd3b4; --d3: #c8a36f; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
+#ws1 { --d1: #e0e0df; --d2: #e2e1e0; --d3: #e1e0df; --n1: #d1d2d5; --n2: #d1d2d5; --n3: #d1d1d5; }
+#ws2 { --d1: #e1e0df; --d2: #e4e3e2; --d3: #dcdcdb; --n1: #d6d7da; --n2: #d7d7da; --n3: #d7d7da; }
+#lv1 { --d1: #e0dcd5; --d2: #dedad2; --d3: #d9d4cc; --n1: #dcd4cc; --n2: #dbd3cb; --n3: #dcd3ca; }
+#lv2 { --d1: #e1dcd5; --d2: #ded9d2; --d3: #d9d3cb; --n1: #dbd3cb; --n2: #dad3ca; --n3: #dad2c8; }
+#lv3 { --d1: #e1dcd5; --d2: #dfdad2; --d3: #dbd5cd; --n1: #dbd4cc; --n2: #dad3cb; --n3: #dad2c9; }
+#lv4 { --d1: #e1dcd5; --d2: #dfd9d2; --d3: #dad4cc; --n1: #d9d3cb; --n2: #d9d2ca; --n3: #d8d0c7; }
+
+/* ── upright screens: three shorter shelves, so that nothing has to scroll ── */
+@media (max-aspect-ratio: 13/11) {
+  .scene {
+    --u: max(min(100cqw / .735, 100cqh / 1.113), 100cqw / 1.46, 100cqh / 1.18); --frame-w: 1.46; --frame-h: 1.18;
+    --grow: 1.01606; --sheet-w: 1.52606; --sheet-h: .30242;
+    --sheet-night: url('/blog/library/pulled-tall-night.avif?v=2'); --sheet-day: url('/blog/library/pulled-tall-day.avif?v=2');
+    --tiny-night: url(data:image/webp;base64,UklGRvoAAABXRUJQVlA4IO4AAAAwBgCdASokAB0APsVQoEsnpKMhtVgIAPAYiUAYmzGaOV4c1zedYfoZSe6DJTz9LeINEiKOyyQ3+FZMAP74TizBGoUmJVD49H6yk0VZ2j/1Qi5VqwChX4Vydn5J+zIbVq95hc/KJDkX4kIiuPJjB5mepNvsRQJFtIbpHvOh0fD/9yeqjk8/LIxzFA4LLTexcuuerH500fiF+NMTcAAhrWnlI/M3I/qDFouV2Ms2w76PxGg2d+6KNFOh65DTY5VA+D+TnBK19MQcy+iBuc5FFKAiqu+vRsJBEySjY0j+xln/4kbiuZ4ZLPnhsEKIloAA);
+    --tiny-day: url(data:image/webp;base64,UklGRlABAABXRUJQVlA4IEQBAADQBgCdASokAB0APslSokunpKMhtVQIAPAZCUOAAaVyO11m1PgCCA1s7Yv4htXzYE73NKM6BocXrNIMOO0EigAA3PSlaRE+hlfCjdGw3wh9lQXIYtpjl/x7YAB5tGVQm08DGoFR/ssw7sK/d4pzOs+/sgNDVxm4PoO4lJ15HwJHYxBMwj2BCVoinZSRNhqgma9MQOS0jmuhARCCwbzAhT7+ki0lJ7VTsYp0tw0YKIo87cWya0Wjf1joUAsBNd2XfhjF3zM0yXBOBmWHh1/cTzeXBFFyCcHBr6ladeHUd7NKi8xTT2ytZHOXw3E4faJfQMqfeZlFP9O9B5X/DOCxfgeyOM0awxtkQOSrhMU93ZnX0P/zmZdZ9D1ju3tWCSfaSUoa+NJMafRTgVyomcdIx708ovcsj2B0M7gSktAClgr4AUcAAAA=);
+  }
+  #ph1 { --x: -.33483; --y: -.46663; --w: .08099; --h: .27162; --dx: .04128; --dy: .26135; --ds: .01047; --mx: -.00471; --my: -.00209; --px: -.01972; --py: -.01852; --pw: .12303; --ph: .30242; --pb: -.00364; }
+  #ph2 { --x: -.25308; --y: -.46637; --w: .08094; --h: .27144; --dx: .04104; --dy: .26118; --ds: .01046; --mx: -.0034; --my: -.00209; --px: -.01844; --py: -.01878; --pw: .12303; --ph: .30242; --pb: -.13394; }
+  #ph3 { --x: -.17163; --y: -.46654; --w: .08097; --h: .27156; --dx: .04084; --dy: .26129; --ds: .01047; --mx: -.0021; --my: -.00209; --px: -.01685; --py: -.01861; --pw: .12242; --ph: .30242; --pb: -.26424; }
+  #ph4 { --x: -.08998; --y: -.4662; --w: .0809; --h: .27132; --dx: .04058; --dy: .26106; --ds: .01046; --mx: -.00079; --my: -.00209; --px: -.01547; --py: -.01835; --pw: .12242; --ph: .30182; --pb: -.39394; }
+  #ph5 { --x: -.00849; --y: -.46645; --w: .08096; --h: .2715; --dx: .04039; --dy: .26123; --ds: .01047; --mx: .00051; --my: -.00209; --px: -.01454; --py: -.0187; --pw: .12303; --ph: .30242; --pb: -.52364; }
+  #ph6 { --x: .07303; --y: -.46628; --w: .08092; --h: .27138; --dx: .04015; --dy: .26112; --ds: .01046; --mx: .00182; --my: -.00209; --px: -.01303; --py: -.01887; --pw: .12242; --ph: .30242; --pb: -.65394; }
+  #ws1 { --x: -.33454; --y: -.09918; --w: .04539; --h: .25855; --dx: .02281; --dy: .24849; --ds: .00671; --mx: -.005; --my: .0036; --px: -.0194; --py: -.01264; --pw: .08667; --ph: .28909; --pb: -.78364; }
+  #ws2 { --x: -.28881; --y: -.1071; --w: .07507; --h: .26668; --dx: .0379; --dy: .26016; --ds: .00928; --mx: -.00403; --my: .00366; --px: -.01907; --py: -.0126; --pw: .11697; --ph: .29758; --pb: -.87758; }
+  #lv1 { --x: -.33461; --y: .24234; --w: .08291; --h: .27144; --dx: .04208; --dy: .25506; --ds: .00967; --mx: -.0047; --my: .00919; --px: -.01994; --py: -.00749; --pw: .12485; --ph: .30242; --pb: -1.00182; }
+  #lv2 { --x: -.25127; --y: .24255; --w: .08297; --h: .27162; --dx: .04193; --dy: .25522; --ds: .00968; --mx: -.00336; --my: .0092; --px: -.01843; --py: -.0071; --pw: .12485; --ph: .30242; --pb: -1.13394; }
+  #lv3 { --x: -.16755; --y: .24224; --w: .08289; --h: .27136; --dx: .03639; --dy: .25498; --ds: .00967; --mx: -.0021; --my: .00918; --px: -.01669; --py: -.00739; --pw: .12424; --ph: .30242; --pb: -1.26606; }
+  #lv4 { --x: -.08412; --y: .24244; --w: .08294; --h: .27152; --dx: .04156; --dy: .26342; --ds: .00948; --mx: -.00068; --my: .00932; --px: -.01588; --py: -.00699; --pw: .12485; --ph: .30242; --pb: -1.39758; }
+}
+@media (max-aspect-ratio: 5/8) {
+  .scene {
+    --u: max(min(100cqw / .735, 100cqh / 1.113), 100cqw / .76, 100cqh / 1.50); --frame-w: .76; --frame-h: 1.50;
+    --tiny-night: url(data:image/webp;base64,UklGRiQBAABXRUJQVlA4IBgBAABwBgCdASoWACsAPslgqVCnpSOipWgA8BkJQBftarkI/yqWGkerFWb4GcXn/9dSr4zshZ1SKjQqilmDs4AA/vt2rAUtlNfefo42lEseSckfR99UxeFB5dNdWwsrzcSrJ8PaRe1xlLTgOrQNCSghGFCVCvwK3cMpuLYus7VacXUFkGW+1mmxf+6aHBDaoBfwBAKkcuEIblezQAzuvF0Maf0r58AmFNzKYIs74aR7OE0cQp0Cb8t5HdKITqphdZXCh707Si45mG/BVeLn3p0Ono2sgGbhn/7721xhMSv0sPGp98cfGBj754TAnxE0i54bmwqV4xQwGnxeYNgaD6v0+iGaAbtSLo8Zw9dD1ZcnafU1MLOLeQi2sOYA);
+    --tiny-day: url(data:image/webp;base64,UklGRlYBAABXRUJQVlA4IEoBAACQBwCdASoWACsAPslcpE6npSMiJWzI8BkJZgCdOUFR9Z1vcuspuJ5hjcphPYJnl86l+VGTuvh5H12Yaw8EPjmHmO9XAAAAzJzCVNEQ13BnFKrv7cc8Xti7Cgb+eOr8pXGyYeQsQP/CoXApe/FtN2CHm6RTo/c5+PBfmBlmTBxPV/nQPMk5qzeKgv6qDidyw6fKbo3NFwLRnykAVzUEd4Bt/7vGTx33MOxod+kse8PQ2Fcox0F+baHnt5f8G/r/BzdFl48a5/EF2qIDOhgk3fLOkla7oG+ptvf3gw00eIquK4lClSS+EIdYbt11+L+l4pGVISEbxSq53PsqepUav1bp740TLKfNi+fNIbPIRPi1g9o7LnULo0Fxwef+Tt2CGoRDKT733iAf80yinFfIv7X59+X2TUYGvGocE8cDMrxA7NcraFBZd7XIwAA=);
+  }
+}

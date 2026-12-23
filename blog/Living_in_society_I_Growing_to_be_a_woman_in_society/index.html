@@ -4,13 +4,15 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Growing to be a woman in society</title> - Adelina Mazilu</title>
+  <title>Growing to be a woman in society - Adelina Mazilu</title>
+  <!-- pick day or night before anything is drawn, so the wrong one never flashes -->
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch (e) {}</script>
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/blog/blog_style.css">
+  <link rel="stylesheet" href="/blog/blog_style.css?v=2">
   <script src="/scripts.js" defer></script>
   <script src="/blog/post_map.js" defer></script>
 </head>
-<body>
+<body class="post society">
 
   <!-- ── POST MAP (side navigation) ──
        The post title and the list of headings are filled in automatically
