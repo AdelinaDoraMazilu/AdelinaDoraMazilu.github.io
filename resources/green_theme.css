@@ -35,7 +35,7 @@
 
 /* light: light green page, dark titles, no glow */
 [data-theme="light"] .green-theme {
-  --bg:                    #dcf2e4;
+  --bg:                    #abf1c5;
   --footer-color:          #55705f;
 
   /* articles */

@@ -10,6 +10,6 @@
 
 /* light: light purple page, dark titles, no glow */
 [data-theme="light"] .purple-theme {
-  --bg:                    #e9e0f8;
+  --bg:                    #cdb9ee;
   --footer-color:          #6a6078;
 }
