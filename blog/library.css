@@ -34,7 +34,7 @@
 .library-page[data-theme="light"] .footer { color: #fff1dcb8; text-shadow: 0 1px 2px #2a1206; }
 
 .library {
-  position: fixed; inset: 60px 0 0;             /* 60px = the navigation bar */
+  position: fixed; inset: var(--nav-height, 60px) 0 0;   /* below the navigation bar */
   overflow: hidden; container-type: size;
 }
 .scene {

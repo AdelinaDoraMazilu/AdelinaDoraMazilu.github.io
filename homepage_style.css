@@ -194,10 +194,10 @@
 .flip-wrap {
   position: fixed;
   right: 4vw;
-  top: calc(60px + 4vw);
+  top: calc(var(--nav-height, 60px) + 4vw);
   bottom: 4vw;
   aspect-ratio: 1;
-  height: calc(100vh - 60px - 8vw);
+  height: calc(100vh - var(--nav-height, 60px) - 8vw);
   perspective: 1000px;
   cursor: pointer;
 }

@@ -1,40 +1,9 @@
-// ── NAVBAR INJECT ──
-const navHTML = `
-  <nav class="site-nav">
-    <a class="nav-brand" href="/index.html">Adelina Mazilu</a>
-    <ul>
-      <div class="nav-highlight" id="navHighlight"></div>
-      <li><a href="/index.html">Home</a></li>
-      <li><a href="/projects/">Projects</a></li>
-      <li><a href="/cv/">CV</a></li>
-      <li><a href="/resources/">Resources</a></li>
-      <li><a href="/blog/">Blog</a></li>
-      <li><a href="/ttdil/">Things to do in life</a></li>
-    </ul>
-    <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-    <label class="theme-toggle" title="Toggle light/dark mode">
-      <input type="checkbox" id="theme-toggle-cb">
-      <div class="theme-toggle-track" id="theme-track">
-        <div class="theme-toggle-thumb"></div>
-      </div>
-    </label>
-  </nav>
-
-  <div class="nav-mobile-menu" id="navMobileMenu">
-    <div class="nav-mobile-links">
-      <a href="/index.html">Home</a>
-      <a href="/projects/">Projects</a>
-      <a href="/cv/">CV</a>
-      <a href="/resources/">Resources</a>
-      <a href="/blog/">Blog</a>
-      <a href="/ttdil/">Things to do in life</a>
-    </div>
-  </div>
-`;
-
-document.body.insertAdjacentHTML('afterbegin', navHTML);
+// ── NAVBAR ──
+// Every section has its own navbar (links in a .js file, design in a .css file):
+//   /homepage_navbar   /projects/projects_navbar     /cv/cv_navbar
+//   /blog/blog_navbar  /resources/resources_navbar   /ttdil/ttdil_navbar
+// This file only has what they all do: highlighting the open page, the phone menu
+// and the light/dark switch. A navbar may leave any of these parts out.
 
 
 // ── FOOTER INJECT ──
@@ -84,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hamburger  = document.getElementById('navHamburger');
   const mobileMenu = document.getElementById('navMobileMenu');
 
-  if (hamburger) hamburger.addEventListener('click', () => {
+  if (hamburger && mobileMenu) hamburger.addEventListener('click', () => {
     mobileMenu.classList.toggle('open');
     hamburger.classList.toggle('open');
   });

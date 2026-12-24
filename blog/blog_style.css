@@ -64,7 +64,7 @@ html { scroll-behavior: smooth; }
    ------------------------------------------------------------------ */
 .post-content-overlay {
   position: relative; z-index: 1; box-sizing: border-box;            /* above the fixed footer, which shows below the page */
-  width: min(800px, calc(100% - 2rem)); min-height: calc(100vh - 60px - 5rem);
+  width: min(800px, calc(100% - 2rem)); min-height: calc(100vh - var(--nav-height, 60px) - 5rem);
   margin: 2.5rem auto; padding: 3.6rem 4.6rem 4.5rem;
   color: var(--ink); font-family: 'Literata', Georgia, serif; font-size: 1.0625rem;
   border-radius: 2px 4px 4px 2px;
@@ -241,7 +241,7 @@ html { scroll-behavior: smooth; }
   .post-back { margin-bottom: 1.4rem; }
   .post-title { font-size: calc(1.8rem * var(--heading-size)); }
 }
-@media (max-width: 600px) {                     /* the nav bar sticks to the top (60px): leave room above headings */
-  .post-body h2, .post-body h3 { scroll-margin-top: 80px; }
+@media (max-width: 600px) {                     /* the nav bar sticks to the top: leave room above headings */
+  .post-body h2, .post-body h3 { scroll-margin-top: calc(var(--nav-height, 60px) + 20px); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,30 +1,12 @@
 /* ── GREEN THEME ──
    for pages with <body class="green-theme"> (the resources section): replaces
-   the blue site colors from /style.css, navbar included, and the purple article
-   colors from /projects/projects_style.css. Same variables as /projects/purple_theme.css.
+   the blue site colors from /style.css and the purple article colors from
+   /projects/projects_style.css. The navbar has its own colors, in
+   /resources/resources_navbar.css. Same variables as /projects/purple_theme.css.
 ── */
 .green-theme {
   --bg:                    #0a1610;
-  --nav-bg:                #0f1f17;
   --footer-color:          #5f8a72;
-
-  --nav-shadow:            0 4px 30px #3ee07f33, 0 1px 0 #16a34a44;
-  --nav-link:              #92b3a0;
-  --nav-link-hover:        #d0ebda;
-  --nav-name-color:        #3ddc84;
-  --nav-brand-color-mobile: #3ddc84;
-  --nav-highlight-bg:      linear-gradient(135deg, #166534 0%, #18924a 100%);
-  --nav-highlight-shadow:  0 0 16px #3ee07f88, 0 0 32px #16a34a44;
-
-  --mobile-link-border:    #16a34a;
-  --mobile-link-shadow:    0 0 16px #16a34a55, 0 0 40px #3ee07f22;
-  --mobile-link-hover-shadow: 0 0 30px #16a34a88, 0 0 60px #3ee07f44;
-  --mobile-link-hover-border: #3ee07f;
-  --mobile-link-hover-color:  #7eeaa8;
-
-  --toggle-track-bg:       #1b4a30;
-  --toggle-track-checked:  #16a34a;
-  --toggle-track-shadow:   0 0 8px #16a34a55;
 
   /* articles */
   --back-link-color:       #6ee79d;
@@ -54,24 +36,7 @@
 /* light: light green page, dark titles, no glow */
 [data-theme="light"] .green-theme {
   --bg:                    #dcf2e4;
-  --nav-bg:                #fff;
   --footer-color:          #55705f;
-
-  --nav-shadow:            0 1px 0 #16a34a22;
-  --nav-link:              #55695d;
-  --nav-link-hover:        #16301f;
-  --nav-link-active:       #fff;
-  --nav-name-color:        #15803d;
-  --nav-brand-color-mobile: #15803d;
-  --nav-highlight-bg:      linear-gradient(180deg, #1c9449 0%, #166534 100%);
-  --nav-highlight-shadow:  6px 6px 3px #bfe5cc;
-
-  --mobile-link-color:     #16301f;
-  --mobile-link-shadow:    none;
-  --mobile-link-hover-shadow: none;
-  --mobile-link-hover-color: #15803d;
-  --toggle-track-shadow:   none;
-  --hamburger-span-bg:     #0f1f16;
 
   /* articles */
   --back-link-color:       #15803d;
