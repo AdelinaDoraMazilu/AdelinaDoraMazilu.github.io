@@ -12,7 +12,7 @@ document.body.insertAdjacentHTML('afterbegin', `
       <li class="nav-left">
         <a href="/resources/">Resources</a>
         <a href="/projects/">Projects</a>
-        <a href="/cv/">CV</a>
+        <a href="/CurriculumVitae/">Curriculum Vitae</a>
       </li>
       <li class="nav-center">
         <a href="/index.html">Home</a>
@@ -37,7 +37,7 @@ document.body.insertAdjacentHTML('afterbegin', `
     <div class="nav-mobile-links">
       <a href="/resources/">Resources</a>
       <a href="/projects/">Projects</a>
-      <a href="/cv/">CV</a>
+      <a href="/CurriculumVitae/">Curriculum Vitae</a>
       <a href="/index.html">Home</a>
       <a href="/ttdil/">Things to do in life</a>
       <a href="/blog/">Blog</a>

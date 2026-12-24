@@ -43,7 +43,7 @@ uniform sampler2DShadow uShadow, uShadowG, uShadowW; uniform mat4 uSunVP; unifor
 uniform samplerCube uEnvD, uEnvN; uniform sampler3D uProbeD, uProbeN; uniform vec4 uProbeX, uProbeZ;
 uniform vec4 uLampP[7], uLampC[7], uLampG[7]; uniform int uLamps;        // place + size, light + owner, how bright it looks in a reflection + watts
 uniform float uSelf, uDark;                                                // this object throws no soft shade on itself (0 globe, 1 figurine, 2 hourglass, 3 dove, 9 the globe's block); its own lamps do not light it
-uniform vec4 uFoot[4], uCard[32], uCardB[4], uCardY; uniform vec2 uCardQ[32];      // the objects, roughly: feet; 8 slices each (x0 x1 z0 z1 | half depth, how full); all slices together; distance y
+uniform vec4 uFoot[4], uHems, uCard[32], uCardB[4], uCardY; uniform vec2 uCardQ[32];      // the objects, roughly: feet; 8 slices each (x0 x1 z0 z1 | half depth, how full); all slices together; distance y
 uniform vec4 uBall, uBlock, uHour, uAxis;                                  // globe: middle, radius | its block: x y, top, half size | hourglass: middle, radius of the caps | axis, half the distance between them
 uniform vec4 uRow[3];                                                      // rows of books: x from, x to, floor, height
 const float PI=3.14159265;
@@ -178,10 +178,10 @@ float lobe(float rough,vec3 v,vec3 l){ float a=max(rough*rough,.004); return 38.
 /* where a thing touches the shelf: soft light hardly gets there. The globe's block has feet 5 mm high: light gets in from the side, and further under it is black.
    At night figurine and dove shine themselves; footLamp: what is left of the light of the lamps right at their feet */
 float footLamp=1.;
-float under(vec3 p,vec3 n){       // uFoot = x, y, floor z, half size (minus = round)
+float under(vec3 p,vec3 n){       // uFoot = x, y, floor z, half size (minus = round) | uHems: the figurine stands on the hems of two dresses, two circles: their middles
   float o=1.; footLamp=1.; if(n.z<.7) return 1.;
   for(int i=0;i<4;i++){ vec4 f=uFoot[i]; float h=f.z-p.z; if(h<-.002||h>.05||f.w==0.) continue; h=max(h-.006,0.); vec2 d=p.xy-f.xy; float s;
-    if(f.w<0.) s=length(d)+f.w; else { float a=.4189; d=mat2(cos(a),-sin(a),sin(a),cos(a))*d; vec2 q=abs(d)-f.w; s=length(max(q,0.))+min(max(q.x,q.y),0.); }
+    if(i==1) s=min(length(d-uHems.xy)-.0330,length(d-uHems.zw)-.0305); else if(f.w<0.) s=length(d)+f.w; else { float a=.4189; d=mat2(cos(a),-sin(a),sin(a),cos(a))*d; vec2 q=abs(d)-f.w; s=length(max(q,0.))+min(max(q.x,q.y),0.); }
     vec4 k=i==0?vec4(.25,.007,.20,.04):vec4(.75,.004,.04,.04); float a=max(s,0.), air=exp(-h*60.); bool lit=i==1||i==3;        // k: how dark, over how many metres, twice; fitted to the pictures (compare.py)
     o*=1.-(k.x*exp(-a/(k.y+h))+k.z*exp(-a/k.w))*air*(lit?1.-.5*uNight:1.); if(i==0) o*=exp(min(s,0.)/.006); if(lit) footLamp*=1.-.9*exp(-a/(.006+h))*air; }
   return o;

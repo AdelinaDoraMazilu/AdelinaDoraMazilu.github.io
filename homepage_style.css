@@ -1,3 +1,14 @@
+/* ── PAGE COLORS: page background and footer ── */
+:root {
+  --bg:                    #000000;
+  --footer-color:          #416082;
+}
+
+[data-theme="light"] {
+  --bg:                    #397ABC;
+  --footer-color:          #96A0C6;
+}
+
 /* ── THEME VARIABLES ── */
 :root {
   /* home text */

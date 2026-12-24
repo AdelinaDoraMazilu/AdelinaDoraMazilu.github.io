@@ -1,6 +1,6 @@
 /* ── GREEN THEME ──
-   for pages with <body class="green-theme"> (the resources section): replaces
-   the blue site colors from /style.css and the purple article colors from
+   for pages with <body class="green-theme"> (the resources section): the
+   colors of the background and the footer, and it replaces the purple article colors from
    /projects/projects_style.css. The navbar has its own colors, in
    /resources/resources_navbar.css. Same variables as /projects/purple_theme.css.
 ── */

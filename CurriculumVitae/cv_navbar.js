@@ -1,6 +1,6 @@
 // ── NAVBAR: CV ──
 // Only for the CV page.
-// Its design is in /cv/cv_navbar.css
+// Its design is in /CurriculumVitae/cv_navbar.css
 // What it does (highlighting the open page, phone menu, light/dark switch) is in /scripts.js,
 // which finds the parts by these names, so keep them: site-nav, nav-brand, nav-mobile-links,
 // navHighlight, navHamburger, navMobileMenu, theme-toggle-cb, theme-track
@@ -12,7 +12,7 @@ document.body.insertAdjacentHTML('afterbegin', `
       <li class="nav-left">
         <a href="/resources/">Resources</a>
         <a href="/projects/">Projects</a>
-        <a href="/cv/">CV</a>
+        <a href="/CurriculumVitae/">Curriculum Vitae</a>
       </li>
       <li class="nav-center">
         <a href="/index.html">Home</a>
@@ -37,7 +37,7 @@ document.body.insertAdjacentHTML('afterbegin', `
     <div class="nav-mobile-links">
       <a href="/resources/">Resources</a>
       <a href="/projects/">Projects</a>
-      <a href="/cv/">CV</a>
+      <a href="/CurriculumVitae/">Curriculum Vitae</a>
       <a href="/index.html">Home</a>
       <a href="/ttdil/">Things to do in life</a>
       <a href="/blog/">Blog</a>

@@ -1,6 +1,6 @@
 /* ── PURPLE THEME ──
-   for pages with <body class="purple-theme">: replaces the blue site colors
-   from /style.css. Link this file after /style.css. The navbar has its own colors,
+   for pages with <body class="purple-theme">: the colors of the background and
+   the footer. Link this file after /style.css. The navbar has its own colors,
    in /projects/projects_navbar.css.
 ── */
 .purple-theme {

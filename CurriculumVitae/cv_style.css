@@ -1,3 +1,14 @@
+/* ── PAGE COLORS: page background and footer ── */
+:root {
+  --bg:                    #0a1520;
+  --footer-color:          #416082;
+}
+
+[data-theme="light"] {
+  --bg:                    #397ABC;
+  --footer-color:          #96A0C6;
+}
+
 /* ── WAVES BACKGROUND ── */
 :root {
   --cv-wave-color: rgba(255, 255, 255, 0.1);

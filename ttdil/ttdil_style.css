@@ -7,6 +7,120 @@
    ============================================================ */
 
 
+/* ── PAGE COLORS: page background (under the sky, and behind the phone menu), footer, text ── */
+:root {
+  --bg:                    #0a1520;
+  --footer-color:          #416082;
+  --ink:                   #ffffff;   /* TUNE: text at night */
+  --ink-soft:              #d9d9d9;   /* TUNE: the small text over each goal, at night */
+  --ink-glow:              0 0 2px #060b14, 0 0 5px #060b14, 0 0 9px #060b14;   /* (no stars right next to the letters) */
+  --ink-tick:              #0b111b;   /* the tick in a checked box */
+}
+
+[data-theme="light"] {
+  --bg:                    #397ABC;
+  --footer-color:          #3a5a86;
+  --ink:                   #0a1a33;   /* TUNE: text by day: dark, white would be lost on the clouds */
+  --ink-soft:              #0a1a33;   /* TUNE: the small text over each goal, by day */
+  --ink-glow:              none;
+  --ink-tick:              #ffffff;
+}
+
+
+/* ============================================================
+   THE SKY, behind everything: day in the light theme, night in
+   the dark one. The day is a picture, the night is painted by
+   /ttdil/sky/sky.js. Both fill .sky-view, which is as large as
+   the window and stands still while the page scrolls. .sky ends
+   where the soil begins (sky.js sets its height): there the sky's
+   horizon comes up together with the ground.
+   ============================================================ */
+.sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.sky-view {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;          /* (on a phone: as if the address bar were gone) */
+  overflow: hidden;
+  background: linear-gradient(#03060d, #0c1420);   /* until the stars are painted */
+}
+
+.sky.has-ground .sky-view {
+  position: sticky;
+}
+
+/* until the picture of the day is there: the same, tiny and blurred */
+[data-theme="light"] .sky-view {
+  background: #8fb0dc url("data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAACQBgCdASooABkAPpE+mUglo6KhMBqoALASCWMAnSFtAgH8KwcGOB4ApRGnVw/nHTp2RXxHhQx8rx54wR7wAP72QVhKnEZxuDj0REnKMOsKCN+5OpE/RiOa58JjhylNywnMwLD0x3XFD4qPyj9Kb9uwqabNI4cxm4Kmfh0ul+5cMWxctcYNWQJgSHYXfYytXn/u1+ItIdoyTdxJ0VwdaRnjVChJu6xCgAA=") 30% 60% / cover;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  [data-theme="light"] .sky-view {
+    background: #8fb0dc url("data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAABQBgCdASoSACcAPok4lkelI6IhMAqooBEJYwCpJ092SEi3iUrCIF8geNwDfbeJ2WNmPovyZKR2jeuIAAD+36YDxpmOpe/pVGT7ZaZ69Oz8c+AbvZSMkucg9QGXnkOY2qQFAAtyqTGTVSaHCOhhEUEkGtoFkdq8wZ4FPWwxFow8y/UzMflfM34e1tFTCv4hV3hWjHhFHhJHVI6Z6ZzFZiEGXSFnDXAZW8Z1R5ccvBY4AAAA") 50% 30% / cover;
+  }
+}
+
+.sky-day,
+.sky-night {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* not fetched at night until the page is done and there is time for it (sky.js: is-ready) */
+.sky-day {
+  display: none;
+  object-fit: cover;
+  object-position: 30% 60%;   /* TUNE: which part of the picture shows, where the window has another shape */
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .sky-day { object-position: 50% 30%; }
+}
+
+[data-theme="light"] .sky-day,
+.sky.is-ready .sky-day {
+  display: block;
+}
+
+/* the switch in the navbar: the night fades in over the day, or out */
+.sky-night {
+  transition: opacity 0.6s;   /* TUNE: how long that takes (the text goes with it, see below) */
+}
+
+[data-theme="light"] .sky-night {
+  opacity: 0;
+}
+
+.ttdil-intro,
+.goal-lead,
+.goal-desc,
+.goal-checkbox {
+  transition: color 0.6s, text-shadow 0.6s, background-color 0.6s, border-color 0.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-night,
+  .ttdil-intro,
+  .goal-lead,
+  .goal-desc,
+  .goal-checkbox {
+    transition: none;
+  }
+}
+
+
 /* ============================================================
    INTRO TEXT
    ============================================================ */
@@ -16,7 +130,8 @@
   font-family: system-ui, sans-serif;
   font-size: 1.6rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--ink);
+  text-shadow: var(--ink-glow);
   max-width: 800px;
   margin: 0 auto;
   line-height: 1.4;
@@ -153,7 +268,8 @@ html {
   font-weight: 400;
   line-height: 1.4;
   text-wrap: balance;
-  color: #d9d9d9;        /* TUNE: lead text colour */
+  color: var(--ink-soft);
+  text-shadow: var(--ink-glow);
 }
 
 /* the goal, and to the left of it its checkbox, where it has one */
@@ -166,7 +282,8 @@ html {
   font-weight: 700;
   line-height: 1.25;
   text-wrap: balance;
-  color: #ffffff;        /* TUNE: goal text colour */
+  color: var(--ink);
+  text-shadow: var(--ink-glow);
 }
 
 
@@ -176,7 +293,7 @@ html {
   position: absolute;
   left: -1.6em;
   top: 0.1em;
-  border: 0.13em solid #ffffff; /* TUNE: border colour (dark mode) */
+  border: 0.13em solid var(--ink);
   border-radius: 0.25em;
   box-sizing: border-box;
   display: flex;
@@ -187,8 +304,7 @@ html {
 
 
 .goal-checkbox.checked {
-  background-color: #ffffff;
-  border-color: #ffffff;
+  background-color: var(--ink);
 }
 
 
@@ -197,12 +313,7 @@ html {
   display: block;
   width: 0.62em;
   height: 0.34em;
-  border-left: 0.17em solid #0b111b;
-  border-bottom: 0.17em solid #0b111b;
+  border-left: 0.17em solid var(--ink-tick);
+  border-bottom: 0.17em solid var(--ink-tick);
   transform: rotate(-45deg) translate(0.04em, -0.06em);
-}
-
-[data-theme="light"] .goal-checkbox.checked::after {
-  border-left-color: var(--bg, #ffffff);
-  border-bottom-color: var(--bg, #ffffff);
 }

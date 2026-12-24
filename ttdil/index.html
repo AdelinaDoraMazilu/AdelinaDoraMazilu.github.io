@@ -5,13 +5,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Things to do in life - Adelina Mazilu</title>
-  <link rel="stylesheet" href="/style.css?v=1">
-  <link rel="stylesheet" href="/ttdil/ttdil_navbar.css?v=1">
+  <script>
+    /* day or night, as it was chosen last time: known before anything shows, so that the page does not
+       open at night and then turn to day (the switch itself is in /scripts.js) */
+    try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/style.css?v=2">
+  <link rel="stylesheet" href="/ttdil/ttdil_navbar.css?v=2">
   <!-- What is ?v=3 for? Browsers keep these files for hours, so a change to one would not show, or the
        tree not at all, with some of its files old and some new. A new number makes them fetch it afresh:
        ttdil_style.css changed: raise the number after its name, here below.
+       A file in sky/ changed: raise the number after its name, wherever it is (here, or in sky.js).
        A file in ginkgo/ changed: raise it in all of them, too (replace ?v=3 with ?v=4 in the whole folder ttdil/) -->
-  <link rel="stylesheet" href="/ttdil/ttdil_style.css?v=3">
+  <link rel="stylesheet" href="/ttdil/ttdil_style.css?v=5">
   <!-- the ginkgo's painters first, so they are ready when the goals have been measured; then its other
        modules, fetched all at once (each would else wait for the one that asks for it) -->
   <script type="module" async src="/ttdil/ginkgo/crew.js?v=3"></script>
@@ -28,10 +34,26 @@
   <link rel="modulepreload" href="/ttdil/ginkgo/geom.js?v=3">
   <link rel="modulepreload" href="/ttdil/ginkgo/ink.js?v=3">
   <link rel="modulepreload" href="/ttdil/ginkgo/worker.js?v=3">
-  <script src="/ttdil/ttdil_navbar.js?v=1" defer></script>
+  <link rel="modulepreload" href="/ttdil/sky/sky.js?v=1">
+  <link rel="modulepreload" href="/ttdil/sky/stars.js?v=1">
+  <script src="/ttdil/ttdil_navbar.js?v=2" defer></script>
   <script src="/scripts.js?v=1" defer></script>
 </head>
 <body style="padding-bottom: 0;">
+
+  <!-- the sky, behind everything: a picture of the day (light theme), the stars of the night (dark theme),
+       painted by /ttdil/sky/sky.js. A tall picture for windows that are taller than wide, as on a phone -->
+  <div class="sky" id="sky" aria-hidden="true">
+    <div class="sky-view">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="/ttdil/sky/day-tall.avif?v=1">
+        <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="/ttdil/sky/day-tall.webp?v=1">
+        <source type="image/avif" sizes="max(100vw, 160vh)" srcset="/ttdil/sky/day-wide-1600.avif?v=1 1600w, /ttdil/sky/day-wide-2560.avif?v=1 2560w, /ttdil/sky/day-wide-3840.avif?v=1 3840w">
+        <img class="sky-day" src="/ttdil/sky/day-wide.webp?v=1" alt="" loading="lazy" decoding="async" fetchpriority="high">
+      </picture>
+      <canvas class="sky-night"></canvas>
+    </div>
+  </div>
 
   <div class="ttdil-intro">
     This is a list things I would like to do, wishes I have, aspirations and goals I would like achive during my lifetime, and, of course, the pillars I live by.
@@ -87,7 +109,7 @@
           { desc: "Work a job that I like before starting my Master's degree",                   checked: true },
           { desc: "Finish a Master's degree",                                                    checked: false },
           { desc: "Get a PhD",                                                                   checked: false },
-          { desc: "Become a Teaching Assistant",                                                 checked: false },
+          { desc: "Become a Teaching Assistant",                                                 checked: true },
           { desc: "Become a teacher/professor" ,                                                 checked: false  },
           { desc: "Lecture at a university",                                                     checked: false },
           { desc: "Be as articulate as Grant Sanderson or Taylor Swift",                         checked: false },
@@ -98,7 +120,7 @@
           { desc: "Make my website reflect who I am",                                            checked: false },
           { desc: "Be regarded as the best cook in my family after my grandma",                  checked: true },
           { desc: "Write a book on woodworking for scouts",                                      checked: false },
-          { desc: "Become a mentor for scouts",                                                  checked: false },
+          { desc: "Become a mentor for scouts",                                                  checked: true },
           { desc: "Call or meet with my friends at least once a month",                          checked: false },
           { desc: "Develop amazing photography skills",                                          checked: false },
           { desc: "Do a 2000km bike trip around Europe",                                         checked: false },
@@ -166,5 +188,7 @@
     import { growGarden } from '/ttdil/ginkgo/garden.js?v=3';
     growGarden(document.getElementById('stemStack'), sections);
   </script>
+  <!-- the sky (after the ginkgo, which has the most to do) -->
+  <script type="module" src="/ttdil/sky/sky.js?v=1"></script>
 </body>
 </html>

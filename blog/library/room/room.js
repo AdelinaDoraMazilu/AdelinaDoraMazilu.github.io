@@ -273,7 +273,7 @@ async function open() {
   function lampsNow(X) {
     const p = [], c = [], g = [], put = (at, r, watts, col, id, see) => { p.push(at[0], at[1], at[2], r); c.push(col[0] * watts * POWER, col[1] * watts * POWER, col[2] * watts * POWER, id); g.push(see[0] * r * r, see[1] * r * r, see[2] * r * r, watts); };
     const { globe: [gl0], figurine: f, dove: d, hourglass: h } = WATTS; put(apply(X.ball, [0, 0, 0]), BALL, gl0, [1, .62, .30], 0, [.95, .62, .34]);
-    put(apply(X.fig, [-.02, 0, .17]), .05, f[0], AMBER, 1, [.30, .16, .07]); put(apply(X.fig, [.03, 0, .08]), .05, f[1], AMBER, 1, [.30, .16, .07]);
+    put(apply(X.fig, [-.021, .014, .17]), .05, f[0], AMBER, 1, [.30, .16, .07]); put(apply(X.fig, [.022, -.016, .08]), .05, f[1], AMBER, 1, [.30, .16, .07]);
     put(apply(X.dove, inDove[0]), .05, d[0], AMBER, 3, [.62, .38, .18]); put(apply(X.dove, inDove[1]), .05, d[1], AMBER, 3, [.40, .22, .10]);
     const a = Math.min(1.25, sand.up * FULL / HIGH), b = Math.min(1.8, sand.down * FULL / LOW);
     put(apply(X.glass, [0, 0, hb * (.10 + .28 * a)]), .016, h[0] * a + 1e-4, [1, .55, .20], 2, [2.0, 1.0, .32]); put(apply(X.glass, [0, 0, -hb * (.90 - .18 * b)]), .015, h[1] * b + 1e-4, [1, .55, .20], 2, [2.0, 1.0, .32]);
@@ -286,7 +286,9 @@ async function open() {
     const wave = shares[0].map((_, j) => { let s = 1; for (let m = 1; m <= n >> 1; m++) s += 2 * Math.cos(m * (turn - 2 * Math.PI * j / n)); return s / n; }), k = shares.map(r => r.reduce((s, x, j) => s + x * wave[j], 0)), big = d => -d[1] / len(d) ** 3;
     return { uTurnA: k.slice(0, 4).map(x => x * ext), uTurnB: [...k.slice(4, 7).map(x => x * ext), 0], uTurn: [k.reduce((s, x, i) => s + x * lo[i], 0), big(b) / big(a), 0, 0] };
   }
-  const feetNow = () => { const g = globe.p, f = things.figurine.p, h = glass.p, d = things.dove.p; return [g[0], g[1], g[2] + .006, .086, f[0], f[1], f[2], -.070, h[0], h[1], h[2] + lift(), -.0545 * HG, d[0], d[1], d[2], -.033]; };
+  /* the figurine stands on the hems of two dresses: middle and radius of each (the radii are in shaders.js too: under) */
+  const HEMS = [[-.0229, .0135, .0330], [.0227, -.0168, .0305]], hems = () => { const c = Math.cos(things.figurine.turn), s = Math.sin(things.figurine.turn); return HEMS.map(([x, y, r]) => [x * c - y * s, x * s + y * c, r]); };
+  const feetNow = () => { const g = globe.p, f = things.figurine.p, h = glass.p, d = things.dove.p; return [g[0], g[1], g[2] + .006, .086, f[0], f[1], f[2], -Math.max(...hems().map(([, y, r]) => r - y)), h[0], h[1], h[2] + lift(), -.0545 * HG, d[0], d[1], d[2], -.033]; };
   const cardsNow = () => {
     const c = [], q = [], b = [], y = [];
     for (const n of order) { const t = things[n], up = n === 'hourglass' ? lift() : 0; for (const k of t.cards) { c.push(k[0] + t.p[0], k[1] + t.p[0], k[2] + t.p[2] + up, k[3] + t.p[2] + up); q.push(k[4], k[5]); } b.push(t.lo[0] + t.p[0], t.hi[0] + t.p[0], t.p[2], t.p[2] + t.hi[2] + .03); y.push(t.p[1]); }
@@ -343,7 +345,7 @@ async function open() {
   const shifted = i => { const m = view.vp.slice(), x = 2 * part(i % 24 + 1, 2) / R.w, y = 2 * part(i % 24 + 1, 3) / R.h; for (let c = 0; c < 16; c += 4) { m[c] += m[c + 3] * x; m[c + 1] += m[c + 3] * y; } return m; };
   function prepare(X) {                                        // everything that is the same for all regions of one frame
     const lamp = lampsNow(X), cards = cardsNow(), [, , pw, ph] = L.picture, U = unit * R.w / W, on = (box, draw, t, ...first) => ({ r: region(box, .004), draw, t, first });
-    frameU = { uVP: view.vp, uFine: 1, uNight: night, uLampP: lamp.p, uLampC: lamp.c, uLampG: lamp.g, uFoot: feetNow(), uCard: cards.c, uCardQ: cards.q, uCardB: cards.b, uCardY: cards.y, uSelf: -1, uDark: -1, uM: I4,
+    frameU = { uVP: view.vp, uFine: 1, uNight: night, uLampP: lamp.p, uLampC: lamp.c, uLampG: lamp.g, uFoot: feetNow(), uHems: hems().flatMap(k => k.slice(0, 2)), uCard: cards.c, uCardQ: cards.q, uCardB: cards.b, uCardY: cards.y, uSelf: -1, uDark: -1, uM: I4,
       uBall: [...apply(X.ball, [0, 0, 0]), BALL], uBlock: [globe.p[0], globe.p[1], globe.p[2] + .044, .086], uHour: [...apply(X.glass, [0, 0, 0]), .0445 * HG], uAxis: [X.glass[8] / HG, X.glass[9] / HG, X.glass[10] / HG, .0855 * HG], uScreen: [R.w, R.h, U / 4, woodSize / pw], uView: [1 / (U * pw), -1 / (U * ph), .5 - R.w / (2 * U * pw), .5 + R.h / (2 * U * ph)] };
     nudged = { ...frameU, uVP: shifted(turnNo), uFine: 8 }; for (const t of all) t.box = region(boxOf(place(t.p, STILL4), t.lo, t.hi), .003);
     const inGlass = { uM: X.glass, uSelf: 2, uDark: 2, uEyeL: unapply(X.glass, EYE), uUp: sand.g, uSand: sand.level }, hour = round(glass, X);

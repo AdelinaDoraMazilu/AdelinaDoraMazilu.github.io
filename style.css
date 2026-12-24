@@ -1,20 +1,18 @@
-/* ── FOR EVERY PAGE: background, text and footer ──
+/* ── FOR EVERY PAGE: text and footer ──
+   The colors of the background (--bg) and the footer (--footer-color) are not here:
+   every section sets its own, in
+   /homepage_style.css, /projects/purple_theme.css, /CurriculumVitae/cv_style.css,
+   /resources/green_theme.css, /ttdil/ttdil_style.css,
+   /blog/library.css (the bookcase) and /blog/blog_style.css (the posts)
+
    The navbar is not here: every section has its own, in
-   /homepage_navbar.css, /projects/projects_navbar.css, /cv/cv_navbar.css,
+   /homepage_navbar.css, /projects/projects_navbar.css, /CurriculumVitae/cv_navbar.css,
    /resources/resources_navbar.css, /blog/blog_navbar.css, /ttdil/ttdil_navbar.css
 ── */
 
-/* ── THEME VARIABLES ── */
+/* ── TEXT COLOR ── */
 :root {
-  --bg:                    #0a1520;
   --text:                  #1a1a1a;
-  --footer-color:          #416082;
-}
-
-[data-theme="light"] {
-  --bg:                    #397ABC;
-  --text:                  #1a1a1a;
-  --footer-color:          #96A0C6;
 }
 
 /* ── BODY ── */
