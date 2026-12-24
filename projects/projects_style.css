@@ -1,87 +1,106 @@
-/* ── THEME VARIABLES ── */
+/* ── THEME VARIABLES ──
+   purple; the project pages also link /projects/purple_theme.css, and the resource
+   articles link /resources/green_theme.css, which replaces these with green
+── */
 :root {
   /* project card */
   --card-bg:                  #000;
-  --card-border:              #1a6fc4;
-  --card-shadow:              0 0 24px #1a6fc455, 0 0 60px #00c6ff22;
-  --card-hover-shadow:        0 0 40px #1a6fc488, 0 0 80px #00c6ff44;
-  --card-hover-border:        #00c6ff;
+  --card-border:              #b566ff;
+  --card-shadow:              0 0 24px #7c3aed55, 0 0 60px #b566ff22;
+  --card-hover-shadow:        0 0 40px #7c3aed88, 0 0 80px #b566ff44;
+  --card-hover-border:        #d3a4ff;
   --card-title-color:         #fff;
 
   /* section title */
   --section-title-color:      #fff;
 
   /* project detail */
-  --back-link-color:          #5ab0f7;
+  --back-link-color:          #c99bff;
   --detail-title-color:       #fff;
-  --detail-text-color:        #c8d8e8;
-  --detail-link-color:        #5ab0f7;
-  --detail-divider-color:     #1a6fc433;
+  --detail-text-color:        #ddd3ea;
+  --detail-link-color:        #c99bff;
+  --detail-divider-color:     #7c3aed55;
   --detail-image-shadow:      0 0 30px #ffffff44, 0 0 70px #ffffff18;
-  --detail-caption-color:     #e0eaf5;
-  --detail-source-color:      #5a7a9a;
+  --detail-caption-color:     #ebe3f5;
+  --detail-source-color:      #9585ad;
 
   /* status badge */
-  --badge-bg:                 #1a6fc422;
-  --badge-border:             #1a6fc4;
-  --badge-color:              #5ab0f7;
+  --badge-bg:                 #7c3aed22;
+  --badge-border:             #7c3aed;
+  --badge-color:              #c99bff;
 
   /* link button */
-  --link-btn-bg:              #0f1923;
-  --link-btn-border:          #1a6fc4;
-  --link-btn-color:           #5ab0f7;
-  --link-btn-shadow:          0 0 12px #1a6fc433;
-  --link-btn-hover-shadow:    0 0 24px #1a6fc466;
-  --link-btn-divider:         #1a6fc433;
+  --link-btn-bg:              #191126;
+  --link-btn-hover-bg:        #191126;
+  --link-btn-border:          #7c3aed;
+  --link-btn-color:           #c99bff;
+  --link-btn-shadow:          0 0 12px #7c3aed33;
+  --link-btn-hover-shadow:    0 0 24px #7c3aed66;
+  --link-btn-divider:         #7c3aed55;
 
   /* dark image shadow */
-  --detail-image-shadow-dark: 0 0 30px #00000088, 0 0 60px #1a6fc433;
+  --detail-image-shadow-dark: 0 0 30px #00000088, 0 0 60px #7c3aed33;
+
+  /* glowing line between sections */
+  --post-divider-line:        linear-gradient(to right, #7c3aed, #b566ff, #7c3aed);
+  --post-divider-shadow:      0 0 10px #b566ff88, 0 0 24px #7c3aed55;
 }
 
+/* light: white cards, no glow */
 [data-theme="light"] {
   /* project card */
   --card-bg:                  #fff;
-  --card-border:              #1a6fc4;
-  --card-shadow:              0 0 24px #1a6fc422, 0 2px 8px rgba(0,0,0,0.08);
-  --card-hover-shadow:        0 0 40px #1a6fc455, 0 4px 16px rgba(0,0,0,0.12);
-  --card-hover-border:        #00c6ff;
-  --card-title-color:         #0a1520;
+  --card-border:              #5b21b6;
+  --card-shadow:              none;
+  --card-hover-shadow:        none;
+  --card-hover-border:        #9a63f0;
+  --card-title-color:         #1a1026;
 
   /* section title */
-  --section-title-color:      #0a1520;
+  --section-title-color:      #1a1026;
 
   /* project detail */
-  --back-link-color:          #008cff;
-  --detail-title-color:       #0a1520;
-  --detail-text-color:        #121920;
-  --detail-link-color:        #375bdf;
-  --detail-divider-color:     #1a6fc466;
+  --back-link-color:          #6d28d9;
+  --detail-title-color:       #1a1026;
+  --detail-text-color:        #1a1026;
+  --detail-link-color:        #6d28d9;
+  --detail-divider-color:     #7c3aed66;
   --detail-image-shadow:      0 0 30px #00000022, 0 4px 16px rgba(0,0,0,0.10);
-  --detail-caption-color:     #010101;
-  --detail-source-color:      #1f2a34;
+  --detail-caption-color:     #1a1026;
+  --detail-source-color:      #4a3d5c;
 
   /* status badge */
-  --badge-bg:                 #ffffff;
-  --badge-border:             #1a6fc4;
-  --badge-color:              #1a6fc4;
+  --badge-bg:                 #fff;
+  --badge-border:             #5b21b6;
+  --badge-color:              #5b21b6;
 
   /* link button */
-  --link-btn-bg:              #f0f6ff;
-  --link-btn-border:          #397ABC;
-  --link-btn-color:           #397ABC;
-  --link-btn-shadow:          0 0 12px #1a6fc433;
-  --link-btn-hover-shadow:    0 0 24px #1a6fc466;
-  --link-btn-divider:         #1a6fc433;
+  --link-btn-bg:              #fff;
+  --link-btn-hover-bg:        #e9e0f8;
+  --link-btn-border:          #5b21b6;
+  --link-btn-color:           #5b21b6;
+  --link-btn-shadow:          none;
+  --link-btn-hover-shadow:    none;
+  --link-btn-divider:         #7c3aed33;
+
+  --detail-image-shadow-dark: var(--detail-image-shadow);
+  --post-divider-shadow:      none;
 }
 
 .post-divider {
   height: 2px;
-  background: linear-gradient(to right, #1a6fc4, #00c6ff, #1a6fc4);
-  box-shadow: 0 0 10px #00c6ff88, 0 0 24px #1a6fc455;
+  background: var(--post-divider-line);
+  box-shadow: var(--post-divider-shadow);
   border: none;
   border-radius: 2px;
   margin-bottom: 2rem;
 }
+
+/* links without a class of their own; :where() lets any class override this */
+:where(.post-content-overlay) a {
+  color: var(--detail-link-color);
+}
+
 /* ── POST / ARTICLE CONTENT OVERLAY ── */
 .post-content-overlay {
   background: rgba(0, 0, 0, 0.80);
@@ -125,7 +144,7 @@
 [data-theme="light"] .post-content-overlay h1,
 [data-theme="light"] .post-content-overlay h2,
 [data-theme="light"] .post-content-overlay h3 {
-  color: #0a1520;
+  color: var(--detail-title-color);
 }
 
 .post-content-overlay p,
@@ -137,7 +156,7 @@
 
 [data-theme="light"] .post-content-overlay p,
 [data-theme="light"] .post-content-overlay li {
-  color: rgba(10, 21, 32, 0.90);
+  color: rgba(26, 16, 38, 0.90);
 }
 
 /* ── EXISTING CODE (keep as is) ── */
@@ -180,11 +199,12 @@
   padding: 10px 20px;
   border-radius: 8px;
   text-decoration: none;
-  transition: box-shadow 0.2s;
+  transition: box-shadow 0.2s, background 0.2s;
   box-shadow: var(--link-btn-shadow);
 }
 
 .project-detail-link-btn:hover {
+  background: var(--link-btn-hover-bg);
   box-shadow: var(--link-btn-hover-shadow);
 }
 

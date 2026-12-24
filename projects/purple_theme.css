@@ -1,0 +1,50 @@
+/* ── PURPLE THEME ──
+   for pages with <body class="purple-theme">: replaces the blue site colors
+   from /style.css, navbar included. Link this file after /style.css.
+── */
+.purple-theme {
+  --bg:                    #120c1c;
+  --nav-bg:                #191126;
+  --footer-color:          #75629a;
+
+  --nav-shadow:            0 4px 30px #b566ff33, 0 1px 0 #7c3aed44;
+  --nav-link:              #a294b8;
+  --nav-link-hover:        #ddd0ee;
+  --nav-name-color:        #b87aff;
+  --nav-brand-color-mobile: #b87aff;
+  --nav-highlight-bg:      linear-gradient(135deg, #6d28d9 0%, #a855f7 100%);
+  --nav-highlight-shadow:  0 0 16px #b566ff88, 0 0 32px #7c3aed44;
+
+  --mobile-link-border:    #7c3aed;
+  --mobile-link-shadow:    0 0 16px #7c3aed55, 0 0 40px #b566ff22;
+  --mobile-link-hover-shadow: 0 0 30px #7c3aed88, 0 0 60px #b566ff44;
+  --mobile-link-hover-border: #b566ff;
+  --mobile-link-hover-color:  #c99bff;
+
+  --toggle-track-bg:       #3b2263;
+  --toggle-track-checked:  #7c3aed;
+  --toggle-track-shadow:   0 0 8px #7c3aed55;
+}
+
+/* light: light purple page, dark titles, no glow */
+[data-theme="light"] .purple-theme {
+  --bg:                    #e9e0f8;
+  --nav-bg:                #fff;
+  --footer-color:          #6a6078;
+
+  --nav-shadow:            0 1px 0 #7c3aed22;
+  --nav-link:              #655a75;
+  --nav-link-hover:        #2a1c3d;
+  --nav-link-active:       #fff;
+  --nav-name-color:        #6d28d9;
+  --nav-brand-color-mobile: #6d28d9;
+  --nav-highlight-bg:      linear-gradient(180deg, #9354ee 0%, #6d28d9 100%);
+  --nav-highlight-shadow:  6px 6px 3px #d9c6f5;
+
+  --mobile-link-color:     #2a1c3d;
+  --mobile-link-shadow:    none;
+  --mobile-link-hover-shadow: none;
+  --toggle-track-shadow:   none;
+  --mobile-link-hover-color: #6d28d9;
+  --hamburger-span-bg:     #1a1026;
+}

@@ -1,0 +1,99 @@
+/* ── GREEN THEME ──
+   for pages with <body class="green-theme"> (the resources section): replaces
+   the blue site colors from /style.css, navbar included, and the purple article
+   colors from /projects/projects_style.css. Same variables as /projects/purple_theme.css.
+── */
+.green-theme {
+  --bg:                    #0a1610;
+  --nav-bg:                #0f1f17;
+  --footer-color:          #5f8a72;
+
+  --nav-shadow:            0 4px 30px #3ee07f33, 0 1px 0 #16a34a44;
+  --nav-link:              #92b3a0;
+  --nav-link-hover:        #d0ebda;
+  --nav-name-color:        #3ddc84;
+  --nav-brand-color-mobile: #3ddc84;
+  --nav-highlight-bg:      linear-gradient(135deg, #166534 0%, #18924a 100%);
+  --nav-highlight-shadow:  0 0 16px #3ee07f88, 0 0 32px #16a34a44;
+
+  --mobile-link-border:    #16a34a;
+  --mobile-link-shadow:    0 0 16px #16a34a55, 0 0 40px #3ee07f22;
+  --mobile-link-hover-shadow: 0 0 30px #16a34a88, 0 0 60px #3ee07f44;
+  --mobile-link-hover-border: #3ee07f;
+  --mobile-link-hover-color:  #7eeaa8;
+
+  --toggle-track-bg:       #1b4a30;
+  --toggle-track-checked:  #16a34a;
+  --toggle-track-shadow:   0 0 8px #16a34a55;
+
+  /* articles */
+  --back-link-color:       #6ee79d;
+  --detail-text-color:     #d3eadb;
+  --detail-link-color:     #6ee79d;
+  --detail-divider-color:  #16a34a55;
+  --detail-caption-color:  #e3f5ea;
+  --detail-source-color:   #7fa88f;
+  --detail-image-shadow-dark: 0 0 30px #00000088, 0 0 60px #16a34a33;
+
+  --badge-bg:              #16a34a22;
+  --badge-border:          #16a34a;
+  --badge-color:           #6ee79d;
+
+  --link-btn-bg:           #0f1f17;
+  --link-btn-hover-bg:     #0f1f17;
+  --link-btn-border:       #16a34a;
+  --link-btn-color:        #6ee79d;
+  --link-btn-shadow:       0 0 12px #16a34a33;
+  --link-btn-hover-shadow: 0 0 24px #16a34a66;
+  --link-btn-divider:      #16a34a55;
+
+  --post-divider-line:     linear-gradient(to right, #16a34a, #3ee07f, #16a34a);
+  --post-divider-shadow:   0 0 10px #3ee07f88, 0 0 24px #16a34a55;
+}
+
+/* light: light green page, dark titles, no glow */
+[data-theme="light"] .green-theme {
+  --bg:                    #dcf2e4;
+  --nav-bg:                #fff;
+  --footer-color:          #55705f;
+
+  --nav-shadow:            0 1px 0 #16a34a22;
+  --nav-link:              #55695d;
+  --nav-link-hover:        #16301f;
+  --nav-link-active:       #fff;
+  --nav-name-color:        #15803d;
+  --nav-brand-color-mobile: #15803d;
+  --nav-highlight-bg:      linear-gradient(180deg, #1c9449 0%, #166534 100%);
+  --nav-highlight-shadow:  6px 6px 3px #bfe5cc;
+
+  --mobile-link-color:     #16301f;
+  --mobile-link-shadow:    none;
+  --mobile-link-hover-shadow: none;
+  --mobile-link-hover-color: #15803d;
+  --toggle-track-shadow:   none;
+  --hamburger-span-bg:     #0f1f16;
+
+  /* articles */
+  --back-link-color:       #15803d;
+  --detail-title-color:    #0f1f16;
+  --detail-text-color:     #0f1f16;
+  --detail-link-color:     #15803d;
+  --detail-divider-color:  #16a34a66;
+  --detail-caption-color:  #0f1f16;
+  --detail-source-color:   #3c5546;
+  --detail-image-shadow-dark: var(--detail-image-shadow);
+
+  --badge-bg:              #fff;
+  --badge-border:          #166534;
+  --badge-color:           #166534;
+
+  --link-btn-bg:           #fff;
+  --link-btn-hover-bg:     #dcf2e4;
+  --link-btn-border:       #166534;
+  --link-btn-color:        #166534;
+  --link-btn-shadow:       none;
+  --link-btn-hover-shadow: none;
+  --link-btn-divider:      #16a34a33;
+
+  --post-divider-shadow:   none;
+}

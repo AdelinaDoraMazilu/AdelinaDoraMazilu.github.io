@@ -23,19 +23,25 @@
 }
 
 
+[data-theme="light"] .resources-title,
+[data-theme="light"] .resources-col-title,
+[data-theme="light"] .resources-col-subtitle {
+  color: #0f1f16;
+}
+
 /* ── FOUR COLUMNS ── */
 .resources-columns {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   flex: 1;
   overflow: hidden;
-  border-top: 1px solid #1a6fc433;
+  border-top: 1px solid #16a34a33;
 }
 
 .resources-column {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #1a6fc433;
+  border-right: 1px solid #16a34a33;
   overflow: hidden;
 }
 
@@ -52,7 +58,7 @@
   font-weight: 700;
   color: #fff;
   text-align: center;
-  border-bottom: 1px solid #1a6fc433;
+  border-bottom: 1px solid #16a34a33;
   line-height: 1.4;
 }
 
@@ -65,7 +71,7 @@
   font-weight: 700;
   color: #fff;
   text-align: center;
-  border-bottom: 1px solid #1a6fc433;
+  border-bottom: 1px solid #16a34a33;
   line-height: 1.4;
 }
 
@@ -76,234 +82,78 @@
   overflow-x: hidden;
   padding: 12px 8px;
   scrollbar-width: thin;
-  scrollbar-color: #1a6fc4 transparent;
+  scrollbar-color: #16a34a transparent;
   box-sizing: border-box;
 }
 
 .resources-col-scroll::-webkit-scrollbar { width: 4px; }
 .resources-col-scroll::-webkit-scrollbar-track { background: transparent; }
-.resources-col-scroll::-webkit-scrollbar-thumb { background: #1a6fc4; border-radius: 2px; }
+.resources-col-scroll::-webkit-scrollbar-thumb { background: #16a34a; border-radius: 2px; }
 
-/* ── BASE CARD ──
-   filter: drop-shadow follows the clip-path shape exactly
-   padding on the card gives the glow room to breathe
+/* ── CARDS ──
+   rounded rectangles, two per row; one per row when the column gets narrow
 ── */
+.resources-grid {
+  --card-line: #3ee07f;
+  --card-gap:  #14532d;
+  --card-fill: #000;
+  --card-text: #fff;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 16px;
+  padding: 8px 10px;           /* room for the glow and the hover zoom */
+}
+
+[data-theme="light"] .resources-grid {
+  --card-line: #166534;
+  --card-gap:  var(--bg);      /* page color, so the gap looks see-through */
+  --card-fill: #fff;
+  --card-text: #0f1f16;
+}
+
 .resource-card {
   display: block;
   text-decoration: none;
-  position: relative;
-  padding: 6px;                /* space for the glow to show around the shape */
-  transition: filter 0.2s, transform 0.2s;
-  filter: drop-shadow(0 0 6px #1a6fc4aa) drop-shadow(0 0 14px #00c6ff44);
+  border-radius: 14px;
+  box-shadow: 0 0 8px #16a34aaa, 0 0 18px #3ee07f44;
+  transition: box-shadow 0.2s, transform 0.2s;
 }
 
-.resource-card:hover {
-  filter: drop-shadow(0 0 10px #1a6fc4ff) drop-shadow(0 0 24px #00c6ff88);
+.resource-card:hover,
+.resource-card:focus-visible {
+  box-shadow: 0 0 12px #16a34a, 0 0 28px #3ee07f88;
   transform: scale(1.04);
 }
 
-/* triangles, pentagons, and hexagons tessellate edge-to-edge via negative
-   margins, so the 6px breathing-room padding above would pull each shape's
-   artwork inward and open a visible gap between neighbors */
-.resource-card--triangle,
-.resource-card--triangle-down,
-.resource-card--pentagon,
-.resource-card--hexagon {
-  padding: 0;
+[data-theme="light"] .resource-card,
+[data-theme="light"] .resource-card:hover,
+[data-theme="light"] .resource-card:focus-visible {
+  box-shadow: none;
 }
 
+/* double outline: the border, a gap, then a thinner inner line */
 .resource-card-inner {
-  width: 100%;
   height: 100%;
-  background: #000;
+  min-height: 92px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 0.5rem;
-}
-
-[data-theme="light"] .resource-card-inner {
-  background: #fff;
+  padding: 0.75rem;
+  background: var(--card-fill);
+  border: 3px solid var(--card-line);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--card-gap), inset 0 0 0 5px var(--card-line);
 }
 
 .resource-card-inner span {
   font-family: system-ui, sans-serif;
-  z-index: 1;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: #fff;
+  color: var(--card-text);
   line-height: 1.4;
-}
-
-[data-theme="light"] .resource-card-inner span {
-  color: #0a1520;
-}
-
-/* ══════════════════════════════════════
-   TRIANGLES
-   3 per row: up, down, up
-   negative margin pulls rows together
-══════════════════════════════════════ */
-.resources-grid--triangles {
-  display: grid;
-  grid-template-columns: repeat(3, 29%);
-  gap: 0;
-  padding-left: 1.75vw; 
-}
-
-.resource-card--triangle,
-.resource-card--triangle-down {
-  aspect-ratio: 1 / 0.8660254;   /* height = width * tan(60°) */
-  margin-inline: -25%;  /* pull triangles together so they tessellate horizontally */
-  margin-bottom: 10%;   /* rows tessellate with no gap */
-}
-
-.resource-card--triangle .resource-card-inner {
-  background-color: transparent;
-  background-image: url('shapes/dark_triangle_up.svg');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-  align-items: flex-end;
-  padding-bottom: 15%;
-  box-sizing: border-box;
-  position: relative;
-}
-
-.resource-card--triangle-down .resource-card-inner {
-  background-color: transparent;
-  background-image: url('shapes/dark_triangle_down.svg');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-  align-items: flex-start;
-  padding-top: 15%;
-  box-sizing: border-box;
-  position: relative;
-}
-
-[data-theme="light"] .resource-card--triangle .resource-card-inner {
-  background-image: url('shapes/light_triangle_up.svg');
-}
-
-[data-theme="light"] .resource-card--triangle-down .resource-card-inner {
-  background-image: url('shapes/light_triangle_down.svg');
-}
-
-/* ══════════════════════════════════════
-   SQUARES — sharp 90° corners
-══════════════════════════════════════ */
-.resources-grid--squares {
-  display: grid;
-  grid-template-columns: repeat(2, 48%);
-  gap: 0;
-  padding: 0 4px;
-}
-
-.resource-card--square {
-  aspect-ratio: 1;
-  margin-inline: 7.5%;
-  margin-bottom: 5%;  
-}
-
-.resource-card--square .resource-card-inner {
-  position: relative;
-  background-color: transparent;
-  background-image: url('shapes/dark_square.svg');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-[data-theme="light"] .resource-card--square .resource-card-inner {
-  background-image: url('shapes/light_square.svg');
-}
-
-/* ══════════════════════════════════════
-   PENTAGONS
-   2 per row, right one flipped 180°
-══════════════════════════════════════ */
-.resources-grid--pentagons {
-  display: grid;
-  grid-template-columns: repeat(2, 46%);
-  gap: 0;
-  margin-left: 1vw; /* shift pentagon grid to the right for better centering within column */
-}
-
-.resource-card--pentagon {
-  aspect-ratio: 1 / 1.05;
-  margin-bottom: -45%;   /* close the vertical gap between nesting rows */
-  margin-inline: -5%; /* pull pentagons together so they tessellate horizontally */
-}
-
-.resource-card--pentagon .resource-card-inner {
-  position: relative;
-  background-color: transparent;
-  background-image: url('shapes/dark_pentagon_up.svg');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-/* right column flipped 180° */
-.resource-card--pentagon:nth-child(2n) .resource-card-inner {
-  position: relative;
-  background-color: transparent;
-  background-image: url('shapes/dark_pentagon_down.svg');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.resource-card--pentagon:nth-child(2n) {
-  margin-top: 45%;
-}
-
-[data-theme="light"] .resource-card--pentagon .resource-card-inner {
-  background-image: url('shapes/light_pentagon_up.svg');
-}
-
-[data-theme="light"] .resource-card--pentagon:nth-child(2n) .resource-card-inner {
-  background-image: url('shapes/light_pentagon_down.svg');
-}
-
-/* ══════════════════════════════════════
-   HEXAGONS
-   2 per row, offset every other row
-   for honeycomb tessellation
-══════════════════════════════════════ */
-.resources-grid--hexagons {
-  display: grid;
-  grid-template-columns: repeat(2, 48%);
-  gap: 0;
-  padding: 0 4px;
-}
-
-.resource-card--hexagon {
-  aspect-ratio: 1 / 0.866;
-  margin-bottom: -25%;   /* close vertical gap between hex rows */
-  margin-inline: -10%;  /* pull hexes together so they tessellate horizontally */
-}
-
-.resource-card--hexagon .resource-card-inner {
-  position: relative;
-  background-color: transparent;
-  background-image: url('shapes/dark_hexagon.svg');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.resource-card--hexagon:nth-child(3n) {
-  grid-column: 1 / span 2;
-  width: 60%;
-  justify-self: center;
-  margin-bottom: -13%;
-}
-
-[data-theme="light"] .resource-card--hexagon .resource-card-inner {
-  background-image: url('shapes/light_hexagon.svg');
 }
 
 /* ── POST / ARTICLE CONTENT OVERLAY ── */
@@ -340,8 +190,8 @@
 
 .post-divider {
   height: 2px;
-  background: linear-gradient(to right, #1a6fc4, #00c6ff, #1a6fc4);
-  box-shadow: 0 0 10px #00c6ff88, 0 0 24px #1a6fc455;
+  background: var(--post-divider-line);
+  box-shadow: var(--post-divider-shadow);
   border: none;
   border-radius: 2px;
   margin-bottom: 2rem;
@@ -358,7 +208,7 @@
 [data-theme="light"] .post-content-overlay h1,
 [data-theme="light"] .post-content-overlay h2,
 [data-theme="light"] .post-content-overlay h3 {
-  color: #0a1520;
+  color: var(--detail-title-color);
 }
 
 .post-content-overlay p,
@@ -370,7 +220,7 @@
 
 [data-theme="light"] .post-content-overlay p,
 [data-theme="light"] .post-content-overlay li {
-  color: rgba(10, 21, 32, 0.90);
+  color: rgba(15, 31, 22, 0.90);
 }
 
 
@@ -384,10 +234,7 @@
   .resources-columns,
   .resources-column,
   .resources-col-scroll,
-  .resources-grid--triangles,
-  .resources-grid--squares,
-  .resources-grid--pentagons,
-  .resources-grid--hexagons {
+  .resources-grid {
     max-width: 100vw;
     box-sizing: border-box;
   }
@@ -406,7 +253,7 @@
 
   .resources-column {
     border-right: none;
-    border-bottom: 1px solid #1a6fc433;
+    border-bottom: 1px solid #16a34a33;
     overflow: visible;
     height: auto;
   }
@@ -425,43 +272,5 @@
     overflow-wrap: break-word;
     word-break: break-word;
     max-width: 100%;
-  }
-
-  /* ── Triangles ── */
-  .resources-grid--triangles {
-    grid-template-columns: repeat(3, 29%);
-    gap: 0;
-    padding-left: 2.5vw;
-    overflow: hidden;
-  }
-
-  /* ── Squares ── */
-  .resources-grid--squares {
-    grid-template-columns: repeat(2, 40%);
-    overflow: hidden;
-  }
-
-  /* ── Fix 2: pentagons — remove the huge negative margin that causes overlap ── */
-  .resources-grid--pentagons {
-    grid-template-columns: repeat(2, 40%);
-    margin-left: 2vw;
-    overflow: hidden;
-  }
-
-  .resource-card--pentagon {
-    margin-bottom: -20%;     /* reduced from -45% — still nestles but doesn't bleed into next section */
-  }
-
-  /* last pentagon row shouldn't drag the section bottom up */
-  .resources-grid--pentagons::after {
-    content: '';
-    display: block;
-    height: 30%;             /* compensates for the remaining negative margin on the last row */
-  }
-
-  /* ── Hexagons ── */
-  .resources-grid--hexagons {
-    grid-template-columns: repeat(2, 40%);
-    overflow: hidden;
   }
 }
