@@ -9,6 +9,11 @@
         shown when you point at it                    (.book::before)
      4. the little catalogue card                     (.card)
 
+   A moment later the same bookcase fades in as a real 3D room
+   (.room, made by library/room/room.js) and .library gets the
+   class "live": see THE 3D ROOM below. The picture stays only
+   where a device cannot show the room.
+
    Everything is measured in metres of the real bookcase and
    multiplied by --u (how many pixels one metre is on this screen),
    so it all stays in place at any window size.
@@ -120,7 +125,25 @@
 [data-theme="light"] .card-foot   { color: #6d543a; border-top-color: #b48a4a55; }
 [data-theme="light"] .card-foot b { color: #9a3d1c; }
 
-@media (prefers-reduced-motion: reduce) { .shot.day, .book::before, .book-date, .card { transition: none; } }
+.card.hint { min-width: 0; padding: 10px 16px; }
+.card.hint .card-title { font-size: 15.5px; margin: 0 0 5px; }
+.card.hint .card-foot { flex-direction: column; align-items: center; gap: 2px; padding-top: 6px; }
+
+/* ── THE 3D ROOM ── the links and the four objects keep an (invisible) place on the page, for the keyboard and for reading aloud */
+.room { position: absolute; left: -50cqw; top: -50cqh; width: 100cqw; height: 100cqh; opacity: 0; transition: opacity .7s ease; }
+.live .room { opacity: 1; }
+.live .shot, .live .scene::before { visibility: hidden; transition: visibility 0s .8s; }
+.live { touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.live .book, .thing { left: 0; top: 0; pointer-events: none; }
+.live .book::before { display: none; }
+.live .book.under { pointer-events: auto; z-index: 2; }
+.live .book-date { opacity: 0; transition: opacity .7s ease; }
+.live .card { transition: opacity .2s ease, visibility .2s; }
+.thing { position: absolute; padding: 0; border: 0; background: none; outline: 0; }
+.library:not(.live) .thing { display: none; }
+.thing:focus-visible { border-radius: 6px; box-shadow: 0 0 0 2px #ffd98a, 0 0 0 3px #0008, 0 0 14px #ffc45e99; }
+
+@media (prefers-reduced-motion: reduce) { .shot.day, .book::before, .book-date, .card, .room { transition: none; } }
 
 /* ============================================================
    WHERE EVERYTHING IS (metres on the picture)
@@ -132,7 +155,7 @@
    ============================================================ */
 .scene {
   --grow: 1.01606; --sheet-w: 1.52172; --sheet-h: .3025;
-  --sheet-night: url('/blog/library/pulled-wide-night.avif?v=2'); --sheet-day: url('/blog/library/pulled-wide-day.avif?v=2');
+  --sheet-night: url('/blog/library/pulled-wide-night.avif?v=3'); --sheet-day: url('/blog/library/pulled-wide-day.avif?v=3');
   --tiny-night: url(data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAAAwBACdASokABAAPsFUn0snpSKhtVgIAPAYCWMAALkQfoffp3WzKswAEoQA/vkYcZbkN/68zjWNAzZKN5T5iEGi4SO6yhO08vwZvR+nhmjLmvztQkBeLd5WSmA8UH6uEYJd7HrCyK3+7f4nSU7/Nzd1F4HsNqK+f8lldOHBGWZAAA==);
   --tiny-day: url(data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAAAQBQCdASokABAAPrlMn0snJKKhtUgA4BcJYgCdMoR48IBIgBt/w6gVZrf0v4+1NGAAAP47h0phhOxq5xj2oI2bkCjuPxRSzhdg/4efxaPf9WMKDNKV+I2tOGTpswKqsK2yFlMMyBksY1hlmSqdqkqunCdZqLGmE9P0r4nybzgiaBb4m1LbX0jbFhme291U0mhvVkLiHtPvrloA8KTJ1r3SENrK/t1VvwdQMyf4mAA=);
 }
@@ -168,7 +191,7 @@
   .scene {
     --u: max(min(100cqw / .735, 100cqh / 1.113), 100cqw / 1.46, 100cqh / 1.18); --frame-w: 1.46; --frame-h: 1.18;
     --grow: 1.01606; --sheet-w: 1.52606; --sheet-h: .30242;
-    --sheet-night: url('/blog/library/pulled-tall-night.avif?v=2'); --sheet-day: url('/blog/library/pulled-tall-day.avif?v=2');
+    --sheet-night: url('/blog/library/pulled-tall-night.avif?v=3'); --sheet-day: url('/blog/library/pulled-tall-day.avif?v=3');
     --tiny-night: url(data:image/webp;base64,UklGRvoAAABXRUJQVlA4IO4AAAAwBgCdASokAB0APsVQoEsnpKMhtVgIAPAYiUAYmzGaOV4c1zedYfoZSe6DJTz9LeINEiKOyyQ3+FZMAP74TizBGoUmJVD49H6yk0VZ2j/1Qi5VqwChX4Vydn5J+zIbVq95hc/KJDkX4kIiuPJjB5mepNvsRQJFtIbpHvOh0fD/9yeqjk8/LIxzFA4LLTexcuuerH500fiF+NMTcAAhrWnlI/M3I/qDFouV2Ms2w76PxGg2d+6KNFOh65DTY5VA+D+TnBK19MQcy+iBuc5FFKAiqu+vRsJBEySjY0j+xln/4kbiuZ4ZLPnhsEKIloAA);
     --tiny-day: url(data:image/webp;base64,UklGRlABAABXRUJQVlA4IEQBAADQBgCdASokAB0APslSokunpKMhtVQIAPAZCUOAAaVyO11m1PgCCA1s7Yv4htXzYE73NKM6BocXrNIMOO0EigAA3PSlaRE+hlfCjdGw3wh9lQXIYtpjl/x7YAB5tGVQm08DGoFR/ssw7sK/d4pzOs+/sgNDVxm4PoO4lJ15HwJHYxBMwj2BCVoinZSRNhqgma9MQOS0jmuhARCCwbzAhT7+ki0lJ7VTsYp0tw0YKIo87cWya0Wjf1joUAsBNd2XfhjF3zM0yXBOBmWHh1/cTzeXBFFyCcHBr6ladeHUd7NKi8xTT2ytZHOXw3E4faJfQMqfeZlFP9O9B5X/DOCxfgeyOM0awxtkQOSrhMU93ZnX0P/zmZdZ9D1ju3tWCSfaSUoa+NJMafRTgVyomcdIx708ovcsj2B0M7gSktAClgr4AUcAAAA=);
   }

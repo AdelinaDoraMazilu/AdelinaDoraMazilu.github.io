@@ -8,9 +8,10 @@
   <!-- pick day or night before anything is drawn, so the wrong one never flashes -->
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch (e) {}</script>
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/blog/library.css?v=2">
+  <link rel="stylesheet" href="/blog/library.css?v=3">
   <script src="/scripts.js" defer></script>
-  <script src="/blog/library.js?v=2" defer></script>
+  <script src="/blog/library.js?v=3" defer></script>
+  <script src="/blog/library/room/room.js?v=3" type="module"></script>
 </head>
 <body>
 
@@ -21,22 +22,25 @@
 
       <!-- ============================================================
            THE BOOKCASE (one picture for dark mode, one for light mode)
+           These are only on screen until the 3D room is ready
+           (/blog/library/room/room.js), or for good on devices that
+           cannot show it.
            ============================================================ -->
       <picture class="shot night">
-        <source media="(max-aspect-ratio: 5/8)"   type="image/avif" srcset="/blog/library/phone-night.avif?v=2">
-        <source media="(max-aspect-ratio: 5/8)"   type="image/webp" srcset="/blog/library/phone-night.webp?v=2">
-        <source media="(max-aspect-ratio: 13/11)" type="image/avif" srcset="/blog/library/tablet-night.avif?v=2">
-        <source media="(max-aspect-ratio: 13/11)" type="image/webp" srcset="/blog/library/tablet-night.webp?v=2">
-        <source type="image/avif" sizes="min(173vw, calc(321vh - 193px))" srcset="/blog/library/wide-night-2000.avif?v=2 2000w, /blog/library/wide-night-3000.avif?v=2 3000w, /blog/library/wide-night-4200.avif?v=2 4200w">
-        <img src="/blog/library/wide-night.webp?v=2" alt="" loading="lazy" decoding="async" fetchpriority="high" draggable="false">
+        <source media="(max-aspect-ratio: 5/8)"   type="image/avif" srcset="/blog/library/phone-night.avif?v=3">
+        <source media="(max-aspect-ratio: 5/8)"   type="image/webp" srcset="/blog/library/phone-night.webp?v=3">
+        <source media="(max-aspect-ratio: 13/11)" type="image/avif" srcset="/blog/library/tablet-night.avif?v=3">
+        <source media="(max-aspect-ratio: 13/11)" type="image/webp" srcset="/blog/library/tablet-night.webp?v=3">
+        <source type="image/avif" sizes="min(173vw, calc(321vh - 193px))" srcset="/blog/library/wide-night-2000.avif?v=3 2000w, /blog/library/wide-night-3000.avif?v=3 3000w, /blog/library/wide-night-4200.avif?v=3 4200w">
+        <img src="/blog/library/wide-night.webp?v=3" alt="" loading="lazy" decoding="async" fetchpriority="high" draggable="false">
       </picture>
       <picture class="shot day">
-        <source media="(max-aspect-ratio: 5/8)"   type="image/avif" srcset="/blog/library/phone-day.avif?v=2">
-        <source media="(max-aspect-ratio: 5/8)"   type="image/webp" srcset="/blog/library/phone-day.webp?v=2">
-        <source media="(max-aspect-ratio: 13/11)" type="image/avif" srcset="/blog/library/tablet-day.avif?v=2">
-        <source media="(max-aspect-ratio: 13/11)" type="image/webp" srcset="/blog/library/tablet-day.webp?v=2">
-        <source type="image/avif" sizes="min(173vw, calc(321vh - 193px))" srcset="/blog/library/wide-day-2000.avif?v=2 2000w, /blog/library/wide-day-3000.avif?v=2 3000w, /blog/library/wide-day-4200.avif?v=2 4200w">
-        <img src="/blog/library/wide-day.webp?v=2" alt="" loading="lazy" decoding="async" fetchpriority="high" draggable="false">
+        <source media="(max-aspect-ratio: 5/8)"   type="image/avif" srcset="/blog/library/phone-day.avif?v=3">
+        <source media="(max-aspect-ratio: 5/8)"   type="image/webp" srcset="/blog/library/phone-day.webp?v=3">
+        <source media="(max-aspect-ratio: 13/11)" type="image/avif" srcset="/blog/library/tablet-day.avif?v=3">
+        <source media="(max-aspect-ratio: 13/11)" type="image/webp" srcset="/blog/library/tablet-day.webp?v=3">
+        <source type="image/avif" sizes="min(173vw, calc(321vh - 193px))" srcset="/blog/library/wide-day-2000.avif?v=3 2000w, /blog/library/wide-day-3000.avif?v=3 3000w, /blog/library/wide-day-4200.avif?v=3 4200w">
+        <img src="/blog/library/wide-day.webp?v=3" alt="" loading="lazy" decoding="async" fetchpriority="high" draggable="false">
       </picture>
 
 

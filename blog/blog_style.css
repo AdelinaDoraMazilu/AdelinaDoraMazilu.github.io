@@ -50,10 +50,10 @@ html { scroll-behavior: smooth; }
 .post { margin: 0; background: #150c08; }
 .post::before {
   content: ''; position: fixed; inset: 0; z-index: -1;
-  background: url('/blog/library/behind-night.webp?v=2') center / cover no-repeat;
+  background: url('/blog/library/behind-night.webp?v=3') center / cover no-repeat;
 }
 [data-theme="light"] .post { background: #7a4a2e; }
-[data-theme="light"] .post::before { background-image: url('/blog/library/behind-day.webp?v=2'); }
+[data-theme="light"] .post::before { background-image: url('/blog/library/behind-day.webp?v=3'); }
 
 .post .site-nav { z-index: 60; }
 .post .footer { z-index: 0; color: #e9d3b48c; text-shadow: 0 1px 2px #000a; pointer-events: none; }
@@ -159,7 +159,7 @@ html { scroll-behavior: smooth; }
 /* My Philosophy: a gold ginkgo leaf instead of the star */
 .philosophy .divider-h1 span {
   width: 30px; height: 30px; font-size: 0; background: var(--rule); filter: drop-shadow(0 0 6px var(--glow));
-  -webkit-mask: url('/blog/library/ginkgo.svg?v=2') center / contain no-repeat; mask: url('/blog/library/ginkgo.svg?v=2') center / contain no-repeat;
+  -webkit-mask: url('/blog/library/ginkgo.svg?v=3') center / contain no-repeat; mask: url('/blog/library/ginkgo.svg?v=3') center / contain no-repeat;
 }
 
 /* ── PICTURES SIDE BY SIDE ──
