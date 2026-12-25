@@ -5,17 +5,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CV - Adelina Mazilu</title>
+  <!-- pick day or night before anything is drawn, so the wrong one never flashes -->
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch (e) {}</script>
   <link rel="stylesheet" href="/style.css?v=2">
-  <link rel="stylesheet" href="/CurriculumVitae/cv_navbar.css?v=2">
-  <link rel="stylesheet" href="/CurriculumVitae/cv_style.css?v=1">
+  <link rel="stylesheet" href="/CurriculumVitae/cv_navbar.css?v=5">
+  <link rel="stylesheet" href="/CurriculumVitae/cv_style.css?v=4">
   <script src="/CurriculumVitae/cv_navbar.js?v=2" defer></script>
   <script src="/scripts.js?v=1" defer></script>
-  <script src="/CurriculumVitae/cv_script.js" defer></script>
+  <script src="/CurriculumVitae/cv_script.js?v=6" type="module"></script>
 </head>
 
 <body>
 
-  <a-waves><svg class="js-svg"></svg></a-waves>
+  <div class="cv-scene"></div>
 
   <div class="cv-outer">
     <div class="cv-card">
@@ -266,7 +268,7 @@
         <!-- AWARDS -->
         <div class="cv-section cv-awards">
           <div class="cv-section-title">Awards</div>
-          <p style="font-size:13.5px; color:#333; margin-bottom:8px; font-weight:500;">Mentions at the following Olympiads and contests</p>
+          <p style="font-size:13.5px; color:var(--cv-text); margin-bottom:8px; font-weight:500;">Mentions at the following Olympiads and contests</p>
           <ul>
             <li>National Linguistics Olympiad 2022</li>
             <li>National physics contest "Constantin Sălceanu" 2021, 2022</li>

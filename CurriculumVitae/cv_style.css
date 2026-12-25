@@ -9,63 +9,103 @@
   --footer-color:          #96A0C6;
 }
 
-/* ── WAVES BACKGROUND ── */
+/* ── CV COLORS ── by night the CV is blue-black, like the river in the moonlight ── */
 :root {
-  --cv-wave-color: rgba(255, 255, 255, 0.1);
+  --cv-card:               #0b1725;      /* the sheet, its edge and its shadow */
+  --cv-edge:               #2a4866;
+  --cv-shadow:             0 2px 6px #0008, 0 18px 50px #000b;
+  --cv-title:              #ecf4fb;      /* name, places */
+  --cv-text:               #c6d3e0;      /* text */
+  --cv-soft:               #b9c8d7;      /* contact, hobbies */
+  --cv-role:               #a6b8ca;      /* what it was, in italics */
+  --cv-level:              #9aaec2;      /* levels in the tables */
+  --cv-level-small:        #8fa4b9;
+  --cv-accent:             #82c3f5;      /* links, dates, titles of the parts */
+  --cv-rule:               #2f7dbb;      /* the lines under the titles */
+  --cv-line:               #26415d;      /* tables */
+  --cv-head:               #13263b;
 }
 
 [data-theme="light"] {
-  --cv-wave-color: rgba(255, 255, 255, 0.30);
+  --cv-card:               #fff;
+  --cv-edge:               #e4e0d8;
+  --cv-shadow:             0 2px 6px #0004, 0 18px 50px #0006;
+  --cv-title:              #1a1a1a;
+  --cv-text:               #333;
+  --cv-soft:               #444;
+  --cv-role:               #555;
+  --cv-level:              #666;
+  --cv-level-small:        #777;
+  --cv-accent:             #1a5c96;
+  --cv-rule:               #1a5c96;
+  --cv-line:               #ddd;
+  --cv-head:               #f0ede8;
 }
 
-a-waves {
-  --x: -0.5rem;
-  --y: 50%;
+/* ── THE RIVER BEHIND THE CV ──
+   A picture of the river, by day and in the moonlight, always as large as the window. How it is made: river_source/README.md
+   cv_script.js lets it flow. It uses the same names of files and the same rule for the large ones
+── */
+:root                { --cv-scene: url("/CurriculumVitae/river/night-1920.webp"); }
+[data-theme="light"] { --cv-scene: url("/CurriculumVitae/river/day-1920.webp"); }
 
+@media (min-width: 2000px), (min-width: 700px) and (min-resolution: 1.4dppx) {
+  :root                { --cv-scene: url("/CurriculumVitae/river/night-3840.webp"); }
+  [data-theme="light"] { --cv-scene: url("/CurriculumVitae/river/day-3840.webp"); }
+}
+
+body { margin: 0; }
+
+.cv-scene {
   position: fixed;
-  top: 0;
-  left: 0;
-
-  width: 100%;
-  height: 100%;
-
-  overflow: hidden;
+  inset: 0;
   z-index: -1;
-
-  background: var(--bg);
+  background: var(--cv-scene) center / cover no-repeat, var(--bg);
 }
 
-a-waves svg {
-  display: block;
+/* the flowing river: fades in over the still picture as soon as it runs */
+.cv-live {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
 }
+.cv-live.runs { opacity: 1; }
 
-a-waves svg path {
-  fill: none;
-  stroke: var(--cv-wave-color);
-  stroke-width: 1px;
+/* after a click on the light/dark switch: the old picture, while it fades out */
+.cv-was {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: center / cover no-repeat;
+  transition: opacity 0.8s;
 }
+.cv-was.goes { opacity: 0; }
 
 /* ── CV PAGE ── */
 .cv-outer {
   max-width: 860px;
-  margin: 2.5rem auto;
+  margin: 1.5rem auto 2.5rem;
   padding: 0 1.5rem 4rem;
   font-family: system-ui, sans-serif;
 }
 
 .cv-card {
-  background: #fff;
-  border: 1px solid #e4e0d8;
+  background: var(--cv-card);
+  color: var(--cv-title);
+  border: 1px solid var(--cv-edge);
   border-radius: 12px;
   overflow: hidden;
+  box-shadow: var(--cv-shadow);
 }
 
 .cv-header {
   display: grid;
   grid-template-columns: 160px 1fr;
-  border-bottom: 3px solid #1a5c96;
+  border-bottom: 3px solid var(--cv-rule);
 }
 
 .cv-photo {
@@ -104,7 +144,7 @@ a-waves svg path {
 .cv-name {
   font-size: 2.4rem;
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--cv-title);
   letter-spacing: -0.01em;
   line-height: 1.1;
   margin-bottom: 0.75rem;
@@ -112,12 +152,12 @@ a-waves svg path {
 
 .cv-contact {
   font-size: 13.5px;
-  color: #444;
+  color: var(--cv-soft);
   line-height: 1.8;
 }
 
 .cv-contact a {
-  color: #1a5c96;
+  color: var(--cv-accent);
   text-decoration: none;
 }
 
@@ -125,7 +165,7 @@ a-waves svg path {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: #1a5c96;
+  color: var(--cv-accent);
   font-size: 13.5px;
   text-decoration: none;
   margin-top: 4px;
@@ -146,8 +186,8 @@ a-waves svg path {
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #1a5c96;
-  border-bottom: 2px solid #1a5c96;
+  color: var(--cv-accent);
+  border-bottom: 2px solid var(--cv-rule);
   padding-bottom: 4px;
   margin-bottom: 1.25rem;
 }
@@ -174,7 +214,7 @@ a-waves svg path {
 .cv-entry-logo-placeholder {
   width: 40px;
   height: 40px;
-  background: #f0ede8;
+  background: var(--cv-head);
   border-radius: 4px;
 }
 
@@ -190,72 +230,72 @@ a-waves svg path {
 .cv-entry-org {
   font-weight: 500;
   font-size: 14px;
-  color: #1a1a1a;
+  color: var(--cv-title);
 }
 
 .cv-entry-role {
   font-style: italic;
-  color: #555;
+  color: var(--cv-role);
   font-size: 13.5px;
 }
 
 .cv-entry-date {
   font-size: 13px;
-  color: #1a5c96;
+  color: var(--cv-accent);
   white-space: nowrap;
 }
 
 .cv-entry-desc {
   font-size: 13.5px;
-  color: #333;
+  color: var(--cv-text);
   line-height: 1.65;
 }
 
 .cv-fields {
   font-size: 13.5px;
-  color: #333;
+  color: var(--cv-text);
   margin-top: 4px;
   line-height: 1.7;
 }
 
 .cv-fields strong {
   font-weight: 500;
-  color: #1a1a1a;
+  color: var(--cv-title);
 }
 
 .cv-skills-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border: 1px solid #ddd;
+  border: 1px solid var(--cv-line);
   border-radius: 6px;
   overflow: hidden;
   font-size: 13.5px;
 }
 
 .cv-skills-col:first-child {
-  border-right: 1px solid #ddd;
+  border-right: 1px solid var(--cv-line);
 }
 
 .cv-skills-header {
-  background: #f0ede8;
+  background: var(--cv-head);
   font-weight: 500;
   font-size: 13px;
   padding: 8px 14px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--cv-line);
 }
 
 .cv-skill-row {
   display: flex;
   justify-content: space-between;
   padding: 6px 14px;
-  border-bottom: 1px solid #f0ede8;
+  border-bottom: 1px solid var(--cv-head);
   font-size: 13px;
 }
 
 .cv-skill-row:last-child { border-bottom: none; }
 
 .cv-skill-level {
-  color: #666;
+  color: var(--cv-level);
   font-size: 12px;
 }
 
@@ -266,7 +306,7 @@ a-waves svg path {
 
 .cv-bullets li {
   font-size: 13.5px;
-  color: #333;
+  color: var(--cv-text);
   padding: 2px 0 2px 16px;
   position: relative;
   line-height: 1.6;
@@ -276,7 +316,7 @@ a-waves svg path {
   content: '•';
   position: absolute;
   left: 4px;
-  color: #1a5c96;
+  color: var(--cv-accent);
 }
 
 .cv-lang-native {
@@ -285,7 +325,7 @@ a-waves svg path {
   gap: 8px;
   margin-bottom: 10px;
   font-size: 13.5px;
-  color: #333;
+  color: var(--cv-text);
 }
 
 .cv-flag {
@@ -306,16 +346,16 @@ table.cv-lang-table {
 }
 
 table.cv-lang-table th {
-  background: #f0ede8;
+  background: var(--cv-head);
   font-weight: 500;
   padding: 7px 12px;
   text-align: center;
-  border: 1px solid #ddd;
+  border: 1px solid var(--cv-line);
   font-size: 12.5px;
 }
 
 table.cv-lang-table td {
-  border: 1px solid #ddd;
+  border: 1px solid var(--cv-line);
   padding: 6px 12px;
   text-align: center;
   vertical-align: middle;
@@ -324,7 +364,7 @@ table.cv-lang-table td {
 
 .lang-level {
   font-size: 12px;
-  color: #777;
+  color: var(--cv-level-small);
   display: block;
 }
 
@@ -335,7 +375,7 @@ table.cv-lang-table td {
 
 .cv-awards li {
   font-size: 13.5px;
-  color: #333;
+  color: var(--cv-text);
   padding: 3px 0 3px 16px;
   position: relative;
 }
@@ -344,12 +384,12 @@ table.cv-lang-table td {
   content: '•';
   position: absolute;
   left: 4px;
-  color: #1a5c96;
+  color: var(--cv-accent);
 }
 
 .cv-hobbies {
   font-size: 13.5px;
-  color: #444;
+  color: var(--cv-soft);
 }
 
 .cv-download-bar {
@@ -424,7 +464,7 @@ table.cv-lang-table td {
   }
   .cv-entry-logo { display: block; }
   .cv-skills-grid { grid-template-columns: 1fr; }
-  .cv-skills-col:first-child { border-right: none; border-bottom: 1px solid #ddd; }
+  .cv-skills-col:first-child { border-right: none; border-bottom: 1px solid var(--cv-line); }
   table.cv-lang-table { font-size: 11px; }
   table.cv-lang-table th,
   table.cv-lang-table td { padding: 4px 4px; }
@@ -443,4 +483,18 @@ table.cv-lang-table td {
     height: 40px !important;
     display: block;
   }
+}
+
+/* ── ON PAPER ── always dark on white, without the river, the navbar and the button ── */
+@media print {
+  :root, [data-theme="light"] {
+    --bg: #fff;           --cv-card: #fff;    --cv-edge: #fff;           --cv-shadow: none;
+    --cv-title: #1a1a1a;  --cv-text: #333;    --cv-soft: #444;           --cv-role: #555;
+    --cv-level: #666;     --cv-level-small: #777;
+    --cv-accent: #1a5c96; --cv-rule: #1a5c96; --cv-line: #ddd;           --cv-head: #f0ede8;
+  }
+  .cv-scene, .site-nav, .nav-mobile-menu, .footer, .cv-download-bar { display: none; }
+  .cv-outer { max-width: none; margin: 0; padding: 0; }
+  .cv-entry, .cv-skills-grid, table.cv-lang-table { break-inside: avoid; }
+  .cv-section-title { break-after: avoid; }
 }
