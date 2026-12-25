@@ -29,8 +29,6 @@
 
 /* ── THE PAGE: no scrolling, the bookcase fills the window ── */
 .library-page, .library-page body { height: 100%; margin: 0; overflow: hidden; background: #150c08; }
-.library-page { --bg: #0a1520; }                        /* only the background of the phone menu */
-.library-page[data-theme="light"] { --bg: #397ABC; }
 .library-page .site-nav { z-index: 100; }
 .library-page .footer   { z-index: 6; padding: .3rem; color: #e9d3b48c; text-shadow: 0 1px 2px #000a; }
 .library-page[data-theme="light"] .footer { color: #fff1dcb8; text-shadow: 0 1px 2px #2a1206; }

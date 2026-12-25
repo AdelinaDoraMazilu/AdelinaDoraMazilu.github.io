@@ -55,10 +55,6 @@ html { scroll-behavior: smooth; }
 [data-theme="light"] .post { background: #7a4a2e; }
 [data-theme="light"] .post::before { background-image: url('/blog/library/behind-day.webp?v=9'); }
 
-/* --bg is only the background of the phone menu here */
-.post { --bg: #0a1520; }
-[data-theme="light"] .post { --bg: #397ABC; }
-
 .post .site-nav { z-index: 60; }
 .post .footer { z-index: 0; color: #e9d3b48c; text-shadow: 0 1px 2px #000a; pointer-events: none; }
 [data-theme="light"] .post .footer { color: #fff1dcb8; text-shadow: 0 1px 2px #2a1206; }
@@ -225,8 +221,8 @@ html { scroll-behavior: smooth; }
   --post-map-gap-right: 1rem;   /* space between the map and the screen edge */
 }
 @media (min-width: 1300px) {
-  .post-map { top: 100px; left: calc(50% + 400px + var(--post-map-gap-left)); right: var(--post-map-gap-right); }
-  .post-map-panel { max-width: 330px; max-height: calc(100vh - 150px); }
+  .post-map { top: calc(var(--nav-height, 60px) + 2.5rem); left: calc(50% + 400px + var(--post-map-gap-left)); right: var(--post-map-gap-right); }
+  .post-map-panel { max-width: 330px; max-height: calc(100vh - var(--nav-height, 60px) - 2.5rem - 50px); }
 }
 
 /* ── SMALLER SCREENS: floating button + pop-up panel ── */
