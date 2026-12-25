@@ -2,188 +2,242 @@
    Only for the resources page and all resource pages.
    Change anything here: the other sections have navbar files of their own.
    Its links and structure are in /resources/resources_navbar.js
+
+   The bar has no box of its own: its shape is the shape of the ginkgo leaves lying on top of each other.
+   The leaves are pictures (leaf/bar-*, leaf/brand-*, leaf/switch-*), always 160px high (the big one with the name 220px), with Home in the middle of the page.
+   The words are normal text on top of them; --x says how far from the middle of the page the leaf of a link is.
 ── */
 
 /* ── COLORS, HEIGHT AND SPACING ── */
 :root {
-  /* the page below the bar makes room for this height */
-  --nav-height:                60px;
-
-  /* text size of the links, and the space between them (the arrows fill this space) */
+  /* the page below the bar makes room for this height; the tips of the leaves hang a little lower */
+  --nav-height:                116px;
   --nav-text-size:             15px;
-  --nav-gap:                   30px;
-  --nav-arrow-color:           var(--nav-name-color);
+  --nav-line:                  60px;      /* how far down the words stand */
 
-  /* bar */
-  --nav-bg:                    #0f1f17;
-  --nav-shadow:                0 4px 30px #3ee07f33, 0 1px 0 #16a34a44;
-  --nav-border:                #ffffff22;
-  --nav-name-color:            #3ddc84;
-  --nav-brand-color-mobile:    #3ddc84;
+  /* leaves */
+  --nav-bar:                   url("leaf/bar-night.webp?v=3");
+  --nav-brand-leaf:            url("leaf/brand-night.webp?v=3");
+  --nav-switch-leaf:           url("leaf/switch-night.webp?v=3");
+  --nav-leaf-shadow:           drop-shadow(0 7px 9px rgba(0, 8, 3, 0.75));
 
-  /* links */
-  --nav-link:                  #92b3a0;
-  --nav-link-hover:            #d0ebda;
-  --nav-link-active:           #fff;
-
-  /* highlight behind the open page */
-  --nav-highlight-bg:          linear-gradient(135deg, #166534 0%, #18924a 100%);
-  --nav-highlight-shadow:      0 0 16px #3ee07f88, 0 0 32px #16a34a44;
+  /* words */
+  --nav-link:                  #f1fbe9;
+  --nav-link-shadow:           0 1px 2px #04140a, 0 0 7px #04140acc;
+  --nav-link-active:           #0a2208;
+  --nav-link-active-shadow:    0 0 7px #d9f59a;
+  --nav-lit:                   url("leaf/lit-night.webp?v=1");      /* the leaf under the mouse */
+  --nav-brand-lit:             url("leaf/brandlit-night.webp?v=1");
+  --nav-glow:                  drop-shadow(0 0 9px #a8f04a99);
+  --nav-brand-color-mobile:    #f1fbe9;
 
   /* light/dark switch */
-  --toggle-track-bg:           #1b4a30;
+  --toggle-track-bg:           #06170d;
   --toggle-track-checked:      #16a34a;
-  --toggle-track-shadow:       0 0 8px #16a34a55;
-  --toggle-thumb-bg:           #fff;
+  --toggle-track-shadow:       inset 0 1px 3px #000a, 0 0 0 1px #b6e88a55;
+  --toggle-thumb-bg:           #eaf7dc;
 
   /* phone menu */
   --hamburger-span-bg:         #fff;
-  --mobile-link-bg:            #000;
+  --mobile-link-bg:            #07150dee;
   --mobile-link-color:         #fff;
-  --mobile-link-border:        #16a34a;
-  --mobile-link-shadow:        0 0 16px #16a34a55, 0 0 40px #3ee07f22;
-  --mobile-link-hover-color:   #7eeaa8;
-  --mobile-link-hover-border:  #3ee07f;
-  --mobile-link-hover-shadow:  0 0 30px #16a34a88, 0 0 60px #3ee07f44;
+  --mobile-link-border:        #5fae5b;
+  --mobile-link-shadow:        none;
+  --mobile-link-hover-color:   #c9f59a;
+  --mobile-link-hover-border:  #c9f59a;
+  --mobile-link-hover-shadow:  none;
 }
 
 [data-theme="light"] {
-  /* bar */
-  --nav-bg:                    #fff;
-  --nav-shadow:                0 1px 0 #16a34a22;
-  --nav-border:                #00000015;
-  --nav-name-color:            #15803d;
-  --nav-brand-color-mobile:    #15803d;
+  --nav-bar:                   url("leaf/bar-day.webp?v=3");
+  --nav-brand-leaf:            url("leaf/brand-day.webp?v=3");
+  --nav-switch-leaf:           url("leaf/switch-day.webp?v=3");
+  --nav-leaf-shadow:           drop-shadow(0 6px 8px rgba(10, 40, 4, 0.68));
 
-  /* links */
-  --nav-link:                  #55695d;
-  --nav-link-hover:            #16301f;
-  --nav-link-active:           #fff;
+  --nav-link:                  #0c2609;
+  --nav-link-shadow:           0 0 6px #d3ec9f, 0 0 2px #d3ec9f;
+  --nav-link-active:           #0c2609;
+  --nav-link-active-shadow:    0 0 7px #eaff9c;
+  --nav-lit:                   url("leaf/lit-day.webp?v=1");
+  --nav-brand-lit:             url("leaf/brandlit-day.webp?v=1");
+  --nav-glow:                  drop-shadow(0 0 9px #f2ffb0);
+  --nav-brand-color-mobile:    #0c2609;
 
-  /* highlight behind the open page */
-  --nav-highlight-bg:          linear-gradient(180deg, #1c9449 0%, #166534 100%);
-  --nav-highlight-shadow:      6px 6px 3px #bfe5cc;
-
-  /* light/dark switch */
   --toggle-track-bg:           #1b4a30;
-  --toggle-track-checked:      #16a34a;
-  --toggle-track-shadow:       none;
+  --toggle-track-checked:      #2c6e2f;
+  --toggle-track-shadow:       inset 0 1px 3px #0007, 0 0 0 1px #e4f7b888;
   --toggle-thumb-bg:           #fff;
 
-  /* phone menu */
   --hamburger-span-bg:         #0f1f16;
-  --mobile-link-bg:            #ffffff;
+  --mobile-link-bg:            #ffffffee;
   --mobile-link-color:         #16301f;
-  --mobile-link-border:        #16a34a;
+  --mobile-link-border:        #4c8f35;
   --mobile-link-shadow:        none;
-  --mobile-link-hover-color:   #15803d;
-  --mobile-link-hover-border:  #3ee07f;
+  --mobile-link-hover-color:   #15603d;
+  --mobile-link-hover-border:  #8cc63f;
   --mobile-link-hover-shadow:  none;
+}
+
+/* nearly every browser can read the smaller .avif pictures; the others keep the .webp from above */
+@supports (background: image-set(url("a.avif") type("image/avif"))) {
+  :root {
+    --nav-bar:                   image-set(url("leaf/bar-night.avif?v=3") type("image/avif"), url("leaf/bar-night.webp?v=3") type("image/webp"));
+    --nav-brand-leaf:            image-set(url("leaf/brand-night.avif?v=3") type("image/avif"), url("leaf/brand-night.webp?v=3") type("image/webp"));
+    --nav-switch-leaf:           image-set(url("leaf/switch-night.avif?v=3") type("image/avif"), url("leaf/switch-night.webp?v=3") type("image/webp"));
+    --nav-lit:                   image-set(url("leaf/lit-night.avif?v=1") type("image/avif"), url("leaf/lit-night.webp?v=1") type("image/webp"));
+    --nav-brand-lit:             image-set(url("leaf/brandlit-night.avif?v=1") type("image/avif"), url("leaf/brandlit-night.webp?v=1") type("image/webp"));
+  }
+  [data-theme="light"] {
+    --nav-bar:                   image-set(url("leaf/bar-day.avif?v=3") type("image/avif"), url("leaf/bar-day.webp?v=3") type("image/webp"));
+    --nav-brand-leaf:            image-set(url("leaf/brand-day.avif?v=3") type("image/avif"), url("leaf/brand-day.webp?v=3") type("image/webp"));
+    --nav-switch-leaf:           image-set(url("leaf/switch-day.avif?v=3") type("image/avif"), url("leaf/switch-day.webp?v=3") type("image/webp"));
+    --nav-lit:                   image-set(url("leaf/lit-day.avif?v=1") type("image/avif"), url("leaf/lit-day.webp?v=1") type("image/webp"));
+    --nav-brand-lit:             image-set(url("leaf/brandlit-day.avif?v=1") type("image/avif"), url("leaf/brandlit-day.webp?v=1") type("image/webp"));
+  }
 }
 
 /* ── NAVBAR ── */
 .site-nav {
   font-family: system-ui, sans-serif;
-  background: var(--nav-bg);
-  display: flex;
-  align-items: center;
-  padding: 0 1.5rem;
   height: var(--nav-height);
-  gap: 4px;
   position: relative;
-  box-shadow: var(--nav-shadow);
+  z-index: 10;
+  overflow-x: clip;        /* the last leaves run out of the window, without making the page wider */
 }
+
+/* the leaves lie over the page, but only the words can be clicked */
+.site-nav::before,
+.site-nav .nav-brand::before,
+.theme-toggle::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  height: 160px;
+  background: var(--nav-bar) center top / 2600px 160px no-repeat;
+  filter: var(--nav-leaf-shadow);
+  pointer-events: none;
+}
+.site-nav::before { left: 0; right: 0; }
 
 .site-nav .nav-brand {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--nav-name-color);
-  text-decoration: none;
-  padding-right: 16px;
-  margin-right: 8px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  border-right: 1px solid var(--nav-border);
-  letter-spacing: 0.01em;
-}
-
-/* the links: Home is exactly in the middle of the page, because the
-   columns to its left and right (1fr) are always equally wide */
-.site-nav ul {
-  list-style: none;
-  margin: 0 auto;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--nav-gap);
   position: absolute;
-  inset: 0;
-  width: max-content;
+  --leaf-left: -28px;      /* from the edge of the name back to the edge of the window */
+  left: 28px;
+  padding: 34px 14px;
+  top: var(--nav-line);
+  transform: translateY(-50%);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--nav-link);
+  text-shadow: var(--nav-link-shadow);
+  text-decoration: none;
+}
+.site-nav .nav-brand::before {
+  z-index: -1;
+  left: var(--leaf-left);
+  top: calc(50% - var(--nav-line) - 10px);
+  width: 320px;
+  height: 220px;
+  background: var(--nav-brand-leaf) left top / 320px 220px no-repeat;
 }
 
-.site-nav li        { display: flex; gap: var(--nav-gap); }
-.site-nav .nav-left { justify-content: flex-end; }
+.site-nav .nav-brand::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: var(--leaf-left);
+  top: calc(50% - var(--nav-line) - 10px);
+  width: 320px;
+  height: 220px;
+  background: var(--nav-brand-lit) left top / 320px 220px no-repeat;
+  pointer-events: none;
+}
 
-.site-nav a {
-  display: flex;
-  align-items: center;
-  padding: 7px 14px;
+/* ── LINKS ── every one in the middle of its leaf */
+.site-nav ul { list-style: none; margin: 0; padding: 0; }
+
+.site-nav li a {
+  position: absolute;
+  left: calc(50% + var(--x, 0px));
+  top: var(--nav-line);
+  transform: translate(-50%, -50%);
+  padding: 14px 12px;
   font-size: var(--nav-text-size);
   font-weight: 700;
-  color: var(--nav-link);
-  text-decoration: none;
+  line-height: 1.2;
   white-space: nowrap;
-  border-radius: 8px;
-  transition: color 0.2s;
-  position: relative;
-  z-index: 2;
+  color: var(--nav-link);
+  text-shadow: var(--nav-link-shadow);
+  text-decoration: none;
 }
+.site-nav a[href="/resources/"]       { --x: -372px; }
+.site-nav a[href="/projects/"]        { --x: -262px; }
+.site-nav a[href="/CurriculumVitae/"] { --x: -137px; }
+.site-nav a[href="/index.html"]       { --x: 0px; }
+.site-nav a[href="/ttdil/"]           { --x: 150px; }
+.site-nav a[href="/blog/"]            { --x: 268px; }
 
-.site-nav a:hover  { color: var(--nav-link-hover); }
-.site-nav a.active { color: var(--nav-link-active); }
+.site-nav li a.active { color: var(--nav-link-active); text-shadow: var(--nav-link-active-shadow); }
 
-.site-nav .nav-highlight {
+/* under the mouse the whole leaf lights up: the same leaves once more, with light shining through them (leaf/lit-*) */
+.site-nav li a::before,
+.site-nav li a::after {
+  content: "";
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 36px;
-  border-radius: 8px;
-  background: var(--nav-highlight-bg);
-  box-shadow: var(--nav-highlight-shadow);
-  transition: left 0.3s cubic-bezier(.4,0,.2,1), width 0.3s cubic-bezier(.4,0,.2,1);
-  z-index: 1;
+  z-index: -1;
+  left: calc(50% - var(--x) - 460px);
+  top: calc(50% - var(--nav-line) - 10px);
+  width: 820px;
+  height: 160px;
+}
+.site-nav li a::before {
+  background: var(--nav-lit) 0 calc(var(--row) * -160px) / 820px 960px no-repeat;
   pointer-events: none;
 }
-
-/* ── ARROWS ──
-   Resources <<< Projects <<< Curriculum Vitae <<< Home >>> Things to do in life >>> Blog
-   Three chevrons, drawn below as one SVG that points right; the ones left of Home are mirrored.
-── */
-.nav-left a::after,
-.nav-right a::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--nav-gap);
-  background: var(--nav-arrow-color);
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 125 67'%3E%3Cpath d='M0 0H25L48 33.5L25 67H0L23 33.5ZM38.5 0H63.5L86.5 33.5L63.5 67H38.5L61.5 33.5ZM77 0H102L125 33.5L102 67H77L100 33.5Z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--arrow) center / calc(100% - 8px) auto no-repeat;
-  mask: var(--arrow) center / calc(100% - 8px) auto no-repeat;
-  pointer-events: none;
+.site-nav li a::before,
+.site-nav .nav-brand::after {
+  filter: var(--nav-glow);
+  opacity: 0;
+  transition: opacity 0.28s;
 }
-.nav-left a::after   { left: 100%; transform: scaleX(-1); }
-.nav-right a::before { right: 100%; }
+.site-nav li a:hover::before,
+.site-nav li a:focus-visible::before,
+.site-nav .nav-brand:hover::after,
+.site-nav .nav-brand:focus-visible::after { opacity: 1; }
+.site-nav li a:hover,
+.site-nav li a:focus-visible,
+.site-nav .nav-brand:hover,
+.site-nav .nav-brand:focus-visible { color: var(--nav-link-active); text-shadow: var(--nav-link-active-shadow); }
+.site-nav a:focus-visible { outline: none; }
+
+/* the whole leaf can be clicked, not only the word: the outline of every leaf */
+.site-nav li a::after { clip-path: var(--leaf); }
+.site-nav li a[href="/resources/"] { --row: 0; --leaf: polygon(39px 73px, 36px 56px, 43px 40px, 52px 24px, 65px 10px, 85px 11px, 101px 20px, 113px 31px, 121px 41px, 130px 49px, 145px 58px, 154px 73px, 139px 86px, 128px 95px, 120px 104px, 112px 114px, 101px 126px, 84px 136px, 65px 135px, 49px 124px, 40px 107px, 37px 89px); }
+.site-nav li a[href="/projects/"] { --row: 1; --leaf: polygon(149px 72px, 144px 57px, 149px 41px, 159px 28px, 173px 18px, 189px 14px, 206px 17px, 219px 27px, 227px 39px, 235px 49px, 241px 60px, 251px 72px, 239px 85px, 229px 93px, 223px 101px, 216px 112px, 205px 123px, 189px 130px, 171px 132px, 154px 123px, 153px 101px, 148px 87px); }
+.site-nav li a[href="/CurriculumVitae/"] { --row: 2; --leaf: polygon(242px 70px, 237px 45px, 255px 27px, 270px 11px, 294px 10px, 314px 16px, 328px 23px, 340px 31px, 350px 37px, 362px 44px, 380px 53px, 406px 70px, 377px 86px, 359px 94px, 347px 100px, 338px 106px, 328px 112px, 314px 120px, 295px 129px, 270px 130px, 245px 119px, 245px 92px); }
+.site-nav li a[href="/index.html"] { --row: 3; --leaf: polygon(394px 57px, 398px 38px, 411px 25px, 422px 13px, 440px 11px, 454px 14px, 467px 11px, 481px 11px, 495px 16px, 511px 24px, 525px 38px, 526px 57px, 516px 73px, 499px 81px, 484px 85px, 475px 89px, 466px 99px, 454px 98px, 446px 89px, 436px 85px, 422px 82px, 404px 73px); }
+.site-nav li a[href="/ttdil/"] { --row: 4; --leaf: polygon(514px 73px, 544px 53px, 565px 44px, 579px 37px, 590px 29px, 603px 20px, 619px 12px, 642px 3px, 676px -2px, 693px 20px, 697px 48px, 704px 73px, 697px 98px, 683px 119px, 665px 136px, 644px 146px, 620px 138px, 603px 127px, 590px 117px, 580px 108px, 568px 100px, 549px 91px); }
+.site-nav li a[href="/blog/"] { --row: 5; --leaf: polygon(699px 72px, 691px 60px, 697px 48px, 703px 36px, 712px 23px, 726px 14px, 743px 9px, 762px 12px, 772px 29px, 774px 47px, 773px 61px, 760px 72px, 778px 85px, 771px 96px, 764px 107px, 758px 125px, 743px 134px, 725px 134px, 710px 126px, 700px 112px, 696px 97px, 704px 81px); }
 
 /* hamburger hidden on desktop */
 .nav-hamburger { display: none; }
 
 /* ── THEME TOGGLE SWITCH ── */
 .theme-toggle {
-  margin-left: auto;
-  flex-shrink: 0;
+  position: absolute;
+  right: 46px;
+  top: var(--nav-line);
+  transform: translateY(-50%);
   cursor: pointer;
+}
+.theme-toggle::before {
+  z-index: -1;
+  right: -56px;
+  top: calc(50% - var(--nav-line) - 10px);
+  width: 150px;
+  background: var(--nav-switch-leaf) right top / 150px 160px no-repeat;
 }
 
 .theme-toggle input[type="checkbox"] {
@@ -287,55 +341,40 @@
 }
 
 /* ── THE BAR ON SMALL SCREENS ── */
-/* not enough room for the name next to the centered links */
-@media (min-width: 681px) and (max-width: 1420px) {
+/* not enough room for the name next to the links */
+@media (min-width: 741px) and (max-width: 1420px) {
   .site-nav .nav-brand { display: none; }
 }
-
-@media (max-width: 940px) {
-  :root { --nav-text-size: 13px; --nav-gap: 17px; }
-  .site-nav li a { padding: 7px 5px; }
+/* tablets: all leaves a little smaller */
+@media (min-width: 741px) and (max-width: 870px) {
+  .site-nav { zoom: 0.86; }
 }
 
-@media (max-width: 680px) {
-  .site-nav {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 1rem;
-    padding: 0 1rem;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-
-  .site-nav .nav-brand {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--nav-brand-color-mobile);
-    border-right: none;
-    padding-right: 0;
-    margin-right: 0;
-  }
-
-  .site-nav ul             { display: none; }
-  .site-nav .nav-highlight { display: none; }
+/* phones: everything at three quarters, the big leaf with the name in the middle, leaves without a word around it */
+@media (max-width: 740px) {
+  :root { --nav-height: 84px; --nav-line: 45px; }
+  .site-nav { position: sticky; top: 0; z-index: 100; }
+  .site-nav ul { display: none; }
+  .site-nav::before { top: -8px; height: 120px; background-size: 1950px 120px; background-position: calc(50% - 560px) top; }
+  .site-nav .nav-brand { --leaf-left: -21px; left: calc(50% - 94px); padding: 20px 14px; font-size: 17px; }
+  .site-nav .nav-brand::before,
+  .site-nav .nav-brand::after { top: calc(50% - var(--nav-line) - 8px); width: 240px; height: 165px; background-size: 240px 165px; }
+  .theme-toggle { right: 30px; }
+  .theme-toggle::before { right: -38px; top: calc(50% - var(--nav-line) - 8px); width: 112px; height: 120px; background-size: 112px 120px; }
 
   .nav-hamburger {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    position: absolute;
+    left: 14px;
+    top: var(--nav-line);
+    transform: translateY(-50%);
     cursor: pointer;
-    padding: 4px;
+    padding: 8px;
     background: none;
     border: none;
-    outline: none;
-    flex-shrink: 0;
-    order: -1;
   }
-
   .nav-hamburger span {
     display: block;
     width: 24px;
@@ -343,14 +382,8 @@
     background: var(--hamburger-span-bg);
     border-radius: 2px;
     transition: transform 0.3s ease, opacity 0.3s ease;
-    transform-origin: center;
   }
-
   .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
   .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-  .theme-toggle {
-    margin-left: auto;
-  }
 }

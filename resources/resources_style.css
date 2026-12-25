@@ -1,3 +1,72 @@
+body.green-theme { margin: 0; }
+
+/* ── THE LEAF BEHIND EVERYTHING (overview and all resource pages) ──
+   a leaf under the microscope; it fills the window and stays still while the page scrolls
+── */
+.green-theme::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #0a1610 url("leaf/leaf-night.webp?v=1") center / cover no-repeat;
+  background-image: image-set(url("leaf/leaf-night.avif?v=1") type("image/avif"), url("leaf/leaf-night.webp?v=1") type("image/webp"));
+}
+[data-theme="light"] .green-theme::before {
+  background: #9cc65e url("leaf/leaf-day.webp?v=1") center / cover no-repeat;
+  background-image: image-set(url("leaf/leaf-day.avif?v=1") type("image/avif"), url("leaf/leaf-day.webp?v=1") type("image/webp"));
+}
+
+/* the moving sap, exactly on top of the picture (leaf/sap.js, only on the overview: behind a text nothing moves) */
+.sap {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.sap.flows { opacity: 1; }
+
+/* ── GLASS ── titles stand on a strip of clear glass, like the slide under a microscope */
+.resources-page,
+.green-theme .footer {
+  --glass:       linear-gradient(160deg, #0b1f16cc, #06140ecc);
+  --glass-blur:  blur(9px) brightness(0.85);
+  --glass-edge:  #a9e8b84d;
+  --glass-light: #d9ffe466;
+  --glass-drop:  0 5px 16px #000a;
+  --glass-text:  #f2fbf0;
+}
+[data-theme="light"] .resources-page,
+[data-theme="light"] .green-theme .footer {
+  --glass:       linear-gradient(160deg, #ffffffb8, #eef7e6a6);
+  --glass-blur:  blur(9px) brightness(1.12) saturate(0.85);
+  --glass-edge:  #ffffffcc;
+  --glass-light: #ffffff;
+  --glass-drop:  0 4px 12px #16330a66;
+  --glass-text:  #0d210c;
+}
+.resources-col-title,
+.resources-col-subtitle,
+.green-theme .footer {
+  color: var(--glass-text);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-drop), inset 0 1px 0 var(--glass-light), inset 0 -1px 0 #0b2a1022;
+}
+.green-theme .footer {
+  left: auto;                  /* in the corner, where it covers no cells */
+  right: 10px;
+  bottom: 8px;
+  width: auto;
+  padding: 0.2rem 0.8rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
 
 /* ── RESOURCES PAGE LAYOUT ── */
 .resources-page {
@@ -6,27 +75,6 @@
   flex-direction: column;
   height: calc(100vh - var(--nav-height, 60px));
   overflow: hidden;
-  background: transparent;
-}
-
-.resources-header {
-  flex-shrink: 0;
-  padding: 1rem 2rem 0.5rem;
-}
-
-.resources-title {
-  font-family: system-ui, sans-serif;
-  font-size: 2rem;
-  font-weight: 700;
-  color: #fff;
-  margin: 0;
-}
-
-
-[data-theme="light"] .resources-title,
-[data-theme="light"] .resources-col-title,
-[data-theme="light"] .resources-col-subtitle {
-  color: #0f1f16;
 }
 
 /* ── FOUR COLUMNS ── */
@@ -35,44 +83,38 @@
   grid-template-columns: repeat(4, 1fr);
   flex: 1;
   overflow: hidden;
-  border-top: 1px solid #16a34a33;
+  padding: 26px 10px 0;
 }
-
 .resources-column {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #16a34a33;
   overflow: hidden;
 }
 
-.resources-column:last-child {
-  border-right: none;
-}
-
-/* ── COLUMN TITLE (fixed at top) ── */
-.resources-col-title {
-  flex-shrink: 0;
-  padding: 0.6rem 0.75rem;
-  font-family: system-ui, sans-serif;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #fff;
-  text-align: center;
-  border-bottom: 1px solid #16a34a33;
-  line-height: 1.4;
-}
-
-
+.resources-col-title,
 .resources-col-subtitle {
   flex-shrink: 0;
-  padding: 1rem 0.75rem 1rem 0.75rem;
+  box-sizing: border-box;
+  margin: 0 20px;
   font-family: system-ui, sans-serif;
-  font-size: 1.25rem;
   font-weight: 700;
-  color: #fff;
   text-align: center;
-  border-bottom: 1px solid #16a34a33;
-  line-height: 1.4;
+  text-wrap: balance;
+  line-height: 1.3;
+  border-radius: 5px;
+}
+.resources-col-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  padding: 0.5rem 0.75rem;
+  font-size: 1.25rem;
+}
+.resources-col-subtitle {
+  margin: 14px 44px 8px;
+  padding: 0.4rem 0.75rem;
+  font-size: 1rem;
 }
 
 /* ── SCROLLABLE AREA ── */
@@ -80,80 +122,73 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 12px 8px;
+  padding: 10px 6px 46px;
   scrollbar-width: thin;
-  scrollbar-color: #16a34a transparent;
+  scrollbar-color: #3f8f3a88 transparent;
   box-sizing: border-box;
+  -webkit-mask-image: linear-gradient(transparent, #000 14px);
+  mask-image: linear-gradient(transparent, #000 14px);
 }
 
-.resources-col-scroll::-webkit-scrollbar { width: 4px; }
-.resources-col-scroll::-webkit-scrollbar-track { background: transparent; }
-.resources-col-scroll::-webkit-scrollbar-thumb { background: #16a34a; border-radius: 2px; }
-
-/* ── CARDS ──
-   rounded rectangles, two per row; one per row when the column gets narrow
-── */
+/* ── CARDS ── every link is a leaf cell; leaf/cells.js draws the cells around the words */
 .resources-grid {
-  --card-line: #3ee07f;
-  --card-gap:  #14532d;
-  --card-fill: #000;
-  --card-text: #fff;
-
+  --cell-text: #f3fbf1;
+  --cell-text-shadow: 0 0 6px #03110b, 0 0 2px #03110b;
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
-  gap: 16px;
-  padding: 8px 10px;           /* room for the glow and the hover zoom */
+  grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
+  padding: 0;
+  margin: 8px 12px 14px;
 }
-
 [data-theme="light"] .resources-grid {
-  --card-line: #166534;
-  --card-gap:  var(--bg);      /* page color, so the gap looks see-through */
-  --card-fill: #fff;
-  --card-text: #0f1f16;
+  --cell-text: #0c1f12;
+  --cell-text-shadow: 0 0 5px #f2f7f4, 0 0 2px #f2f7f4;
 }
+.resources-grid .tissue { position: absolute; pointer-events: none; }
 
 .resource-card {
+  position: relative;
   display: block;
   text-decoration: none;
-  border-radius: 14px;
-  box-shadow: 0 0 8px #16a34aaa, 0 0 18px #3ee07f44;
-  transition: box-shadow 0.2s, transform 0.2s;
 }
-
-.resource-card:hover,
-.resource-card:focus-visible {
-  box-shadow: 0 0 12px #16a34a, 0 0 28px #3ee07f88;
-  transform: scale(1.04);
+/* with the keyboard the cell lights up, that is the mark */
+.has-cells .resource-card:focus-visible { outline: none; }
+/* one cell left over in the last row: it stands in the middle */
+.resource-card:last-child:nth-child(odd of .resource-card) {
+  grid-column: 1 / -1;
+  width: 58%;
+  justify-self: center;
 }
-
-[data-theme="light"] .resource-card,
-[data-theme="light"] .resource-card:hover,
-[data-theme="light"] .resource-card:focus-visible {
-  box-shadow: none;
-}
-
-/* double outline: the border, a gap, then a thinner inner line */
 .resource-card-inner {
   height: 100%;
-  min-height: 92px;
+  min-height: 98px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 0.75rem;
-  background: var(--card-fill);
-  border: 3px solid var(--card-line);
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 3px var(--card-gap), inset 0 0 0 5px var(--card-line);
+  padding: 30px 30px;
+}
+.resource-card-inner span {
+  transform: translate(var(--dx, 0), var(--dy, 0));
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.32;
+  color: var(--cell-text);
+  text-shadow: var(--cell-text-shadow);
+  white-space: nowrap;
 }
 
-.resource-card-inner span {
-  font-family: system-ui, sans-serif;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--card-text);
-  line-height: 1.4;
+/* where cells cannot be drawn (no WebGL 2): plain rounded cards */
+html:not(.has-cells) .resource-card-inner {
+  background: #06140ee6;
+  border: 3px solid #7fc98a;
+  border-radius: 20px;
+}
+html[data-theme="light"]:not(.has-cells) .resource-card-inner {
+  background: #f3f8f1ee;
+  border-color: #7fae4c;
 }
 
 /* ── POST / ARTICLE CONTENT OVERLAY ── */
@@ -186,6 +221,13 @@
 }
 [data-theme="light"] .post-content-overlay {
   background: rgba(255, 255, 255, 0.80);
+}
+
+/* the panel starts behind the leaves of the navbar, so that its upper edge is never seen */
+.green-theme .post-content-overlay {
+  overflow-wrap: anywhere;      /* long addresses do not make the page wider than a phone */
+  margin-top: calc(-1 * var(--nav-height));
+  padding-top: calc(var(--nav-height) + 3rem);
 }
 
 .post-divider {
@@ -225,52 +267,26 @@
 
 
 /* ══════════════════════════════════════
-   MOBILE 
+   MOBILE
 ══════════════════════════════════════ */
+@media (max-width: 1150px) {
+  .resources-col-title { margin: 0 10px; font-size: 1.05rem; }
+  .resources-col-subtitle { margin: 14px 14px 8px; padding: 0.4rem 0.4rem; font-size: 0.92rem; }
+}
+/* no room beside the text of a resource page: the footer stands below it */
+@media (max-width: 1180px) {
+  .green-theme .post-content-overlay ~ .footer { position: static; width: fit-content; margin: 4px auto 16px; }
+}
+/* tablets: two columns, phones: one. The whole page scrolls instead of every column */
+@media (max-width: 960px) {
+  .resources-page { height: auto; overflow: visible; }
+  .resources-columns { grid-template-columns: 1fr 1fr; overflow: visible; row-gap: 26px; }
+  .resources-column { overflow: visible; }
+  .resources-col-scroll { overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; }
+  .green-theme .footer { position: static; width: fit-content; margin: 4px auto 16px; }
+}
 @media (max-width: 600px) {
-
-  /* prevent any child from blowing past the viewport width */
-  .resources-page,
-  .resources-columns,
-  .resources-column,
-  .resources-col-scroll,
-  .resources-grid {
-    max-width: 100vw;
-    box-sizing: border-box;
-  }
-
-  .resources-page {
-    height: auto;
-    overflow-x: hidden;   /* kills the horizontal scroll at the root */
-    overflow-y: auto;
-  }
-
-  .resources-columns {
-    grid-template-columns: 1fr;
-    overflow: visible;
-    border-top: none;
-  }
-
-  .resources-column {
-    border-right: none;
-    border-bottom: 1px solid #16a34a33;
-    overflow: visible;
-    height: auto;
-  }
-
-  .resources-col-scroll {
-    overflow: visible;
-    height: auto;
-    max-height: none;
-  }
-
-  /* ── Fix 1: title text readable and never overflows ── */
-  .resources-col-title {
-    font-size: 0.85rem;       /* was 0.7rem — bumped up for legibility */
-    padding: 1rem 0.75rem 0.75rem;
-    white-space: normal;      /* allow wrapping */
-    overflow-wrap: break-word;
-    word-break: break-word;
-    max-width: 100%;
-  }
+  .resources-columns { grid-template-columns: 1fr; padding-top: 40px; }
+  .green-theme .post-content-overlay { padding-left: 2rem; padding-right: 2rem; }
+  .green-theme .project-detail-title { font-size: clamp(1.5rem, 7.6vw, 2.4rem); }      /* so that long words fit */
 }
