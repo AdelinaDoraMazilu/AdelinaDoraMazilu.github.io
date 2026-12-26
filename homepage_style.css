@@ -178,9 +178,9 @@
    (the moon on the back fills it), so the space above is smaller than the space below
 ── */
 .flip-wrap {
-  width: 450px;
-  height: 450px;
-  margin: 2.5rem auto 3.5rem;
+  width: 350px;
+  height: 350px;
+  margin: 2.5rem auto 7rem;
   perspective: 1000px;
   cursor: pointer;
 }
