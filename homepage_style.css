@@ -9,108 +9,67 @@
   --footer-color:          #96A0C6;
 }
 
-/* ── THEME VARIABLES ── */
+/* ── CARD COLORS ── the same as the CV: see the list at the top of /CurriculumVitae/cv_style.css ── */
 :root {
-  /* home text */
-  --home-title-color:        #fff;
-  --home-text-color:         #c8d8e8;
-
-  /* divider */
-  --divider-bg:              linear-gradient(to right, #1a6fc4, #00c6ff, #1a6fc4);
-  --divider-shadow:          0 0 10px #00c6ff88, 0 0 24px #1a6fc455;
-
-  /* news */
-  --news-title-color:        #fff;
-  --news-date-color:         #5ab0f7;
-  --news-date-weight:        normal;
-
-  /* social */
-  --social-label-color:      #8a9bb0;
+  --home-card:              #0b1725;      /* the sheet, its edge and its shadow */
+  --home-edge:              #2a4866;
+  --home-shadow:            0 2px 6px #0008, 0 18px 50px #000b;
+  --home-title-color:       #82c3f5;      /* titles of the parts */
+  --home-rule:              #2f7dbb;      /* the lines under the titles */
+  --home-text-color:        #c6d3e0;      /* text */
+  --home-accent:            #82c3f5;      /* dates, bullets */
+  --news-title-color:       #ecf4fb;
+  --social-label-color:     #b9c8d7;
 }
 
 [data-theme="light"] {
-  /* home text */
-  --home-title-color:        #000000;
-  --home-text-color:         #000000;  /* #e0d5f4 */
-
-  /* divider */
-  --divider-bg:              linear-gradient(to right, #7d62b3, #ae86ff, #7d62b3);
-  --divider-shadow:          0 0 10px #397ABC88, 0 0 24px #4ba2f955;
-
-  /* news */
-  --news-title-color:        #fff;
-  --news-date-color:         #63209e;
-  --news-date-weight:        600;
-
-  /* social */
-  --social-label-color:      #E6E3EC;
+  --home-card:              #fff;
+  --home-edge:              #e4e0d8;
+  --home-shadow:            0 2px 6px #0004, 0 18px 50px #0006;
+  --home-title-color:       #1a5c96;
+  --home-rule:              #1a5c96;
+  --home-text-color:        #333;
+  --home-accent:            #1a5c96;
+  --news-title-color:       #1a1a1a;
+  --social-label-color:     #444;
 }
 
+/* ── THE CARDS ── one for every section, below the photo, as wide as the CV card (860px) ── */
 .home-content-overlay {
-  padding: 1rem 1rem 3rem 1rem;
-  max-width: 839px;
-  margin: 0 auto;
-  position: absolute;
-  left: auto;
-  min-height: 100vh;
-  box-sizing: border-box;
+  position: relative;
+  width: min(860px, 100% - 2rem);
+  margin: 0 auto 4rem;
 }
 
-[data-theme="light"] .home-content-overlay {
-  background: rgba(245, 238, 255, 0.8);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-   border-radius: 0.5rem;
-  /* Fade into background on all edges */
-   -webkit-mask-image: 
-    linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, black 5%, black 95%, transparent 100%);
-  -webkit-mask-composite: destination-in;
-
-  mask-image: 
-    linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, black 5%, black 95%, transparent 100%);
-  mask-composite: intersect;
-  
-  padding: 2rem 4rem 6rem;
-  max-width: 830px;
-  margin: 0 auto;
-  position: absolute;
-  left: auto;
-  min-height: 100vh;
-  box-sizing: border-box;
-}
-
-/*[data-theme="light"] .home-content-overlay {
-  background: rgba(245, 238, 255, 0.8);
-}*/
-
-/* ── HOME LAYOUT ── */
 .home-wrap {
-  max-width: 100%;
-  padding: 2rem 0rem 1rem 2rem;
+  box-sizing: border-box;
+  margin-bottom: 1.5rem;
+  padding: 1.75rem 2.5rem 2rem;
+  background: var(--home-card);
+  border: 1px solid var(--home-edge);
+  border-radius: 12px;
+  box-shadow: var(--home-shadow);
 }
 
-[data-theme="light"] .home-wrap {
-  max-width: 100%;
-  padding: 2rem 2rem 1rem 2rem;
+.home-wrap:last-child {
+  margin-bottom: 0;
 }
 
 .home-title {
   font-family: system-ui, sans-serif;
-  font-size: 2.2rem;
+  font-size: 20px;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--home-title-color);
-  margin: 1rem 0 1.2rem;
+  margin: 0 0 6px;
 }
 
 .home-divider {
   height: 2px;
-  background: var(--divider-bg);
-  box-shadow: var(--divider-shadow);
+  background: var(--home-rule);
   border: none;
-  border-radius: 2px;
-  margin-bottom: 2rem;
+  margin: 0 0 1.25rem;
 }
 
 .home-divider.bottom {
@@ -128,17 +87,35 @@
 
 .home-text {
   font-family: system-ui, sans-serif;
-  font-size: 1rem;
+  font-size: 13.5px;
   color: var(--home-text-color);
-  line-height: 1.85;
+  line-height: 1.65;
 }
 
 .home-text p {
-  margin: 0 0 1.4rem;
+  margin: 0 0 1rem;
 }
 
 .home-text p:last-child {
   margin-bottom: 0;
+}
+
+.home-text ul {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.home-text li {
+  position: relative;
+  padding: 2px 0 2px 16px;
+}
+
+.home-text li::before {
+  content: '•';
+  position: absolute;
+  left: 4px;
+  color: var(--home-accent);
 }
 
 /* ── NEWS ── */
@@ -154,9 +131,8 @@
 }
 
 .news-item-date {
-  font-size: 0.9rem;
-  color: var(--news-date-color);
-  font-weight: var(--news-date-weight);
+  font-size: 13px;
+  color: var(--home-accent);
   margin: 0 0 1.25rem;
 }
 
@@ -165,7 +141,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 0 0;
 }
 
 .social-btn {
@@ -197,18 +172,15 @@
   font-size: 12px;
   color: var(--social-label-color);
 }
-[data-theme="light"] .social-btn span {
-  filter: invert(1);
-}
 
-/* ── FLIP CARD ── */
+/* ── FLIP CARD ──
+   In the center, between the navbar and the cards. The photo leaves the top of its circle empty
+   (the moon on the back fills it), so the space above is smaller than the space below
+── */
 .flip-wrap {
-  position: fixed;
-  right: 4vw;
-  top: calc(var(--nav-height, 60px) + 4vw);
-  bottom: 4vw;
-  aspect-ratio: 1;
-  height: calc(100vh - var(--nav-height, 60px) - 8vw);
+  width: 450px;
+  height: 450px;
+  margin: 2.5rem auto 3.5rem;
   perspective: 1000px;
   cursor: pointer;
 }
@@ -250,27 +222,15 @@
 /* ── MOBILE ── */
 @media (max-width: 768px) {
   .flip-wrap {
-    position: relative !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: auto !important;
-    height: 280px !important;
-    width: 280px !important;
-    margin: 1.5rem auto;
-    display: block;
+    width: 300px;
+    height: 300px;
+    margin: 2rem auto 2.5rem;
   }
 
   .home-wrap {
-    max-width: 100%;
-    padding: 1.5rem 1.5rem 1rem;
+    padding: 1.25rem;
   }
 
-  [data-theme="light"] .home-wrap {
-    max-width: 100%;
-    padding: 0rem 0rem 0rem 0rem;
-  }
-
-  
   .home-bottom {
     position: relative !important;
     bottom: auto !important;

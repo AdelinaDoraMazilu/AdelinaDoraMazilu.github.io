@@ -90,7 +90,9 @@
   padding: 0 1.5rem;
   height: var(--nav-height);
   gap: 4px;
-  position: relative;
+  position: sticky;      /* stays at the top while the page scrolls */
+  top: 0;
+  z-index: 100;
   box-shadow: var(--nav-shadow);
 }
 
@@ -303,9 +305,6 @@
     justify-content: flex-start;
     gap: 1rem;
     padding: 0 1rem;
-    position: sticky;
-    top: 0;
-    z-index: 100;
   }
 
   .site-nav .nav-brand {
