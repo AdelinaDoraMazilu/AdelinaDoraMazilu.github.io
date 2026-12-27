@@ -59,6 +59,11 @@
   position: sticky;
 }
 
+/* its upper part once more, behind the navbar (sky.js): exactly where the sky is */
+.nav-behind .sky-view {
+  position: absolute;
+}
+
 /* until the picture of the day is there: the same, tiny and blurred */
 [data-theme="light"] .sky-view {
   background: #8fb0dc url("data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAACQBgCdASooABkAPpE+mUglo6KhMBqoALASCWMAnSFtAgH8KwcGOB4ApRGnVw/nHTp2RXxHhQx8rx54wR7wAP72QVhKnEZxuDj0REnKMOsKCN+5OpE/RiOa58JjhylNywnMwLD0x3XFD4qPyj9Kb9uwqabNI4cxm4Kmfh0ul+5cMWxctcYNWQJgSHYXfYytXn/u1+ItIdoyTdxJ0VwdaRnjVChJu6xCgAA=") 30% 60% / cover;
@@ -90,7 +95,7 @@
 }
 
 [data-theme="light"] .sky-day,
-.sky.is-ready .sky-day {
+.is-ready .sky-day {
   display: block;
 }
 

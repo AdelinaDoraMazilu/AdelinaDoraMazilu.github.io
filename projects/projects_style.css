@@ -1,15 +1,16 @@
 /* ── THEME VARIABLES ──
-   purple; the project pages also link /projects/purple_theme.css, and the resource
-   articles link /resources/green_theme.css, which replaces these with green
+   the project pages and the resource articles also link /resources/green_theme.css,
+   which replaces the purple article colors here with green
 ── */
 :root {
-  /* project card */
-  --card-bg:                  #000;
-  --card-border:              #b566ff;
-  --card-shadow:              0 0 24px #7c3aed55, 0 0 60px #b566ff22;
-  --card-hover-shadow:        0 0 40px #7c3aed88, 0 0 80px #b566ff44;
-  --card-hover-border:        #d3a4ff;
-  --card-title-color:         #fff;
+  /* project card: the glass of the cards on /resources/ (GLASS in resources_style.css) */
+  --card-bg:                  linear-gradient(160deg, #0b1f16cc, #06140ecc);
+  --card-blur:                blur(9px) brightness(0.85);
+  --card-border:              #a9e8b84d;
+  --card-shadow:              0 5px 16px #000a, inset 0 1px 0 #d9ffe466, inset 0 -1px 0 #0b2a1022;
+  --card-hover-shadow:        0 5px 16px #000a, inset 0 1px 0 #d9ffe466, 0 0 18px #3ee07f77;
+  --card-hover-border:        #a6f7c4;
+  --card-title-color:         #f2fbf0;
 
   /* section title */
   --section-title-color:      #fff;
@@ -46,18 +47,19 @@
   --post-divider-shadow:      0 0 10px #b566ff88, 0 0 24px #7c3aed55;
 }
 
-/* light: white cards, no glow */
+/* light: clear glass, no glow */
 [data-theme="light"] {
   /* project card */
-  --card-bg:                  #fff;
-  --card-border:              #5b21b6;
-  --card-shadow:              none;
-  --card-hover-shadow:        none;
-  --card-hover-border:        #9a63f0;
-  --card-title-color:         #1a1026;
+  --card-bg:                  linear-gradient(160deg, #ffffffb8, #eef7e6a6);
+  --card-blur:                blur(9px) brightness(1.12) saturate(0.85);
+  --card-border:              #ffffffcc;
+  --card-shadow:              0 4px 12px #16330a66, inset 0 1px 0 #fff, inset 0 -1px 0 #0b2a1022;
+  --card-hover-shadow:        0 4px 12px #16330a66, inset 0 1px 0 #fff, 0 0 14px #ffffffaa;
+  --card-hover-border:        #166534;
+  --card-title-color:         #0d210c;
 
   /* section title */
-  --section-title-color:      #1a1026;
+  --section-title-color:      #0f1f16;
 
   /* project detail */
   --back-link-color:          #6d28d9;
@@ -156,7 +158,7 @@
 
 [data-theme="light"] .post-content-overlay p,
 [data-theme="light"] .post-content-overlay li {
-  color: rgba(26, 16, 38, 0.90);
+  color: rgba(15, 31, 22, 0.90);
 }
 
 /* ── EXISTING CODE (keep as is) ── */
@@ -208,16 +210,29 @@
   box-shadow: var(--link-btn-hover-shadow);
 }
 
+/* ── PROJECTS PAGE ── one column, as wide as the CV (.cv-outer in /CurriculumVitae/cv_style.css) */
+.projects-list {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
 /* ── PROJECT CARD BASE ── */
 .project-card {
   display: flex;
   align-items: center;
   background: var(--card-bg);
+  -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
   border-radius: 16px;
-  border: 1.5px solid var(--card-border);
+  border: 1px solid var(--card-border);
   box-shadow: var(--card-shadow);
   text-decoration: none;
   overflow: hidden;
+  box-sizing: border-box;
   width: 100%;
   transition: box-shadow 0.2s, border-color 0.2s;
 }
@@ -230,7 +245,7 @@
 .project-card h2 {
   color: var(--card-title-color);
   font-family: system-ui, sans-serif;
-  font-size: 3.5rem;
+  font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.35;
   margin: 0;
@@ -238,13 +253,13 @@
 
 .project-card-text {
   flex: 1;
-  padding: 3rem 3.5rem;
+  padding: 1.5rem 2rem;
 }
 
 .projects-section-title {
   color: var(--section-title-color);
   font-family: system-ui, sans-serif;
-  font-size: 3rem;
+  font-size: 2.25rem;
   font-weight: 600;
   line-height: 1.25;
   margin: 0;
@@ -256,8 +271,8 @@
 
 .project-card-img {
   flex-shrink: 0;
-  width: 420px;
-  height: 280px;
+  width: 285px;
+  height: 190px;
   padding: 1.5rem 1.5rem 1.5rem 0;
 }
 
@@ -364,7 +379,6 @@
   .project-card {
     flex-direction: column !important;
     margin: 1rem auto !important;
-    width: 92% !important;
     padding-bottom: 1rem !important;
   }
 

@@ -13,10 +13,12 @@
  * that gathers light for half a minute: nearly black, and of the Milky Way no more than a breath.
  *
  * The sky stands still while the page is scrolled. Where the soil begins it ends: there its horizon
- * comes up together with the ground.
+ * comes up together with the ground. Its upper part is there once more, behind the navbar, and so is
+ * the soil: the tree that scrolls up disappears behind them, instead of showing between the leaves of the bar.
  */
 
 import { STARS, GLOW } from './stars.js?v=1';
+import { paintGround } from '../ginkgo/ground.js?v=3';
 
 const OVERHEAD = [3, 6, 13], HORIZON = [11, 19, 31];   // TUNE: the dark at the top of the window, and at its foot (red, green, blue: 0 to 255)
 const MILKY = [6, 6.6, 8.4];                           // TUNE: what the Milky Way adds to it where it is brightest
@@ -92,19 +94,64 @@ function night() {
   if (now === size || !w || !h) return;
   size = now;
   paintNight(canvas, w, h);
+  behindBar();
 }
+
+// ---------------------------------------------------------------- sky and soil once more, behind the navbar
+// (their place there: ttdil_navbar.css, BEHIND THE BAR). They are exactly where the sky and the soil of the
+// page are, so nobody sees that they are there; only the tree, its roots and the words are missing
+const bar = document.querySelector('.nav-behind'), twin = bar && view.cloneNode(true), soil = document.createElement('canvas');
+if (bar) bar.append(twin, soil);
+
+// the night of it: a copy of the stars, as much of them as can come behind the bar
+function behindBar() {
+  if (!bar || !size) return;
+  const rise = Math.max(0, page.scrollHeight - sky.getBoundingClientRect().bottom - window.scrollY);          // how far the sky has gone up at the end of the page
+  const part = Math.min(1, (bar.offsetHeight + rise) / view.clientHeight), c = twin.querySelector('.sky-night');
+  c.width = canvas.width; c.height = Math.ceil(canvas.height * part); c.style.height = c.height / canvas.height * 100 + '%';
+  c.getContext('2d', { alpha: false }).drawImage(canvas, 0, 0);
+}
+
+// the soil of it: as much as can come behind the bar, painted from the same seeds as the soil of the page (ground.js)
+let ground = NaN, atName = NaN, name = 0;              // where it begins, and where its edge is right below the name in the bar (px from the top of the page); how far down the name stands in the bar
+function soilBehindBar() {
+  const tree = stack.__ginkgo;
+  if (!bar || !tree) return;
+  const { g, unit, tiles } = tree, k = unit / tree.cfg.W, feet = tiles.filter((t) => t.rect.y1 > g.foot.yH - 0.06), a = feet[0], b = feet.reduce((p, t) => (t.x > p.x ? t : p));
+  const at = a.canvas.getBoundingClientRect(), y = Math.round((g.foot.yH - 0.06) * unit), h = Math.ceil(bar.offsetHeight * k + (page.scrollHeight - window.innerHeight - (at.top + window.scrollY + (y - a.y) / k)) * k);
+  const word = bar.parentNode.querySelector('.nav-brand span').getBoundingClientRect(), x = ((word.left + word.right) / 2 - at.left) * k + a.x;
+  ground = at.top + window.scrollY + (y - a.y) / k;
+  atName = at.top + window.scrollY + (g.foot.horizon(x / unit) * unit - a.y) / k; name = (word.top + word.bottom) / 2;
+  if (h < 1) return;                                   // (it never gets there)
+  soil.width = b.x + b.w - a.x; soil.height = h;
+  Object.assign(soil.style, { position: 'absolute', top: '0', left: at.left + 'px', width: soil.width / k + 'px', height: h / k + 'px' });
+  paintGround(soil.getContext('2d'), { g, rect: { x0: a.x / unit, x1: (a.x + soil.width) / unit, y0: y / unit, y1: (y + h) / unit }, unit });
+}
+
+// at the end of the page the sky goes up with the ground, and these with them. The name in the bar gets
+// light letters as soon as soil is behind it (ttdil_navbar.css: on-soil)
+let up = 0;
+function follow() {
+  if (!bar) return;
+  const y = view.getBoundingClientRect().top, from = ground - window.scrollY;
+  if (y !== up) { up = y; twin.style.transform = y ? `translateY(${y}px)` : ''; }
+  soil.style.visibility = from < bar.offsetHeight ? 'visible' : 'hidden';
+  soil.style.transform = `translateY(${from}px)`;
+  bar.parentNode.classList.toggle('on-soil', atName - window.scrollY < name);
+}
+window.addEventListener('scroll', follow, { passive: true });
 
 // the sky that shows comes first; the other one is made ready when there is time, so that the switch
 // finds it there (the picture of the day is fetched as soon as the sky is-ready: see ttdil_style.css)
 const isNight = () => page.getAttribute('data-theme') !== 'light', idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-const ready = () => idle(() => { night(); sky.classList.add('is-ready'); });
+const both = () => [sky, bar].forEach((e) => { if (e) e.classList.add('is-ready'); }), ready = () => idle(() => { night(); both(); });
 if (isNight()) night();
-new MutationObserver(() => { if (isNight()) night(); sky.classList.add('is-ready'); }).observe(page, { attributes: true, attributeFilter: ['data-theme'] });     // (the switch: both are wanted, to fade)
+new MutationObserver(() => { if (isNight()) night(); both(); }).observe(page, { attributes: true, attributeFilter: ['data-theme'] });     // (the switch: both are wanted, to fade)
 
 let resizing = 0;
 window.addEventListener('resize', () => {
   clearTimeout(resizing);
-  resizing = setTimeout(() => { if (size) night(); }, 200);
+  resizing = setTimeout(() => { if (size) night(); behindBar(); soilBehindBar(); follow(); }, 200);
 });
 
 // the ginkgo shows (garden.js), or shows anew for a window of another width: the sky ends where its
@@ -114,6 +161,7 @@ new MutationObserver(() => {
   if (!tree) return;
   sky.style.height = stack.getBoundingClientRect().top + window.scrollY + (tree.g.foot.yH + 0.055) * tree.cfg.W + 'px';
   sky.classList.add('has-ground');
+  idle(() => { behindBar(); soilBehindBar(); follow(); });
   ready();
 }).observe(stack, { subtree: true, attributes: true, attributeFilter: ['class'] });
 window.addEventListener('load', () => setTimeout(ready, 5000));     // (should there be no tree)

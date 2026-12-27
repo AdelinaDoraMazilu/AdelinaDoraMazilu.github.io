@@ -1,18 +1,19 @@
 // ── THE SCENE OF THE CV PAGE ──
 // Behind the CV is a still picture of the river (cv_style.css, --cv-scene). This script
-//   1. turns the navbar into water: you look through it at the river behind (/CurriculumVitae/river/bar.js)
+//   1. turns the navbar into a pool of water: you look through it at the river behind (/CurriculumVitae/river/bar.js).
+//      The drawing around the links lies in it as lines of foam
 //   2. lets three ginkgo leaves float on it, that can be picked up and put down (/CurriculumVitae/river/leaves.js)
 //   3. lets the river flow and the trees sway in the wind (/CurriculumVitae/river/river.js)
 //   4. lets the day fade into the night, and back, when the light/dark switch is used
 // Everything is drawn on one canvas (.cv-live). Its upper strip is copied into the navbar, which lies above the CV.
 // Without WebGL the navbar keeps its simple look from cv_navbar.css. Everything stays still for visitors who asked for less
 // movement and on phones. When saving data, or on a computer that is too slow for the river, only the navbar moves, when a leaf is touched.
-import { bar, surface } from './river/bar.js?v=4';
-import { leaves } from './river/leaves.js?v=2';
+import { bar, surface, edges } from './river/bar.js?v=5';
+import { leaves } from './river/leaves.js?v=3';
 
-const HERE = '/CurriculumVitae/river/', nav = document.querySelector('.site-nav'), open = document.getElementById('navHighlight'), list = nav.querySelector('ul'), card = document.querySelector('.cv-card'), place = document.querySelector('.cv-scene');
-const STRIP = 122, TOP = 10, TALL = 76, BELOW = 40, FINE = 1.6;                       // CSS pixels: the strip that is drawn, where the water lies in it (same numbers in cv_navbar.css), and how much river is needed under the strip
-const LEAF = 80;                                                                     // how large a leaf is, with its stem
+const HERE = '/CurriculumVitae/river/', nav = document.querySelector('.site-nav'), basin = nav.querySelector('.nav-pool'), drawing = nav.querySelector('.nav-lines'), card = document.querySelector('.cv-card'), place = document.querySelector('.cv-scene');
+const BELOW = 40;                                                                    // CSS pixels: how much river is needed under the strip with the pool, for the bent view
+const LEAF = 88;                                                                     // how large a leaf is, with its stem
 const picture = src => fetch(src).then(r => { if (!r.ok) throw Error(src); return r.blob(); }).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
 
 // ── day and night ──
@@ -27,18 +28,22 @@ new MutationObserver(async () => {
   next.src = pictureOf(lit); await next.decode().catch(() => 0); leave(old);
 }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 
-// where the leaves lie at first: between the name and the links, and between the links and the light/dark switch
-function leaves3(W, links) {
-  const box = q => nav.querySelector(q).getBoundingClientRect(), name = box('.nav-brand'), knob = box('.theme-toggle'), end = W > 1700 || !links.width ? links.right : box('.nav-right a:last-child').right + 10, y = TOP + 37, room = 84;
-  const left = [name.width ? name.right : 24, links.left], right = [end, knob.left], fits = ([a, b]) => Math.max(0, Math.floor((b - a) / room)), n = links.width ? Math.min(1, fits(left)) : 0, m = links.width ? Math.min(3 - n, fits(right), W > 1700 ? 3 : 2) : 0;
-  const at = ([a, b], f) => a + (b - a) * f, none = [-500, y, 0, 1], x = [n ? at(left, n && W > 1420 ? .62 : .5) : m > 2 ? at(right, .82) : 0, m > 0 ? at(right, m > 1 ? (m > 2 ? .18 : .30) : .5) : 0, m > 1 ? at(right, m > 2 ? .50 : .72) : 0];
-  return [[x[0], y + 1, 1.95, LEAF], [x[1], y - 1, -.85, LEAF * .94], [x[2], y, 2.6, LEAF * .94]].map(f => f[0] ? f : none);
+const boxOf = e => (r => [r.left, r.top, r.right, r.bottom])((typeof e === 'string' ? nav.querySelector(e) : e).getBoundingClientRect());
+// where the leaves should lie at first: in the open water on both sides of the drawing, or, in a narrow window, on the drawing under its links.
+// leaves.js moves them to the nearest place that is free
+function leaves3(W, [left, , right], low) {
+  const a = left - 12, b = W - 12 - right, wide = right - left, name = boxOf('.nav-brand'), size = LEAF * Math.min(1, Math.max(.7, wide / 931)), at = (x, y, turned, k) => [x, y, turned, size * k];
+  return [a > 190 ? left - name[2] > 90 ? at((name[2] + left) / 2, 98, 1.95, 1) : at((name[0] + name[2]) / 2 + 20, 112, 1.95, 1) : at(left + wide * .28, low - 46, 1.95, 1), b > 190 ? at(right + b * (b > 250 ? .27 : .42), b > 250 ? 86 : 110, -.85, .97) : at(left + wide * .70, low - 46, -.85, .97), b > 250 ? at(right + b * .64, 112, 2.6, .97) : [-500, 0, 0, 1]];
 }
-// where a leaf may stay later on: [from, to] for its middle, so that it does not lie on a word or on the switch
-function free(W) {
-  const room = 36, words = [...nav.querySelectorAll('.nav-brand, ul a, .theme-toggle')].map(e => e.getBoundingClientRect()).filter(r => r.width).sort((a, b) => a.left - b.left), out = []; let from = 12;
-  for (const r of [...words, { left: W - 12, right: W }]) { const a = from + room, b = r.left - room; if (b > a) out.push([a, b]); else if (b > a - 16) out.push([(a + b) / 2, (a + b) / 2]); from = Math.max(from, r.right); }
-  return out;
+// what a leaf must not rest on
+const words = () => [...nav.querySelectorAll('.nav-brand, .nav-drawing a span, .theme-toggle')].map(boxOf).filter(r => r[2] > r[0]);
+
+// The drawing as a picture for the water: red are its lines, green is the inside of its loops
+const DRAWN = 3, ROUND = 24;                                                         // pixels of this picture for one CSS pixel; the space around the drawing
+function picture1([left, top, right, bottom]) {
+  const c = document.createElement('canvas'), pen = c.getContext('2d', { alpha: false }), v = drawing.viewBox.baseVal, kx = (right - left) / v.width * DRAWN, ky = (bottom - top) / v.height * DRAWN;
+  c.width = Math.ceil((right - left + 2 * ROUND) * DRAWN); c.height = Math.ceil((bottom - top + 2 * ROUND) * DRAWN); pen.fillRect(0, 0, c.width, c.height); pen.globalCompositeOperation = 'lighter'; pen.setTransform(kx, 0, 0, ky, ROUND * DRAWN - v.x * kx, ROUND * DRAWN - v.y * ky);
+  pen.fillStyle = '#f00'; pen.fill(new Path2D(drawing.querySelector(':scope > path').getAttribute('d')), 'evenodd'); pen.fillStyle = '#0f0'; for (const p of nav.querySelectorAll('.nav-drawing a path')) pen.fill(new Path2D(p.getAttribute('d'))); return c;
 }
 
 async function water() {
@@ -48,25 +53,34 @@ async function water() {
   const copy = document.createElement('canvas'), pen = copy.getContext('2d', { alpha: false }); copy.className = 'nav-water'; copy.setAttribute('aria-hidden', 'true');
   let shown = lit; const [scene, colours, forms] = await Promise.all([picture(`${HERE}${shown}-1920.webp`), picture(HERE + 'leaves.webp'), picture(HERE + 'leaves-form.webp')]);          // shown: day or night on the canvas
   const b = bar(gl, colours, forms), sheet1 = p => b.texture(gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, p, 0, 0, true), behind = { [shown]: sheet1(scene) }, float = leaves(nav, colours, forms, () => go());
-  let s, pool, laid, W, H, k, flow = null, runs = false;                 // s: where everything lies in the bar; pool: its surface; k: pixels of the canvas for one CSS pixel
+  const loop = (p => Array.from({ length: b.LOOP }, (_, i) => (q => [q.x, q.y])(p.getPointAtLength(p.getTotalLength() * i / b.LOOP))))(nav.querySelector('.nav-drawing a[href="/CurriculumVitae/"] path'));          // the loop of the open page, in px of the drawing
+  nav.prepend(copy, ...float.elements);
+  let s, pool, laid, drawn, STRIP, W, H, k, fine, flow = null, runs = false;                 // s: where everything lies in the bar; pool: its surface; k: pixels of the canvas for one CSS pixel; fine: the same for the pool, which is drawn finer than the screen so that thin glints are smooth
   const live = () => runs && !!flow, still = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const sheet = (w, h, old) => { if (old && old.w === w && old.h === h) return old; if (old) { gl.deleteTexture(old.t); gl.deleteFramebuffer(old.f); } const t = b.texture(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, w, h), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
-  let fineBar, above;                                                    // the navbar, drawn finer than the screen so that thin glints are smooth; the river behind it
+  const sheet = (w, h, old) => { if (old && old.w === w && old.h === h) return old; drop(old); const t = b.texture(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, w, h), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
+  const drop = old => { if (old) { gl.deleteTexture(old.t); gl.deleteFramebuffer(old.f); } return null; }, fit = (c, w, h) => { w = Math.round(w); h = Math.round(h); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; };          // fit: a canvas that gets a new size is empty
+  let fineBar, above, coarse = null;                                     // the pool; the river behind it; the river, where this computer cannot draw it in full detail
 
-  // how much work this computer can do: [detail of the foam, detail of the picture, the navbar is drawn in every picture (1) or in every second one (2)].
+  // how much work this computer can do: [detail of the foam, detail of the river, the pool is drawn in every picture (1) or in every second one (2)].
   // It starts high and steps down when pictures come too slowly
   const LEVELS = [[1, 1, 1], [1, 1, 2], [.75, 1, 2], [.75, .8, 2], [.5, .66, 2]]; let level = 0, old = 0;           // old: pictures since the navbar was drawn
 
   function lay() {                                                       // where everything lies, for this size of the window
-    W = nav.clientWidth; H = innerHeight; k = Math.min(devicePixelRatio || 1, Math.max(1, 2880 / W)) * (live() ? LEVELS[level][1] : 1);
-    canvas.width = Math.round(W * k); canvas.height = Math.round((live() ? H : STRIP) * k); copy.width = canvas.width; copy.height = Math.round(STRIP * k);
-    fineBar = sheet(Math.round(W * FINE), Math.round(STRIP * FINE), fineBar); if (live()) above = sheet(canvas.width, Math.round((STRIP + BELOW) * k), above);
-    const u = list.getBoundingClientRect(), o = open.offsetWidth ? [u.left + open.offsetLeft - 1, TOP + 15, u.left + open.offsetLeft + open.offsetWidth + 1, TOP + TALL - 15] : [-99, -99, -98, -98], now = [W, ...o].join();
+    W = nav.clientWidth; H = innerHeight; copy.style.height = ''; STRIP = Math.round(copy.getBoundingClientRect().height); copy.style.height = STRIP + 'px'; k = Math.min(devicePixelRatio || 1, Math.max(1, 2880 / W)); const less = live() ? LEVELS[level][1] : 1;
+    fit(canvas, W * k, (live() ? H : STRIP) * k); fit(copy, W * k, STRIP * k); fine = less < 1 ? Math.max(1, k * less) : Math.max(k, Math.min(1.5, 1.25 * k, 3200 / W)); fineBar = sheet(Math.round(W * fine), Math.round(STRIP * fine), fineBar);
+    if (live()) { above = sheet(Math.round(W * k * less), Math.round((STRIP + BELOW) * k * less), above); coarse = less < 1 ? sheet(above.w, Math.round(H * k * less), coarse) : drop(coarse); }
+    const lines = boxOf(drawing), [left, top, right, bottom] = lines, wide = right - left, now = [W, STRIP, ...lines].map(v => v.toFixed(1)).join();
     if (now === laid) return; laid = now;                                // the same width: water and leaves just go on
-    s = { size: [W, STRIP], bar: [12, TOP, W - 12, TOP + TALL], open: o, night: +(shown === 'night'), time: 0, leaf: [], float: [], lean: [],
-      beads: [[W * .052, 99, 9], [W * .0615, 96, 4], [W * .19, 97, 5.5], [W * .262, 99, 8], [W * .271, 94, 3], [W * .735, 98, 6.5], [W * .862, 99, 9.5], [W * .871, 94, 4], [W * .955, 98, 6]] };
-    pool = surface(s); float.lay(s, pool, leaves3(W, u), free(W), () => still.matches); float.step(0, pool, true); float.tell();
+    // the pool: its box comes from cv_navbar.css (.nav-pool). Beside the drawing it is less deep
+    s = { size: [W, STRIP], bar: [basin.offsetLeft, basin.offsetTop, basin.offsetLeft + basin.offsetWidth, basin.offsetTop + basin.offsetHeight], dip: wide ? [(left + right) / 2, wide * .69, wide * .062, 0] : [W / 2, W, 0, 0], night: +(shown === 'night'), time: 0, leaf: [], float: [], lean: [],
+      place: wide ? [left - ROUND, top - ROUND, wide + 2 * ROUND, bottom - top + 2 * ROUND] : [-9, -9, 1, 1], fine: DRAWN };
+    const v = drawing.viewBox.baseVal; s.loop = loop.map(([x, y]) => wide ? [left + (x - v.x) * wide / v.width, top + (y - v.y) * (bottom - top) / v.height] : [-999, -999]);
+    s.open = [0, 1].map(i => Math.min(...s.loop.map(p => p[i]))).concat([0, 1].map(i => Math.max(...s.loop.map(p => p[i])) + .5));
+    // some drops beside it. [how far from the left, how far under the edge, how large]
+    s.beads = [[.052, 13, 9], [.0615, 10, 4], [.19, 11, 5.5], [.262, 13, 8], [.271, 8, 3], [.735, 12, 6.5], [.862, 13, 9.5], [.871, 8, 4], [.955, 12, 6]].map(([x, y, r]) => [x * W, edges(s, x * W)[1] + y, r]).map(q => q[1] + q[2] < STRIP - 14 ? q : [-99, -99, 1]);
+    if (drawn !== lines.join()) { drawn = lines.join(); b.drawing(wide ? picture1(lines) : null); }
+    pool = surface(s); float.lay(s, pool, wide ? leaves3(W, lines, s.bar[3]) : Array(3).fill([-500, 0, 0, 1]), words(), () => still.matches); float.step(0, pool, true); float.tell();
   }
   const map = () => { const w = document.documentElement.clientWidth, z = Math.max(w / 16, H / 9); return [(w - 16 * z) / 2, (H - 9 * z) / 2, 16 * z, 9 * z]; };
 
@@ -75,13 +89,14 @@ async function water() {
   function draw(running) {                                               // running: called by the loop below. Then the navbar may rest in this picture. It does so when the river has more to work out (flow.late is 0)
     if (way.length) arrive(); const rest = running && live() && LEVELS[level][2] > 1 && !float.busy && !flow.late && old < 1; old = rest ? old + 1 : 0;
     if (live()) {
-      const w = canvas.width, h = canvas.height, r = card.getBoundingClientRect(), y0 = Math.round(STRIP * k);
-      if (!rest) flow.draw([w, h], { to: above.f, tall: above.h });
+      const view = coarse ? [coarse.w, coarse.h] : [canvas.width, canvas.height], [w, h] = view, z = w / W, r = card.getBoundingClientRect(), y0 = Math.floor(STRIP * z) - (coarse ? 3 : 0);          // z: pixels of the river for one CSS pixel. An enlarged river begins a little under the pool, or its first row would be dark
+      if (!rest) flow.draw(view, { to: above.f, tall: above.h });
       // nothing is drawn where the CV covers it (with a margin above and below, for fast scrolling: wide, but not at the top of the page, where the CV cannot move down)
-      const c0 = Math.round((r.left + 14) * k), c1 = Math.round((r.right - 14) * k), d0 = Math.min(h, Math.max(y0, Math.round((r.top + 40 + Math.min(130, scrollY)) * k))), d1 = Math.max(d0, Math.min(h, Math.round((r.bottom - 170) * k)));
-      flow.draw([w, h], { parts: [[0, y0, w, d0 - y0], [0, d0, c0, d1 - d0], [c1, d0, w - c1, d1 - d0], [0, d1, w, h - d1]] });
-      if (!rest) b.draw(s, pool, above.t, [0, above.h / k, W, -above.h / k], FINE, fineBar.f, 1);
-    } else b.draw(s, pool, behind[shown], map(), FINE, fineBar.f);
+      const c0 = Math.round((r.left + 14) * z), c1 = Math.round((r.right - 14) * z), d0 = Math.min(h, Math.max(y0, Math.round((r.top + 40 + Math.min(130, scrollY)) * z))), d1 = Math.max(d0, Math.min(h, Math.round((r.bottom - 170) * z)));
+      const parts = [[0, y0, w, d0 - y0], [0, d0, c0, d1 - d0], [c1, d0, w - c1, d1 - d0], [0, d1, w, h - d1]]; flow.draw(view, { parts, to: coarse && coarse.f, tall: h });
+      if (coarse) { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, coarse.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null); const x = canvas.width / w, y = canvas.height / h; for (const [a, t, c, d] of parts) if (c > 0 && d > 0) gl.blitFramebuffer(a, h - t - d, a + c, h - t, Math.round(a * x), Math.round((h - t - d) * y), Math.round((a + c) * x), Math.round((h - t) * y), gl.COLOR_BUFFER_BIT, gl.LINEAR); }
+      if (!rest) b.draw(s, pool, above.t, [0, above.h / z, W, -above.h / z], fine, fineBar.f, 1);
+    } else b.draw(s, pool, behind[shown], map(), fine, fineBar.f);
     const h = copy.height; gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fineBar.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null); gl.blitFramebuffer(0, 0, fineBar.w, fineBar.h, 0, canvas.height - h, canvas.width, canvas.height, gl.COLOR_BUFFER_BIT, gl.LINEAR);
     if (running && live() && cost > 5) { if (!rest) send(); }
     else if (!rest) { const t = performance.now(); pen.drawImage(canvas, 0, 0, canvas.width, h, 0, 0, canvas.width, h); if (running && live()) cost += (performance.now() - t - cost) * .1; forget(); } float.draw();
@@ -121,21 +136,21 @@ async function water() {
       else if (live() && ran > 3200 && usual > 60) { document.documentElement.dataset.river = 'slow'; stop(); }
       else if (live() && ran > 3e4 && usual < 18.5 && level > 0 && again-- > 0) change(level - 1); }                                    // perhaps the computer was only busy for a moment: try the finer picture again, twice at most
     last = t; }
-  function change(to) { level = to; ran = 0; calm = false; usual = 16; flow.fine = LEVELS[level][0]; lay(); }
+  function change(to) { level = to; ran = 0; calm = false; usual = 16; flow.fine = LEVELS[level][0]; lay(); draw(); }
   function stop() { runs = false; canvas.classList.remove('runs'); setTimeout(() => { if (!runs) { lay(); draw(); } }, 1000); }             // back to the still picture; the bar follows when the river has faded out
 
   // from day to night and back. What the other light needs is fetched as soon as the mouse comes to the switch. A photo of the old canvas lies on the new one and fades out
   const fetchLight = async t => { const p = behind[t] ? 0 : picture(`${HERE}${t}-1920.webp`).then(p => { behind[t] ||= sheet1(p); if (shown === t && !live()) draw(); }); if (live() && p) p.catch(() => 0); else await p; if (flow) await flow.ready(t); };          // the flowing river need not wait for the still picture
-  const photo = (of, name) => { const c = document.createElement('canvas'); c.width = of.width; c.height = of.height; c.getContext('2d', { alpha: false }).drawImage(of, 0, 0); c.className = name; c.setAttribute('aria-hidden', 'true'); of.after(c); return c; };
+  const photo = (of, name) => { const c = document.createElement('canvas'); c.width = of.width; c.height = of.height; c.getContext('2d', { alpha: false }).drawImage(of, 0, 0); c.className = name; c.style.height = of.style.height; c.setAttribute('aria-hidden', 'true'); of.after(c); return c; };
   relight = async () => { const to = lit; if (to === shown) return; try { await fetchLight(to); } catch (e) { return console.warn('The light cannot change:', e.message); } if (to !== lit || to === shown) return;           // the switch was used again meanwhile
     draw(); const old = [photo(copy, 'nav-water')]; if (live()) old.push(photo(canvas, 'cv-was')); shown = to; s.night = +(to === 'night'); if (flow) flow.light = to; draw(); old.forEach(leave); };
   nav.querySelector('.theme-toggle').addEventListener('pointerenter', () => { fetchLight(lit === 'day' ? 'night' : 'day').catch(() => 0); });
 
-  lay(); draw(); relight(); nav.prepend(copy, ...float.elements); requestAnimationFrame(() => nav.classList.add('wet'));
+  lay(); draw(); relight(); requestAnimationFrame(() => nav.classList.add('wet'));
   let wait; addEventListener('resize', () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { lay(); draw(); if (!flow) start(); }); });
   still.addEventListener('change', () => { if (still.matches) stop(); else if (flow) { runs = true; lay(); draw(); canvas.classList.add('runs'); go(); } else start(); });
   canvas.addEventListener('webglcontextlost', () => { runs = false; canvas.classList.remove('runs'); nav.classList.remove('wet'); });
-  window.cvRiver = { get level() { return level; }, set level(v) { change(v); }, get ms() { return usual; }, get drawn() { return pictures; }, get flowing() { return live(); }, get light() { return shown; }, get leaves() { return float.all; }, get pool() { return pool; }, get places() { return free(W); },          // for looking into it from the console
+  window.cvRiver = { get level() { return level; }, set level(v) { change(v); }, get ms() { return usual; }, get drawn() { return pictures; }, get flowing() { return live(); }, get light() { return shown; }, get leaves() { return float.all; }, get pool() { return pool; }, clear: float.clear,          // for looking into it from the console
     set hold(v) { hold = v; }, more(n, dt = 1 / 60) { while (n--) { if (live() && n < 60) flow.step(dt); move(dt); } draw(); } };                          // stops the time, and goes on step by step (river_source/checks/leaf.py)
   // the river comes after everything else on the page
   if (document.readyState !== 'complete') await new Promise(f => addEventListener('load', f, { once: true })); start().catch(e => { runs = false; console.warn('The river stays still:', e.message); });

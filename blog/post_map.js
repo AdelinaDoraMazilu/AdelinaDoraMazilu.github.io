@@ -71,10 +71,12 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ── HIGHLIGHT THE CURRENT SECTION ── */
-  const OFFSET = 140; // px from the top of the window that counts as "reading here"
+  const BELOW = 60; // this many px below the navbar counts as "reading here"
+  const bar = document.querySelector('.site-nav');
 
   function updateActive() {
     let current = -1;   // -1 = still in the intro, nothing highlighted
+    const OFFSET = (bar ? bar.offsetHeight : 0) + BELOW;
     headings.forEach(function (h, i) {
       if (h.getBoundingClientRect().top - OFFSET <= 0) current = i;
     });

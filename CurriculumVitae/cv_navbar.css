@@ -1,21 +1,33 @@
 /* ── NAVBAR: CV ──
    Only for the CV page.
    Change anything here: the other sections have navbar files of their own.
-   Its links and structure are in /CurriculumVitae/cv_navbar.js
+   Its links, its structure and the drawing are in /CurriculumVitae/cv_navbar.js. The water: cv_script.js and river/bar.js
 ── */
 
-/* ── COLORS, HEIGHT AND SPACING ── */
+/* ── SIZE ── as on the homepage: the drawing is 2090.7 px wide and 553.4 px high */
 :root {
+  /* how large it is shown: this many px for one px of the drawing. .4452 makes it 931 px wide.
+     On narrow and on low windows it gets smaller */
+  --k:                         min(.4452px, calc((50vw - 28px) / 1087), max(calc(30vh / 553), .335px));
+  --flat:                      .75;                 /* flatter than the drawing (1: exactly as drawn) */
+  --nav-top:                   22px;                /* the drawing begins here */
+
+  /* the pool begins a little above the drawing and ends a little below it (.nav-pool) */
+  --pool-low:                  calc(var(--k) * 553.4 * var(--flat) + var(--nav-top) + 19px);
+
   /* the page below the bar makes room for this height */
-  --nav-height:                96px;
+  --nav-height:                calc(var(--pool-low) + 4px);
 
-  /* text size of the links, and the space between them (the arrows fill this space) */
-  --nav-text-size:             15px;
-  --nav-gap:                   30px;
-  --nav-arrow-color:           var(--nav-name-color);
+  /* text size of the links */
+  --nav-text-size:             calc(var(--k) * 22 + 5.2px);          /* 15px at full size */
+}
 
-  /* bar */
-  --nav-bg:                    linear-gradient(#0a3c5cb0, #06283fc0);      /* only seen where the water cannot be drawn */
+/* ── COLORS ── */
+:root {
+  /* the pool and the lines of the drawing where the water cannot be drawn. The colours of the water: river/bar.js */
+  --nav-bg:                    linear-gradient(#0a3c5cb0, #06283fc0);
+  --nav-line:                  #fff;
+
   --nav-name-color:            #f2fbff;
   --nav-brand-color-mobile:    #00d4ff;
 
@@ -24,9 +36,13 @@
   --nav-link-hover:            #fff;
   --nav-link-active:           #fff;
 
-  /* highlight behind the open page */
-  --nav-highlight-bg:          linear-gradient(135deg, #1a6fc4 0%, #00c6ff 100%);
-  --nav-highlight-shadow:      0 0 16px #00c6ff88, 0 0 32px #1a6fc444;
+  /* the glow in a loop when the mouse is on it */
+  --nav-glow-in:               #e6fbffa8;
+  --nav-glow-out:              #7fdcff50;
+
+  /* the loop of the open page, only seen where the water cannot be drawn */
+  --nav-open-in:               #49b8ffd0;
+  --nav-open-out:              #1a6fc4b0;
 
   /* light/dark switch */
   --toggle-track-bg:           #06263cb0;
@@ -49,9 +65,6 @@
   /* bar */
   --nav-brand-color-mobile:    #f2fbff;
 
-  /* highlight behind the open page */
-  --nav-highlight-bg:          linear-gradient(180deg, #4ba2f9 0%, #397ABC 100%);
-
   /* light/dark switch */
   --toggle-track-bg:           #06263cb0;
   --toggle-track-checked:      #35b4ea99;
@@ -72,31 +85,39 @@
 /* ── NAVBAR ── */
 .site-nav {
   font-family: system-ui, sans-serif;
-  display: flex;
-  align-items: center;
-  padding: 0 3rem;
-  height: var(--nav-height);
-  box-sizing: border-box;
-  gap: 4px;
-  position: sticky;
+  position: sticky;      /* stays at the top while the page scrolls */
   top: 0;
   z-index: 100;
+  height: var(--nav-height);
   text-shadow: 0 1px 2px #001a2ccc, 0 0 10px #001a2c99;
 }
+html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is jumped to lies below the bar */
 
-/* the water: 76px tall, 10px from the top (same numbers in cv_script.js). The strip around it shows the river
-   again, so that the CV disappears under it; its lower edge is soft */
+/* where the pool lies: the script (cv_script.js) reads it from here. At its sides the pool is less deep.
+   Where the water cannot be drawn, this is a plain pool in the same place */
+.nav-pool {
+  position: absolute;
+  inset: 2px 12px 4px;
+  border-radius: 78px 78px 50% 50% / 78px 78px 90px 90px;
+  background: var(--nav-bg);
+  box-shadow: inset 0 1px 2px #fff9, inset 0 -2px 6px #8fe3ff66, 0 8px 18px #0005;
+  pointer-events: none;
+}
+.nav-pool, .nav-lines { transition: opacity 0.4s, visibility 0s 0.4s; }
+.wet .nav-pool, .wet .nav-lines { opacity: 0; visibility: hidden; }          /* the water is there: it draws the lines itself, as foam that moves with the waves */
+
+/* the water. The strip around the pool shows the river again, so that the CV disappears under it; its lower edge is soft */
 .nav-water {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 122px;
+  height: calc(var(--nav-height) + 26px);
   opacity: 0;
   transition: opacity 0.4s;
   pointer-events: none;
-  -webkit-mask: linear-gradient(#000 108px, #0000 122px);
-  mask: linear-gradient(#000 108px, #0000 122px);
+  -webkit-mask: linear-gradient(#000 calc(100% - 14px), #0000);
+  mask: linear-gradient(#000 calc(100% - 14px), #0000);
 }
 .wet .nav-water { opacity: 1; }
 .wet .nav-water.goes { opacity: 0; transition: opacity 0.8s; }          /* the old water, after a click on the light/dark switch */
@@ -120,117 +141,108 @@
 .wet .nav-leaf:not([hidden]) { display: block; }
 .site-nav .nav-leaf.up { z-index: 5; clip-path: none; cursor: grabbing; will-change: transform; }
 .site-nav .nav-leaf.loose { pointer-events: none; }
-.site-nav ul { pointer-events: none; }
-.site-nav ul a { pointer-events: auto; }
 .leaf-held, .leaf-held * { cursor: grabbing; }
 
-/* where the water cannot be drawn: a plain bar in the same place */
-.site-nav:not(.wet)::before {
-  content: '';
-  position: absolute;
-  inset: 10px 12px;
-  border-radius: 38px;
-  background: var(--nav-bg);
-  box-shadow: inset 0 1px 2px #fff9, inset 0 -2px 6px #8fe3ff66, 0 8px 18px #0005;
-}
-.site-nav > :not(.nav-water) { z-index: 1; }
-.site-nav .nav-brand, .theme-toggle { position: relative; }
-
 .site-nav .nav-brand {
+  position: absolute;
+  left: 3.7rem;
+  top: 2.5rem;
+  z-index: 1;
   font-size: 24px;
   font-weight: 700;
   color: var(--nav-name-color);
   text-decoration: none;
-  padding-right: 16px;
-  margin-right: 8px;
   white-space: nowrap;
-  flex-shrink: 0;
   letter-spacing: 0.01em;
 }
 
-/* the links: Home is exactly in the middle of the page, because the
-   columns to its left and right (1fr) are always equally wide */
-.site-nav ul {
-  list-style: none;
-  margin: 0 auto;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--nav-gap);
+/* the drawing. The middle of the loop of Home (1003.75 px from its left end) is exactly in the middle of the page */
+.nav-drawing {
   position: absolute;
-  inset: 0;
-  width: max-content;
+  z-index: 1;
+  left: calc(50% - var(--k) * 1003.75);
+  top: var(--nav-top);
+  width: calc(var(--k) * 2090.7);
+  height: calc(var(--k) * 553.4 * var(--flat));
+  pointer-events: none;
 }
 
-.site-nav li        { display: flex; gap: var(--nav-gap); }
-.site-nav .nav-left { justify-content: flex-end; }
+/* its lines, until the water is there */
+.nav-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--nav-line);
+  filter: drop-shadow(0 1px 2px #001a2cb0);
+}
 
-.site-nav a {
-  display: flex;
-  align-items: center;
-  padding: 7px 14px;
+/* every link fills its loop (its place comes from the drawing: --x, --y, --w, --h) */
+.nav-drawing ul { list-style: none; margin: 0; padding: 0; }
+.nav-drawing li {
+  position: absolute;
+  left: calc((var(--x) - 32.3) * var(--k));
+  top: calc((var(--y) - 56) * var(--k) * var(--flat));
+  width: calc(var(--w) * var(--k));
+  height: calc(var(--h) * var(--k) * var(--flat));
+}
+
+.nav-drawing a {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
   font-size: var(--nav-text-size);
   font-weight: 700;
   color: var(--nav-link);
   text-decoration: none;
   white-space: nowrap;
-  border-radius: 8px;
+  border-radius: 50% / 50%;
+  outline: none;
+  pointer-events: auto;
   transition: color 0.2s;
-  position: relative;
-  z-index: 2;
 }
+.nav-drawing a > * { grid-area: 1 / 1; }
+.nav-drawing a span { position: relative; }
+.nav-drawing a svg { width: 100%; height: 100%; opacity: 0; transition: opacity 0.25s; }
+.nav-glow-in  { stop-color: var(--nav-glow-in);  stop-opacity: 1; }
+.nav-glow-out { stop-color: var(--nav-glow-out); stop-opacity: 1; }
+.nav-open-in  { stop-color: var(--nav-open-in);  stop-opacity: 1; }
+.nav-open-out { stop-color: var(--nav-open-out); stop-opacity: 1; }
 
-.site-nav a:hover  { color: var(--nav-link-hover); }
-.site-nav a.active { color: var(--nav-link-active); }
+.nav-drawing a:hover, .nav-drawing a:focus-visible         { color: var(--nav-link-hover); }
+.nav-drawing a:hover svg, .nav-drawing a:focus-visible svg { opacity: 1; }
+.nav-drawing a.active                                      { color: var(--nav-link-active); }
 
-.site-nav .nav-highlight {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  height: 36px;
-  border-radius: 8px;
-  background: var(--nav-highlight-bg);
-  box-shadow: var(--nav-highlight-shadow);
-  transition: left 0.3s cubic-bezier(.4,0,.2,1), width 0.3s cubic-bezier(.4,0,.2,1);
-  z-index: 1;
-  pointer-events: none;
-}
-.wet .nav-highlight { visibility: hidden; }          /* the water draws a blue drop in its place */
-
-/* ── ARROWS ──
-   Resources <<< Projects <<< Curriculum Vitae <<< Home >>> Things to do in life >>> Blog
-   Three chevrons, drawn below as one SVG that points right; the ones left of Home are mirrored.
-── */
-.nav-left a::after,
-.nav-right a::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: var(--nav-gap);
-  background: var(--nav-arrow-color);
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 125 67'%3E%3Cpath d='M0 0H25L48 33.5L25 67H0L23 33.5ZM38.5 0H63.5L86.5 33.5L63.5 67H38.5L61.5 33.5ZM77 0H102L125 33.5L102 67H77L100 33.5Z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--arrow) center / calc(100% - 8px) auto no-repeat;
-  mask: var(--arrow) center / calc(100% - 8px) auto no-repeat;
-  pointer-events: none;
-}
-.nav-left a::after   { left: 100%; transform: scaleX(-1); }
-.nav-right a::before { right: 100%; }
+/* the open page: the water in its loop is blue. Without the water a blue glow */
+.site-nav:not(.wet) .nav-drawing a.active svg      { opacity: 1; }
+.site-nav:not(.wet) .nav-drawing a.active svg path { fill: url(#navOpen); }
 
 /* hamburger hidden on desktop */
 .nav-hamburger { display: none; }
 
 /* ── THEME TOGGLE SWITCH ── */
 .theme-toggle {
-  margin-left: auto;
-  flex-shrink: 0;
+  position: absolute;
+  right: 3.9rem;
+  top: 2.7rem;
+  z-index: 1;
   cursor: pointer;
 }
 
-.theme-toggle input[type="checkbox"] {
-  display: none;
+/* lies over the switch, unseen, so that it can be reached with the keyboard, too */
+.theme-toggle input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
+.theme-toggle input:focus-visible + .theme-toggle-track { outline: 2px solid var(--nav-link); outline-offset: 3px; }
 
 .theme-toggle-track {
   position: relative;
@@ -329,40 +341,44 @@
 }
 
 /* ── THE BAR ON SMALL SCREENS ── */
-/* not enough room for the name next to the centered links */
-@media (min-width: 681px) and (max-width: 1420px) {
-  .site-nav .nav-brand { display: none; }
+/* name and switch move into the corners of the pool, next to the round ends of the drawing */
+@media (max-width: 1150px) {
+  .site-nav .nav-brand { left: 2.4rem; top: 1.6rem; font-size: 18px; }
+  .theme-toggle        { right: 2.4rem; top: 1.55rem; }
+}
+/* narrower still: the drawing begins a little lower, so that its lines do not touch them */
+@media (max-width: 960px) {
+  :root { --nav-top: 30px; }
+  .nav-pool { left: 4px; right: 4px; }
+  .site-nav .nav-brand { left: 2rem; top: 1.2rem; font-size: 17px; }
+  .theme-toggle        { right: 2rem; top: 1.15rem; }
 }
 
-@media (max-width: 940px) {
-  :root { --nav-text-size: 13px; --nav-gap: 17px; }
-  .site-nav li a { padding: 7px 5px; }
-}
-
+/* phones: a low pool with the menu button, the name and the switch */
 @media (max-width: 680px) {
+  :root { --nav-height: 96px; }
+  .nav-pool { inset: 10px 12px; border-radius: 38px; }
+
   .site-nav {
-    flex-direction: row;
-    justify-content: flex-start;
+    display: flex;
+    align-items: center;
     gap: 1rem;
     padding: 0 2rem;
   }
 
+  .nav-drawing { display: none; }
+
   .site-nav .nav-brand {
-    position: absolute;
     left: 50%;
-    transform: translateX(-50%);
+    top: 50%;
+    transform: translate(-50%, -50%);
     font-size: 24px;
-    font-weight: 700;
     color: var(--nav-brand-color-mobile);
-    border-right: none;
-    padding-right: 0;
-    margin-right: 0;
   }
 
-  .site-nav ul             { display: none; }
-  .site-nav .nav-highlight { display: none; }
-
   .nav-hamburger {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -372,7 +388,6 @@
     border: none;
     outline: none;
     flex-shrink: 0;
-    order: -1;
   }
 
   .nav-hamburger span {
@@ -390,6 +405,9 @@
   .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
   .theme-toggle {
+    position: relative;
+    right: auto;
+    top: auto;
     margin-left: auto;
   }
 }

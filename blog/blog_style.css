@@ -141,7 +141,7 @@ html { scroll-behavior: smooth; }
    ------------------------------------------------------------------ */
 .post-body h2, .post-body h3 {
   color: var(--accent); font-family: var(--heading-font); font-weight: var(--heading-weight); line-height: 1.28; text-wrap: balance;
-  scroll-margin-top: 1.5rem;                    /* breathing room when jumping from the post map */
+  scroll-margin-top: 1.5rem;                    /* breathing room when jumping from the post map (below the bar: see scroll-padding-top in blog_navbar.css) */
 }
 .post-body h2 { margin: 0 0 1.05rem; font-size: calc(1.72rem * var(--heading-size)); }
 .post-body h3 { margin: 0 0 .9rem;  font-size: calc(1.32rem * var(--heading-size)); }
@@ -240,8 +240,5 @@ html { scroll-behavior: smooth; }
   .post-content-overlay::before { left: 1.35rem; right: 1.35rem; top: 1.2rem; }
   .post-back { margin-bottom: 1.4rem; }
   .post-title { font-size: calc(1.8rem * var(--heading-size)); }
-}
-@media (max-width: 680px) {                     /* the nav bar sticks to the top: leave room above headings */
-  .post-body h2, .post-body h3 { scroll-margin-top: calc(var(--nav-height, 60px) + 20px); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,13 +1,108 @@
-/* ── PAGE COLORS: page background and footer ── */
+/* ── PAGE COLORS: page background (seen until the forest is there, and behind the phone menu) and footer ── */
 :root {
-  --bg:                    #000000;
+  --bg:                    #0d2040;
   --footer-color:          #416082;
 }
 
 [data-theme="light"] {
-  --bg:                    #397ABC;
+  --bg:                    #44699c;
   --footer-color:          #96A0C6;
 }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }          /* phones on their side do not enlarge the text by themselves */
+
+/* ── THE FOREST BEHIND THE PAGE ──
+   A picture of the treetops, seen from the forest floor, by day and in the moonlight. How it is made: homepage_forest_source/README.md
+   The point straight overhead lies exactly behind the middle of the photo (--mid px from the top). The picture is always so large that it fills the window
+── */
+:root {
+  --forest-day:            url("/homepage_forest/day-1920.webp");
+  --forest-night:          url("/homepage_forest/night-1920.webp");
+  --forest:                var(--forest-night);
+  --photo:                 350px;                /* the photo: how large, and the space above it */
+  --photo-top:             1rem;
+  --moon:                  20%;                  /* the moon behind the photo: how large, compared with the photo */
+  --mid:                   calc(var(--nav-height) + var(--photo-top) + var(--photo) / 2);
+}
+[data-theme="light"]       { --forest: var(--forest-day); }
+
+@media (min-width: 2000px), (min-resolution: 1.2dppx) {
+  :root {
+    --forest-day:          url("/homepage_forest/day-2880.webp");
+    --forest-night:        url("/homepage_forest/night-2880.webp");
+  }
+}
+
+/* phones lying on their side: the smaller one is fine enough */
+@media (max-height: 480px) and (max-width: 960px) {
+  :root {
+    --forest-day:          url("/homepage_forest/day-1920.webp");
+    --forest-night:        url("/homepage_forest/night-1920.webp");
+  }
+}
+
+body { margin: 0; }
+
+.forest {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;           /* on phones: also behind the address bar, so that nothing is empty when it slides away */
+  z-index: -1;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* the picture: 1707 x 1025, straight overhead is the point 853.5, 465. The navbar shows a strip of the same picture (.nav-forest) */
+.forest-picture {
+  --wide: max(100vw, calc(var(--mid) * 1707 / 465), calc((100vh - var(--mid)) * 1707 / 560));
+  position: absolute;
+  left: calc((100% - var(--wide)) / 2);
+  top: calc(var(--mid) - var(--wide) * 465 / 1707);
+  width: var(--wide);
+  aspect-ratio: 1707 / 1025;
+  background: var(--forest) center / 100% 100% no-repeat;
+}
+
+/* windows that are higher than wide: the picture is turned by a quarter, because the opening in the trees is wider than high.
+   This one shows only the part that is needed: 760 x 1253.5, straight overhead is the point 380, 400 */
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --forest-day:          url("/homepage_forest/day-tall.webp");
+    --forest-night:        url("/homepage_forest/night-tall.webp");
+  }
+  /* finer, for the fine screens of phones. (Older browsers do not know this kind of picture) */
+  @supports (background-image: image-set(url("a.avif") type("image/avif"), url("a.webp") type("image/webp"))) {
+    :root {
+      --forest-day:        image-set(url("/homepage_forest/day-tall.avif") type("image/avif"), url("/homepage_forest/day-tall.webp") type("image/webp"));
+      --forest-night:      image-set(url("/homepage_forest/night-tall.avif") type("image/avif"), url("/homepage_forest/night-tall.webp") type("image/webp"));
+    }
+  }
+  .forest-picture {
+    --wide: max(100vw, calc(var(--mid) * 760 / 400), calc((100vh - var(--mid)) * 760 / 853.5));
+    top: calc(var(--mid) - var(--wide) * 400 / 760);
+    aspect-ratio: 760 / 1253.5;
+  }
+}
+
+/* the forest in the wind, exactly on top of the still picture (homepage_script.js). It fades in when everything is there. The same in the strip of the navbar */
+.forest-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1s;
+}
+.forest-live.runs { opacity: 1; }
+
+/* after a click on the light/dark switch: the old picture, while it fades out */
+.forest-picture.was,
+.forest-live.was { transition: opacity 0.8s; }
+.forest-picture.was.goes,
+.forest-live.was.goes { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .forest-picture.was { transition: none; } }
 
 /* ── CARD COLORS ── the same as the CV: see the list at the top of /CurriculumVitae/cv_style.css ── */
 :root {
@@ -36,8 +131,9 @@
 
 /* ── THE CARDS ── one for every section, below the photo, as wide as the CV card (860px) ── */
 .home-content-overlay {
+  --notch: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));          /* phones on their side: the camera in the edge of the screen */
   position: relative;
-  width: min(860px, 100% - 2rem);
+  width: min(860px, 100% - 2rem - 2 * var(--notch));
   margin: 0 auto 4rem;
 }
 
@@ -178,9 +274,9 @@
    (the moon on the back fills it), so the space above is smaller than the space below
 ── */
 .flip-wrap {
-  width: 350px;
-  height: 350px;
-  margin: 2.5rem auto 7rem;
+  width: var(--photo);
+  height: var(--photo);
+  margin: var(--photo-top) auto 7rem;
   perspective: 1000px;
   cursor: pointer;
 }
@@ -193,8 +289,9 @@
   transition: transform 0.8s cubic-bezier(.4, 0, .2, 1);
 }
 
-.flip-wrap:hover .flip-inner {
-  transform: rotateY(180deg);
+.flip-wrap.turned .flip-inner { transform: rotateY(180deg); }          /* fingers: a tap turns it, the next one turns it back (homepage_script.js) */
+@media (hover: hover) {
+  .flip-wrap:hover .flip-inner { transform: rotateY(180deg); }
 }
 
 .flip-front,
@@ -202,29 +299,40 @@
   position: absolute;
   width: 100%;
   height: 100%;
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   border-radius: 50%;
   overflow: hidden;
 }
 
-.flip-back {
-  transform: rotateY(180deg);
-}
+.flip-front { transform: rotateY(0deg); }          /* without this Firefox shows the photo through the moon */
+.flip-back  { transform: rotateY(180deg); }
 
-.flip-front img,
-.flip-back img {
+.flip-front img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
+/* the moon stands in the middle, with nothing but the sky around it. Its picture is three times as wide as the moon itself, because of the glow */
+.flip-back img,
+.moon-live {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--moon) * 3);
+  transform: translate(-50%, -50%);
+}
+
+.moon-live { display: none; width: calc(var(--moon) * 1.05); aspect-ratio: 1; }          /* by day, when clouds pass in front of it (homepage_script.js) */
+
 /* ── MOBILE ── */
 @media (max-width: 768px) {
+  :root { --photo: 300px; }
+
   .flip-wrap {
-    width: 300px;
-    height: 300px;
-    margin: 2rem auto 2.5rem;
+    margin-bottom: 2.5rem;
   }
 
   .home-wrap {
@@ -259,4 +367,17 @@
   .social-btn span {
     font-size: 10px;
   }
+}
+
+/* phones lying on their side: the whole photo fits below the navbar */
+@media (max-height: 480px) and (max-width: 960px) {
+  :root { --photo: max(200px, min(300px, 100vh - var(--nav-height) - 2.5rem)); }
+}
+
+/* phones without a button have a line at the lower edge of the screen: the footer stays above it */
+.footer { padding-bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px)); }
+
+/* ── ON PAPER ── without the forest and the navbar ── */
+@media print {
+  .forest, .site-nav, .nav-mobile-menu, .footer { display: none; }
 }

@@ -1,9 +1,11 @@
 body.green-theme { margin: 0; }
 
 /* ── THE LEAF BEHIND EVERYTHING (overview and all resource pages) ──
-   a leaf under the microscope; it fills the window and stays still while the page scrolls
+   a leaf under the microscope; it fills the window and stays still while the page scrolls.
+   The second one lies behind the navbar, in exactly the same place: there the text that scrolls up disappears behind it
 ── */
-.green-theme::before {
+.green-theme::before,
+.nav-behind::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -11,9 +13,15 @@ body.green-theme { margin: 0; }
   background: #0a1610 url("leaf/leaf-night.webp?v=1") center / cover no-repeat;
   background-image: image-set(url("leaf/leaf-night.avif?v=1") type("image/avif"), url("leaf/leaf-night.webp?v=1") type("image/webp"));
 }
-[data-theme="light"] .green-theme::before {
+[data-theme="light"] .green-theme::before,
+[data-theme="light"] .nav-behind::before {
   background: #9cc65e url("leaf/leaf-day.webp?v=1") center / cover no-repeat;
   background-image: image-set(url("leaf/leaf-day.avif?v=1") type("image/avif"), url("leaf/leaf-day.webp?v=1") type("image/webp"));
+}
+
+/* the overview: nothing scrolls under its navbar (every column scrolls by itself), so there the sap can be seen up to the top */
+@media (min-width: 961px) {
+  body:has(.resources-page) .nav-behind { display: none; }
 }
 
 /* the moving sap, exactly on top of the picture (leaf/sap.js, only on the overview: behind a text nothing moves) */
@@ -29,7 +37,7 @@ body.green-theme { margin: 0; }
 }
 .sap.flows { opacity: 1; }
 
-/* ── GLASS ── titles stand on a strip of clear glass, like the slide under a microscope */
+/* ── GLASS ── titles and cards are pieces of clear glass, like the slide under a microscope */
 .resources-page,
 .green-theme .footer {
   --glass:       linear-gradient(160deg, #0b1f16cc, #06140ecc);
@@ -50,6 +58,7 @@ body.green-theme { margin: 0; }
 }
 .resources-col-title,
 .resources-col-subtitle,
+.resource-card,
 .green-theme .footer {
   color: var(--glass-text);
   background: var(--glass);
@@ -59,7 +68,7 @@ body.green-theme { margin: 0; }
   box-shadow: var(--glass-drop), inset 0 1px 0 var(--glass-light), inset 0 -1px 0 #0b2a1022;
 }
 .green-theme .footer {
-  left: auto;                  /* in the corner, where it covers no cells */
+  left: auto;                  /* in the corner, where it covers no cards */
   right: 10px;
   bottom: 8px;
   width: auto;
@@ -83,9 +92,10 @@ body.green-theme { margin: 0; }
   grid-template-columns: repeat(4, 1fr);
   flex: 1;
   overflow: hidden;
-  padding: 26px 10px 0;
+  padding: 10px 10px 0;
 }
 .resources-column {
+  container-type: inline-size;  /* 100cqw = the width of the column: cards and titles line up with or without a scrollbar */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -112,7 +122,8 @@ body.green-theme { margin: 0; }
   font-size: 1.25rem;
 }
 .resources-col-subtitle {
-  margin: 14px 44px 8px;
+  width: calc(100cqw - 100px);
+  margin: 14px 0 8px 44px;
   padding: 0.4rem 0.75rem;
   font-size: 1rem;
 }
@@ -122,73 +133,65 @@ body.green-theme { margin: 0; }
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 6px 46px;
+  padding: 10px 0 46px 6px;
   scrollbar-width: thin;
   scrollbar-color: #3f8f3a88 transparent;
-  box-sizing: border-box;
-  -webkit-mask-image: linear-gradient(transparent, #000 14px);
-  mask-image: linear-gradient(transparent, #000 14px);
+  box-sizing: border-box;      /* no mask or opacity here: the glass inside could not blur the leaf any more */
 }
 
-/* ── CARDS ── every link is a leaf cell; leaf/cells.js draws the cells around the words */
+/* ── CARDS ── the same glass as the titles (see GLASS above).
+   The numbers #1, #2, ... count by themselves and start again in every grid, so under every title
+── */
 .resources-grid {
-  --cell-text: #f3fbf1;
-  --cell-text-shadow: 0 0 6px #03110b, 0 0 2px #03110b;
-  position: relative;
+  --card-number-color: #6ee79d;
+  --card-hover-edge:   #a6f7c4;
+  --card-hover-glow:   0 0 18px #3ee07f77;
+  counter-reset: resource;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
-  padding: 0;
-  margin: 8px 12px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  width: calc(100cqw - 40px);  /* as wide as the title of the column */
+  margin: 8px 0 14px 14px;
 }
 [data-theme="light"] .resources-grid {
-  --cell-text: #0c1f12;
-  --cell-text-shadow: 0 0 5px #f2f7f4, 0 0 2px #f2f7f4;
+  --card-number-color: #14622f;
+  --card-hover-edge:   #166534;
+  --card-hover-glow:   0 0 14px #ffffffaa;
 }
-.resources-grid .tissue { position: absolute; pointer-events: none; }
 
 .resource-card {
-  position: relative;
+  counter-increment: resource;
   display: block;
+  box-sizing: border-box;
+  min-height: 64px;            /* two lines */
+  padding: 0.75rem 0.65rem;
+  border-radius: 5px;
   text-decoration: none;
+  transition: box-shadow 0.2s, border-color 0.2s;
 }
-/* with the keyboard the cell lights up, that is the mark */
-.has-cells .resource-card:focus-visible { outline: none; }
-/* one cell left over in the last row: it stands in the middle */
-.resource-card:last-child:nth-child(odd of .resource-card) {
-  grid-column: 1 / -1;
-  width: 58%;
-  justify-self: center;
+/* one card per row: most titles need only one line */
+@container (max-width: 353px) {
+  .resource-card { min-height: 45px; }
+}
+.resource-card:hover,
+.resource-card:focus-visible {
+  border-color: var(--card-hover-edge);
+  box-shadow: var(--glass-drop), inset 0 1px 0 var(--glass-light), var(--card-hover-glow);
 }
 .resource-card-inner {
-  height: 100%;
-  min-height: 98px;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 30px 30px;
-}
-.resource-card-inner span {
-  transform: translate(var(--dx, 0), var(--dy, 0));
+  display: flex;               /* the number, and next to it the title: its second line starts under the first */
+  gap: 0.35em;
   font-family: system-ui, sans-serif;
-  font-size: 0.8125rem;
-  font-weight: 650;
-  line-height: 1.32;
-  color: var(--cell-text);
-  text-shadow: var(--cell-text-shadow);
-  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
 }
-
-/* where cells cannot be drawn (no WebGL 2): plain rounded cards */
-html:not(.has-cells) .resource-card-inner {
-  background: #06140ee6;
-  border: 3px solid #7fc98a;
-  border-radius: 20px;
-}
-html[data-theme="light"]:not(.has-cells) .resource-card-inner {
-  background: #f3f8f1ee;
-  border-color: #7fae4c;
+.resource-card-inner::before {
+  content: "#" counter(resource);
+  flex: none;
+  font-weight: 700;
+  color: var(--card-number-color);
 }
 
 /* ── POST / ARTICLE CONTENT OVERLAY ── */
@@ -270,8 +273,9 @@ html[data-theme="light"]:not(.has-cells) .resource-card-inner {
    MOBILE
 ══════════════════════════════════════ */
 @media (max-width: 1150px) {
-  .resources-col-title { margin: 0 10px; font-size: 1.05rem; }
-  .resources-col-subtitle { margin: 14px 14px 8px; padding: 0.4rem 0.4rem; font-size: 0.92rem; }
+  .resources-col-title { margin: 0 12px; font-size: 1.05rem; }
+  .resources-col-subtitle { width: calc(100cqw - 40px); margin-left: 14px; padding: 0.4rem 0.4rem; font-size: 0.92rem; }
+  .resources-grid { width: calc(100cqw - 24px); margin-left: 6px; }
 }
 /* no room beside the text of a resource page: the footer stands below it */
 @media (max-width: 1180px) {
@@ -282,9 +286,11 @@ html[data-theme="light"]:not(.has-cells) .resource-card-inner {
   .resources-page { height: auto; overflow: visible; }
   .resources-columns { grid-template-columns: 1fr 1fr; overflow: visible; row-gap: 26px; }
   .resources-column { overflow: visible; }
-  .resources-col-scroll { overflow: visible; -webkit-mask-image: none; mask-image: none; padding-bottom: 0; }
+  .resources-col-scroll { overflow: visible; padding-bottom: 0; }
   .green-theme .footer { position: static; width: fit-content; margin: 4px auto 16px; }
 }
+/* phones: the leaves of the navbar hang down further than its bar */
+@media (max-width: 680px) { .resources-columns { padding-top: 26px; } }
 @media (max-width: 600px) {
   .resources-columns { grid-template-columns: 1fr; padding-top: 40px; }
   .green-theme .post-content-overlay { padding-left: 2rem; padding-right: 2rem; }

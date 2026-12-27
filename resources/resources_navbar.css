@@ -1,35 +1,47 @@
 /* ── NAVBAR: RESOURCES ──
    Only for the resources page and all resource pages.
    Change anything here: the other sections have navbar files of their own.
-   Its links and structure are in /resources/resources_navbar.js
+   Its links, its structure and the loops of the shape are in /resources/resources_navbar.js
 
-   The bar has no box of its own: its shape is the shape of the ginkgo leaves lying on top of each other.
-   The leaves are pictures (leaf/bar-*, leaf/brand-*, leaf/switch-*), always 160px high (the big one with the name 220px), with Home in the middle of the page.
-   The words are normal text on top of them; --x says how far from the middle of the page the leaf of a link is.
+   The shape is the one of the homepage, here made of ginkgo leaves
+   (Projects has the same navbar, in files of its own).
+   The leaves are pictures, in /navbar_pictures/ (Projects shows the same ones); the words are normal text on top of them.
+   How the pictures were made: navbar_source/README.md, on the computer they were made on.
+   One of them changed? Raise the number after its name (?v=1), or browsers keep showing the old one for hours.
 ── */
 
-/* ── COLORS, HEIGHT AND SPACING ── */
+/* ── SIZE ── as on the homepage: the drawing is 2090.7 px wide and 553.4 px high */
 :root {
-  /* the page below the bar makes room for this height; the tips of the leaves hang a little lower */
-  --nav-height:                116px;
-  --nav-text-size:             15px;
-  --nav-line:                  60px;      /* how far down the words stand */
+  /* how large it is shown: this many px for one px of the drawing. .4452 makes it 931 px wide.
+     On narrow and on low windows it gets smaller */
+  --k:                         min(.4452px, calc((50vw - 28px) / 1087), max(calc(30vh / 553), .335px));
+  --flat:                      .75;                 /* flatter than the drawing (1: exactly as drawn) */
+  --nav-top:                   22px;                /* the shape begins here */
 
-  /* leaves */
-  --nav-bar:                   url("leaf/bar-night.webp?v=3");
-  --nav-brand-leaf:            url("leaf/brand-night.webp?v=3");
-  --nav-switch-leaf:           url("leaf/switch-night.webp?v=3");
-  --nav-leaf-shadow:           drop-shadow(0 7px 9px rgba(0, 8, 3, 0.75));
+  /* the card behind it reaches down to here (.nav-card). It is as large as the water on the CV page and the wind on the homepage */
+  --card-low:                  calc(var(--k) * 553.4 * var(--flat) + var(--nav-top) + 15px);
 
-  /* words */
-  --nav-link:                  #f1fbe9;
-  --nav-link-shadow:           0 1px 2px #04140a, 0 0 7px #04140acc;
-  --nav-link-active:           #0a2208;
-  --nav-link-active-shadow:    0 0 7px #d9f59a;
-  --nav-lit:                   url("leaf/lit-night.webp?v=1");      /* the leaf under the mouse */
-  --nav-brand-lit:             url("leaf/brandlit-night.webp?v=1");
-  --nav-glow:                  drop-shadow(0 0 9px #a8f04a99);
-  --nav-brand-color-mobile:    #f1fbe9;
+  /* the page below the bar makes room for this height */
+  --nav-height:                calc(var(--card-low) + 8px);
+
+  --nav-text-size:             calc(var(--k) * 20 + 6.1px);          /* the links: 15px at full size */
+  --nav-name-size:             24px;                /* the name. The leaf under it and the one under the switch grow with it */
+}
+
+/* ── COLORS ── by night */
+:root {
+  --nav-glass:                 rgba(2, 12, 10, .60);            /* the glass behind every word */
+  --nav-open-in:               rgba(146, 208, 74, .58);         /* the light behind the word of the open page: in its middle, */
+  --nav-open-out:              rgba(84, 150, 36, .54);          /* and at its edge */
+  --nav-word:                  #f3fbea;                         /* words and name */
+  --nav-word-halo:             0 1px 2px #020a08e0, 0 0 8px #020a08b0;
+
+  /* the card behind the navbar: as see-through as the cards of the resources page, but clear, without their blur */
+  --nav-card-top:              #0b1f16cc;                       /* its color above. Last two characters: how dense it is (00 not there, ff solid) */
+  --nav-card-low:              #06140ecc;                       /* and below */
+  --nav-card-light:            #d9ffe488;                       /* the light on its upper edge */
+  --nav-card-rim:              #a9e8b84d;                       /* the rest of its edge */
+  --nav-card-shadow:           #000a;
 
   /* light/dark switch */
   --toggle-track-bg:           #06170d;
@@ -48,26 +60,28 @@
   --mobile-link-hover-shadow:  none;
 }
 
+/* by day */
 [data-theme="light"] {
-  --nav-bar:                   url("leaf/bar-day.webp?v=3");
-  --nav-brand-leaf:            url("leaf/brand-day.webp?v=3");
-  --nav-switch-leaf:           url("leaf/switch-day.webp?v=3");
-  --nav-leaf-shadow:           drop-shadow(0 6px 8px rgba(10, 40, 4, 0.68));
+  --nav-glass:                 rgba(253, 255, 248, .62);
+  --nav-open-in:               rgba(238, 255, 150, .96);
+  --nav-open-out:              rgba(196, 236, 92, .86);
+  --nav-word:                  #10280c;
+  --nav-word-halo:             0 0 5px #ffffffb0;
 
-  --nav-link:                  #0c2609;
-  --nav-link-shadow:           0 0 6px #d3ec9f, 0 0 2px #d3ec9f;
-  --nav-link-active:           #0c2609;
-  --nav-link-active-shadow:    0 0 7px #eaff9c;
-  --nav-lit:                   url("leaf/lit-day.webp?v=1");
-  --nav-brand-lit:             url("leaf/brandlit-day.webp?v=1");
-  --nav-glow:                  drop-shadow(0 0 9px #f2ffb0);
-  --nav-brand-color-mobile:    #0c2609;
+  /* the card */
+  --nav-card-top:              #ffffffb8;
+  --nav-card-low:              #eef7e6a6;
+  --nav-card-light:            #fff;
+  --nav-card-rim:              #ffffffcc;
+  --nav-card-shadow:           #16330a66;
 
+  /* light/dark switch */
   --toggle-track-bg:           #1b4a30;
   --toggle-track-checked:      #2c6e2f;
   --toggle-track-shadow:       inset 0 1px 3px #0007, 0 0 0 1px #e4f7b888;
   --toggle-thumb-bg:           #fff;
 
+  /* phone menu */
   --hamburger-span-bg:         #0f1f16;
   --mobile-link-bg:            #ffffffee;
   --mobile-link-color:         #16301f;
@@ -78,174 +92,181 @@
   --mobile-link-hover-shadow:  none;
 }
 
-/* nearly every browser can read the smaller .avif pictures; the others keep the .webp from above */
-@supports (background: image-set(url("a.avif") type("image/avif"))) {
-  :root {
-    --nav-bar:                   image-set(url("leaf/bar-night.avif?v=3") type("image/avif"), url("leaf/bar-night.webp?v=3") type("image/webp"));
-    --nav-brand-leaf:            image-set(url("leaf/brand-night.avif?v=3") type("image/avif"), url("leaf/brand-night.webp?v=3") type("image/webp"));
-    --nav-switch-leaf:           image-set(url("leaf/switch-night.avif?v=3") type("image/avif"), url("leaf/switch-night.webp?v=3") type("image/webp"));
-    --nav-lit:                   image-set(url("leaf/lit-night.avif?v=1") type("image/avif"), url("leaf/lit-night.webp?v=1") type("image/webp"));
-    --nav-brand-lit:             image-set(url("leaf/brandlit-night.avif?v=1") type("image/avif"), url("leaf/brandlit-night.webp?v=1") type("image/webp"));
-  }
-  [data-theme="light"] {
-    --nav-bar:                   image-set(url("leaf/bar-day.avif?v=3") type("image/avif"), url("leaf/bar-day.webp?v=3") type("image/webp"));
-    --nav-brand-leaf:            image-set(url("leaf/brand-day.avif?v=3") type("image/avif"), url("leaf/brand-day.webp?v=3") type("image/webp"));
-    --nav-switch-leaf:           image-set(url("leaf/switch-day.avif?v=3") type("image/avif"), url("leaf/switch-day.webp?v=3") type("image/webp"));
-    --nav-lit:                   image-set(url("leaf/lit-day.avif?v=1") type("image/avif"), url("leaf/lit-day.webp?v=1") type("image/webp"));
-    --nav-brand-lit:             image-set(url("leaf/brandlit-day.avif?v=1") type("image/avif"), url("leaf/brandlit-day.webp?v=1") type("image/webp"));
-  }
-}
-
-/* ── NAVBAR ── */
+/* ── NAVBAR ──
+   What lies on what (z-index): 0 the leaf of the page and the card on it, 1 the leaves of name and switch, 2 glass, 3 the shape, 4 lit leaves, 5 words and switch
+── */
 .site-nav {
-  font-family: system-ui, sans-serif;
+  position: sticky;            /* stays at the top while the page scrolls */
+  top: 0;
+  z-index: 100;
   height: var(--nav-height);
-  position: relative;
-  z-index: 10;
-  overflow-x: clip;        /* the last leaves run out of the window, without making the page wider */
+  overflow-x: clip;            /* what sticks out at the sides does not make the page wider */
+  font-family: system-ui, sans-serif;
+  color: var(--nav-word);
+  text-shadow: var(--nav-word-halo);
 }
 
-/* the leaves lie over the page, but only the words can be clicked */
-.site-nav::before,
-.site-nav .nav-brand::before,
-.theme-toggle::before {
-  content: "";
+.site-nav a {
+  font-weight: 700;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+/* a jump to a place in the page stops below the bar, not behind it */
+html { scroll-padding-top: calc(var(--nav-height) + 12px); }
+
+/* ── BEHIND THE BAR ── the leaf of the page once more (its picture is in /resources/resources_style.css):
+   what scrolls under the bar disappears behind it. Its lower edge is soft */
+.nav-behind {
   position: absolute;
-  top: -10px;
-  height: 160px;
-  background: var(--nav-bar) center top / 2600px 160px no-repeat;
-  filter: var(--nav-leaf-shadow);
+  inset: 0 0 auto;
+  height: calc(var(--nav-height) + 22px);
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 calc(100% - 26px), #0000);
+  mask: linear-gradient(#000 calc(100% - 26px), #0000);
+}
+
+/* ── THE CARD ── a pane of clear glass behind the whole navbar, so that the words are easy to read. /resources/resources_navbar.js draws it:
+   its outline is the one of the water on the CV page and of the wind on the homepage */
+.nav-card {
+  position: absolute;
+  inset: 6px 12px auto;
+  height: calc(var(--card-low) - 6px);
   pointer-events: none;
 }
-.site-nav::before { left: 0; right: 0; }
+.nav-card svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nav-card-top    { stop-color: var(--nav-card-top); }
+.nav-card-low    { stop-color: var(--nav-card-low); }
+.nav-card-light  { stop-color: var(--nav-card-light); }
+.nav-card-rim    { stop-color: var(--nav-card-rim); }
+.nav-card-shadow { fill: var(--nav-card-shadow); }
 
+/* ── THE SHAPE ── the middle of the loop of Home (1003.75 px from its left end) is exactly in the middle of the page */
+.nav-shape {
+  position: absolute;
+  left: calc(50% - var(--k) * 1003.75);
+  top: var(--nav-top);
+  width: calc(var(--k) * 2090.7);
+  height: calc(var(--k) * 553.4 * var(--flat));
+}
+
+.nav-picture,
+.nav-lit {
+  position: absolute;
+  left: -5.278%;                /* the picture is a little larger than the drawing: leaves stick out of its lines */
+  top: -4.871%;
+  width: 110.875%;
+  height: 129.884%;
+  background: 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.nav-picture { z-index: 3; }
+
+/* ── LINKS ── every link fills its loop (its place comes from the drawing: --x, --y, --w, --h) */
+.nav-shape ul { list-style: none; margin: 0; padding: 0; }
+.nav-shape li a,
+.nav-glass {
+  position: absolute;
+  left: calc((var(--x) - 32.3) * var(--k));
+  top: calc((var(--y) - 56) * var(--k) * var(--flat));
+  width: calc(var(--w) * var(--k));
+  height: calc(var(--h) * var(--k) * var(--flat));
+}
+.nav-shape li a {
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: var(--nav-text-size);
+}
+
+/* the glass behind a word; light shines through it on the open page, and under the mouse */
+.nav-glass {
+  z-index: 2;
+  pointer-events: none;
+}
+.nav-glass path { fill: var(--nav-glass); }
+.nav-shape a:hover ~ .nav-glass path,
+.nav-shape a:focus-visible ~ .nav-glass path { fill: url(#nav-open); fill-opacity: .7; }
+.nav-shape a.active ~ .nav-glass path { fill: url(#nav-open); fill-opacity: 1; }
+.nav-open-in  { stop-color: var(--nav-open-in); }
+.nav-open-out { stop-color: var(--nav-open-out); }
+
+/* under the mouse the whole leaves round the word light up: the same leaves once more, with light shining through
+   them. The picture has two rows; --row, --from and --to say which part of it belongs to the word */
+.nav-lit {
+  z-index: 4;
+  background-size: 100% 200%;
+  background-position: 0 calc(var(--row) * 100%);
+  clip-path: inset(0 calc(100% - var(--to)) 0 var(--from));
+}
+.nav-lit,
+.nav-name-lit {
+  opacity: 0;
+  transition: opacity .25s;
+}
+.nav-shape a:hover ~ .nav-lit,
+.nav-shape a:focus-visible ~ .nav-lit,
+.nav-brand:hover .nav-name-lit,
+.nav-brand:focus-visible .nav-name-lit { opacity: 1; }
+
+/* ── NAME ── */
 .site-nav .nav-brand {
   position: absolute;
-  --leaf-left: -28px;      /* from the edge of the name back to the edge of the window */
-  left: 28px;
-  padding: 34px 14px;
-  top: var(--nav-line);
-  transform: translateY(-50%);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  color: var(--nav-link);
-  text-shadow: var(--nav-link-shadow);
-  text-decoration: none;
-}
-.site-nav .nav-brand::before {
-  z-index: -1;
-  left: var(--leaf-left);
-  top: calc(50% - var(--nav-line) - 10px);
-  width: 320px;
-  height: 220px;
-  background: var(--nav-brand-leaf) left top / 320px 220px no-repeat;
-}
-
-.site-nav .nav-brand::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: var(--leaf-left);
-  top: calc(50% - var(--nav-line) - 10px);
-  width: 320px;
-  height: 220px;
-  background: var(--nav-brand-lit) left top / 320px 220px no-repeat;
-  pointer-events: none;
-}
-
-/* ── LINKS ── every one in the middle of its leaf */
-.site-nav ul { list-style: none; margin: 0; padding: 0; }
-
-.site-nav li a {
-  position: absolute;
-  left: calc(50% + var(--x, 0px));
-  top: var(--nav-line);
-  transform: translate(-50%, -50%);
-  padding: 14px 12px;
-  font-size: var(--nav-text-size);
-  font-weight: 700;
+  left: 42px;
+  top: 34px;
+  font-size: var(--nav-name-size);
   line-height: 1.2;
-  white-space: nowrap;
-  color: var(--nav-link);
-  text-shadow: var(--nav-link-shadow);
-  text-decoration: none;
+  letter-spacing: .01em;
 }
-.site-nav a[href="/resources/"]       { --x: -372px; }
-.site-nav a[href="/projects/"]        { --x: -262px; }
-.site-nav a[href="/CurriculumVitae/"] { --x: -137px; }
-.site-nav a[href="/index.html"]       { --x: 0px; }
-.site-nav a[href="/ttdil/"]           { --x: 150px; }
-.site-nav a[href="/blog/"]            { --x: 268px; }
-
-.site-nav li a.active { color: var(--nav-link-active); text-shadow: var(--nav-link-active-shadow); }
-
-/* under the mouse the whole leaf lights up: the same leaves once more, with light shining through them (leaf/lit-*) */
-.site-nav li a::before,
-.site-nav li a::after {
-  content: "";
+.nav-brand span { position: relative; z-index: 5; }
+.nav-brand i {                 /* the leaf under it; it grows with the name (1em: the size of its letters) */
   position: absolute;
-  z-index: -1;
-  left: calc(50% - var(--x) - 460px);
-  top: calc(50% - var(--nav-line) - 10px);
-  width: 820px;
-  height: 160px;
+  z-index: 1;
+  left: -1.75em;
+  top: -1.733em;
+  width: 12.04em;
+  aspect-ratio: 340 / 244;
+  background: 0 0 / 100% 100% no-repeat;
 }
-.site-nav li a::before {
-  background: var(--nav-lit) 0 calc(var(--row) * -160px) / 820px 960px no-repeat;
-  pointer-events: none;
-}
-.site-nav li a::before,
-.site-nav .nav-brand::after {
-  filter: var(--nav-glow);
-  opacity: 0;
-  transition: opacity 0.28s;
-}
-.site-nav li a:hover::before,
-.site-nav li a:focus-visible::before,
-.site-nav .nav-brand:hover::after,
-.site-nav .nav-brand:focus-visible::after { opacity: 1; }
-.site-nav li a:hover,
-.site-nav li a:focus-visible,
-.site-nav .nav-brand:hover,
-.site-nav .nav-brand:focus-visible { color: var(--nav-link-active); text-shadow: var(--nav-link-active-shadow); }
-.site-nav a:focus-visible { outline: none; }
 
-/* the whole leaf can be clicked, not only the word: the outline of every leaf */
-.site-nav li a::after { clip-path: var(--leaf); }
-.site-nav li a[href="/resources/"] { --row: 0; --leaf: polygon(39px 73px, 36px 56px, 43px 40px, 52px 24px, 65px 10px, 85px 11px, 101px 20px, 113px 31px, 121px 41px, 130px 49px, 145px 58px, 154px 73px, 139px 86px, 128px 95px, 120px 104px, 112px 114px, 101px 126px, 84px 136px, 65px 135px, 49px 124px, 40px 107px, 37px 89px); }
-.site-nav li a[href="/projects/"] { --row: 1; --leaf: polygon(149px 72px, 144px 57px, 149px 41px, 159px 28px, 173px 18px, 189px 14px, 206px 17px, 219px 27px, 227px 39px, 235px 49px, 241px 60px, 251px 72px, 239px 85px, 229px 93px, 223px 101px, 216px 112px, 205px 123px, 189px 130px, 171px 132px, 154px 123px, 153px 101px, 148px 87px); }
-.site-nav li a[href="/CurriculumVitae/"] { --row: 2; --leaf: polygon(242px 70px, 237px 45px, 255px 27px, 270px 11px, 294px 10px, 314px 16px, 328px 23px, 340px 31px, 350px 37px, 362px 44px, 380px 53px, 406px 70px, 377px 86px, 359px 94px, 347px 100px, 338px 106px, 328px 112px, 314px 120px, 295px 129px, 270px 130px, 245px 119px, 245px 92px); }
-.site-nav li a[href="/index.html"] { --row: 3; --leaf: polygon(394px 57px, 398px 38px, 411px 25px, 422px 13px, 440px 11px, 454px 14px, 467px 11px, 481px 11px, 495px 16px, 511px 24px, 525px 38px, 526px 57px, 516px 73px, 499px 81px, 484px 85px, 475px 89px, 466px 99px, 454px 98px, 446px 89px, 436px 85px, 422px 82px, 404px 73px); }
-.site-nav li a[href="/ttdil/"] { --row: 4; --leaf: polygon(514px 73px, 544px 53px, 565px 44px, 579px 37px, 590px 29px, 603px 20px, 619px 12px, 642px 3px, 676px -2px, 693px 20px, 697px 48px, 704px 73px, 697px 98px, 683px 119px, 665px 136px, 644px 146px, 620px 138px, 603px 127px, 590px 117px, 580px 108px, 568px 100px, 549px 91px); }
-.site-nav li a[href="/blog/"] { --row: 5; --leaf: polygon(699px 72px, 691px 60px, 697px 48px, 703px 36px, 712px 23px, 726px 14px, 743px 9px, 762px 12px, 772px 29px, 774px 47px, 773px 61px, 760px 72px, 778px 85px, 771px 96px, 764px 107px, 758px 125px, 743px 134px, 725px 134px, 710px 126px, 700px 112px, 696px 97px, 704px 81px); }
-
-/* hamburger hidden on desktop */
-.nav-hamburger { display: none; }
-
-/* ── THEME TOGGLE SWITCH ── */
+/* ── LIGHT/DARK SWITCH ── */
 .theme-toggle {
   position: absolute;
-  right: 46px;
-  top: var(--nav-line);
-  transform: translateY(-50%);
+  right: 2.9rem;
+  top: 38px;
   cursor: pointer;
 }
-.theme-toggle::before {
-  z-index: -1;
-  right: -56px;
-  top: calc(50% - var(--nav-line) - 10px);
-  width: 150px;
-  background: var(--nav-switch-leaf) right top / 150px 160px no-repeat;
+.theme-toggle i {              /* the leaf under it */
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - var(--nav-name-size) * 4.233);
+  top: calc(50% - var(--nav-name-size) * 2.5);
+  width: calc(var(--nav-name-size) * 7.083);
+  aspect-ratio: 170 / 184;
+  background: 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
 }
-
-.theme-toggle input[type="checkbox"] {
-  display: none;
+.theme-toggle input {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
-
 .theme-toggle-track {
   position: relative;
+  z-index: 5;
   width: 44px;
   height: 24px;
   background: var(--toggle-track-bg);
@@ -253,11 +274,8 @@
   transition: background 0.3s;
   box-shadow: var(--toggle-track-shadow);
 }
-
-.theme-toggle-track.checked {
-  background: var(--toggle-track-checked);
-}
-
+.theme-toggle-track.checked { background: var(--toggle-track-checked); }
+.theme-toggle input:focus-visible + .theme-toggle-track { outline: 2px solid var(--nav-word); outline-offset: 3px; }
 .theme-toggle-thumb {
   position: absolute;
   top: 3px;
@@ -269,12 +287,65 @@
   transition: transform 0.3s cubic-bezier(.4, 0, .2, 1);
   box-shadow: 0 1px 4px rgba(0,0,0,0.3);
 }
+.theme-toggle-track.checked .theme-toggle-thumb { transform: translateX(20px); }
 
-.theme-toggle-track.checked .theme-toggle-thumb {
-  transform: translateX(20px);
+/* ── PICTURES ── the first line of each is for old browsers, the second one, with the smaller files, for all others */
+.nav-picture.nav-night {
+  background-image: url("/navbar_pictures/leaves-night.webp?v=2");
+  background-image: image-set(url("/navbar_pictures/leaves-night.avif?v=2") type("image/avif"), url("/navbar_pictures/leaves-night.webp?v=2") type("image/webp"));
+}
+.nav-picture.nav-day {
+  background-image: url("/navbar_pictures/leaves-day.webp?v=2");
+  background-image: image-set(url("/navbar_pictures/leaves-day.avif?v=2") type("image/avif"), url("/navbar_pictures/leaves-day.webp?v=2") type("image/webp"));
+}
+.nav-brand .nav-night {
+  background-image: url("/navbar_pictures/leafname-night.webp?v=1");
+  background-image: image-set(url("/navbar_pictures/leafname-night.avif?v=1") type("image/avif"), url("/navbar_pictures/leafname-night.webp?v=1") type("image/webp"));
+}
+.nav-brand .nav-day {
+  background-image: url("/navbar_pictures/leafname-day.webp?v=1");
+  background-image: image-set(url("/navbar_pictures/leafname-day.avif?v=1") type("image/avif"), url("/navbar_pictures/leafname-day.webp?v=1") type("image/webp"));
+}
+.theme-toggle .nav-night {
+  background-image: url("/navbar_pictures/leafswitch-night.webp?v=1");
+  background-image: image-set(url("/navbar_pictures/leafswitch-night.avif?v=1") type("image/avif"), url("/navbar_pictures/leafswitch-night.webp?v=1") type("image/webp"));
+}
+.theme-toggle .nav-day {
+  background-image: url("/navbar_pictures/leafswitch-day.webp?v=1");
+  background-image: image-set(url("/navbar_pictures/leafswitch-day.avif?v=1") type("image/avif"), url("/navbar_pictures/leafswitch-day.webp?v=1") type("image/webp"));
+}
+/* lit, under the mouse */
+.nav-lit {
+  background-image: url("/navbar_pictures/leaves-lit-night.webp?v=2");
+  background-image: image-set(url("/navbar_pictures/leaves-lit-night.avif?v=2") type("image/avif"), url("/navbar_pictures/leaves-lit-night.webp?v=2") type("image/webp"));
+}
+[data-theme="light"] .nav-lit {
+  background-image: url("/navbar_pictures/leaves-lit-day.webp?v=2");
+  background-image: image-set(url("/navbar_pictures/leaves-lit-day.avif?v=2") type("image/avif"), url("/navbar_pictures/leaves-lit-day.webp?v=2") type("image/webp"));
+}
+.nav-name-lit {
+  background-image: url("/navbar_pictures/leafname-lit-night.webp?v=1");
+  background-image: image-set(url("/navbar_pictures/leafname-lit-night.avif?v=1") type("image/avif"), url("/navbar_pictures/leafname-lit-night.webp?v=1") type("image/webp"));
+}
+[data-theme="light"] .nav-name-lit {
+  background-image: url("/navbar_pictures/leafname-lit-day.webp?v=1");
+  background-image: image-set(url("/navbar_pictures/leafname-lit-day.avif?v=1") type("image/avif"), url("/navbar_pictures/leafname-lit-day.webp?v=1") type("image/webp"));
 }
 
+/* every picture is there twice, by night and by day, and only one of them can be seen */
+.nav-day,
+[data-theme="light"] .nav-night { opacity: 0; }
+[data-theme="light"] .nav-day { opacity: 1; }
+/* until the page is there, only the pictures that are needed at once are fetched (ready: resources/resources_navbar.js) */
+.site-nav:not(.ready) .nav-lit,
+.site-nav:not(.ready) .nav-name-lit,
+.site-nav:not(.ready) .nav-day,
+[data-theme="light"] .site-nav:not(.ready) .nav-night { display: none; }
+[data-theme="light"] .site-nav:not(.ready) .nav-day { display: block; }
+
 /* ── PHONE MENU (opened with the hamburger) ── */
+.nav-hamburger { display: none; }
+
 .nav-mobile-menu {
   display: none;
   position: fixed;
@@ -293,9 +364,10 @@
 .nav-mobile-links {
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
+  padding: 1.75rem 1.5rem 1.5rem;
   gap: 0.75rem;
   flex: 1;
+  overflow-y: auto;
 }
 
 .nav-mobile-links a {
@@ -325,8 +397,6 @@
 .nav-mobile-menu.open .nav-mobile-links a:nth-child(4) { animation-delay: 0.40s; }
 .nav-mobile-menu.open .nav-mobile-links a:nth-child(5) { animation-delay: 0.50s; }
 .nav-mobile-menu.open .nav-mobile-links a:nth-child(6) { animation-delay: 0.60s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(7) { animation-delay: 0.70s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(8) { animation-delay: 0.80s; }
 
 @keyframes navItemFadeIn {
   from { opacity: 0; transform: translateY(18px); }
@@ -341,39 +411,46 @@
 }
 
 /* ── THE BAR ON SMALL SCREENS ── */
-/* not enough room for the name next to the links */
-@media (min-width: 741px) and (max-width: 1420px) {
-  .site-nav .nav-brand { display: none; }
+/* name and switch get smaller and move into the corners, above the round ends of the shape */
+@media (max-width: 1150px) {
+  :root { --nav-name-size: 18px; }
+  .site-nav .nav-brand { left: 1.25rem; top: .85rem; }
+  .theme-toggle        { right: 1.25rem; top: 1.1rem; }
 }
-/* tablets: all leaves a little smaller */
-@media (min-width: 741px) and (max-width: 870px) {
-  .site-nav { zoom: 0.86; }
+/* narrower still: the shape begins a little lower */
+@media (max-width: 960px) {
+  :root { --nav-top: 30px; --nav-name-size: 17px; }
+  .nav-card { left: 4px; right: 4px; }
+  .site-nav .nav-brand { left: 1rem; top: .7rem; }
+  .theme-toggle        { right: 1rem; top: 1rem; }
 }
 
-/* phones: everything at three quarters, the big leaf with the name in the middle, leaves without a word around it */
-@media (max-width: 740px) {
-  :root { --nav-height: 84px; --nav-line: 45px; }
-  .site-nav { position: sticky; top: 0; z-index: 100; }
-  .site-nav ul { display: none; }
-  .site-nav::before { top: -8px; height: 120px; background-size: 1950px 120px; background-position: calc(50% - 560px) top; }
-  .site-nav .nav-brand { --leaf-left: -21px; left: calc(50% - 94px); padding: 20px 14px; font-size: 17px; }
-  .site-nav .nav-brand::before,
-  .site-nav .nav-brand::after { top: calc(50% - var(--nav-line) - 8px); width: 240px; height: 165px; background-size: 240px 165px; }
-  .theme-toggle { right: 30px; }
-  .theme-toggle::before { right: -38px; top: calc(50% - var(--nav-line) - 8px); width: 112px; height: 120px; background-size: 112px 120px; }
+/* phones: a low bar with one long garland of leaves under the menu button, the name and the switch */
+@media (max-width: 680px) {
+  :root {
+    --nav-height: 64px;
+    --nav-name-size: 22px;
+    --nav-line: 24px;                                /* how far down the name, the menu button and the switch stand */
+  }
+  .nav-shape { left: 0; top: 0; width: 100%; height: 100%; }
+  .nav-card, .nav-shape ul, .nav-brand i, .theme-toggle i { display: none; }
+  .nav-picture { left: calc(50% - 380px); top: -4px; width: 760px; height: 104px; }
+
+  .site-nav .nav-brand { left: 50%; top: calc(var(--nav-line) - .6em); transform: translateX(-50%); z-index: 5; }
+  .theme-toggle { right: 16px; top: calc(var(--nav-line) - 12px); }
 
   .nav-hamburger {
+    position: absolute;
+    left: 14px;
+    top: calc(var(--nav-line) - 16px);
+    z-index: 5;
     display: flex;
     flex-direction: column;
     gap: 5px;
-    position: absolute;
-    left: 14px;
-    top: var(--nav-line);
-    transform: translateY(-50%);
-    cursor: pointer;
     padding: 8px;
     background: none;
     border: none;
+    cursor: pointer;
   }
   .nav-hamburger span {
     display: block;
@@ -386,4 +463,17 @@
   .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
   .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .nav-picture.nav-night {
+    background-image: url("/navbar_pictures/leafphone-night.webp?v=2");
+    background-image: image-set(url("/navbar_pictures/leafphone-night.avif?v=2") type("image/avif"), url("/navbar_pictures/leafphone-night.webp?v=2") type("image/webp"));
+  }
+  .nav-picture.nav-day {
+    background-image: url("/navbar_pictures/leafphone-day.webp?v=2");
+    background-image: image-set(url("/navbar_pictures/leafphone-day.avif?v=2") type("image/avif"), url("/navbar_pictures/leafphone-day.webp?v=2") type("image/webp"));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-nav, .site-nav * { transition: none !important; }
 }
