@@ -90,7 +90,7 @@ async function bitmap(name) {
 
 /* ── THE CONTEXT ── */
 export function start(canvas) {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: true, depth: false, stencil: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return null;
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), parallel = gl.getExtension('KHR_parallel_shader_compile');

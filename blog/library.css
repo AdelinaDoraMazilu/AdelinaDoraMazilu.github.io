@@ -1,20 +1,22 @@
 /* ============================================================
    THE LIBRARY: front page of the blog
 
-   What you see is one photo-like picture of a bookcase (a dark
-   and a light version). On top of it, in this order:
+   What you see is a photo-like picture of a hollow tree with two
+   shelves (one by day, one by night), and the forest behind it.
+   On top of it, in this order:
      1. an invisible link over every book spine      (.book)
      2. the date of the book, as real text           (.book-date)
      3. a picture of the book pulled out of the row,
         shown when you point at it                    (.book::before)
      4. the little catalogue card                     (.card)
 
-   A moment later the same bookcase fades in as a real 3D room
-   (.room, made by library/room/room.js) and .library gets the
-   class "live": see THE 3D ROOM below. The picture stays only
+   A moment later the hollow with everything in it fades in as
+   the real thing in 3D (.room, made by library/room/room.js) and
+   .library gets the class "live": see THE 3D ROOM below. The bark
+   and the forest around it stay a picture, and so does all of it
    where a device cannot show the room.
 
-   Everything is measured in metres of the real bookcase and
+   Everything is measured in metres of the real tree and
    multiplied by --u (how many pixels one metre is on this screen),
    so it all stays in place at any window size.
    ============================================================ */
@@ -27,26 +29,32 @@
 
 @view-transition { navigation: auto; }          /* soft cross-fade between the library and a post */
 
-/* ── THE PAGE: no scrolling, the bookcase fills the window ── */
-.library-page, .library-page body { height: 100%; margin: 0; overflow: hidden; background: #150c08; }
+/* ── THE PAGE: no scrolling, the tree fills the window ── */
+.library-page, .library-page body { height: 100%; margin: 0; overflow: hidden; background: #0b0f0c; }
+[data-theme="light"].library-page, [data-theme="light"].library-page body { background: #6d6638; }
 .library-page .site-nav { z-index: 100; }
-.library-page .footer   { z-index: 6; padding: .3rem; color: #e9d3b48c; text-shadow: 0 1px 2px #000a; }
-.library-page[data-theme="light"] .footer { color: #fff1dcb8; text-shadow: 0 1px 2px #2a1206; }
+.library-page .footer   { z-index: 6; padding: .3rem; color: #e9d3b4a8; text-shadow: 0 1px 2px #000c, 0 0 6px #000a; }
+.library-page[data-theme="light"] .footer { color: #fff6e6; text-shadow: 0 1px 2px #1c1206, 0 0 7px #1c1206; }
 
-.library {
-  position: fixed; inset: var(--nav-height, 60px) 0 0;   /* below the navigation bar */
-  overflow: hidden; container-type: size;
-}
+.library { position: fixed; inset: 0; overflow: hidden; container-type: size; }     /* also behind the navigation bar, which is carved into the same trunk */
 .scene {
-  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
-  /* pixels per metre: both shelves always fit, and the woodwork always reaches the edges */
-  --u: max(min(100cqw / 1.40, 100cqh / .754), 100cqw / 2.42, 100cqh / 1.08);
-  --frame-w: 2.42; --frame-h: 1.08;
+  /* pixels per metre: both shelves always fit below the bar. What is left over is divided between the bark above and below */
+  --free: calc(100cqh - var(--nav-height, 121px));
+  --needs: .8403; --above: .400; --share: .45;
+  --u: min(100cqw / 1.47, var(--free) / var(--needs));
+  --frame-w: 2.64; --frame-h: 1.30; --frame-top: -.70;
+  position: absolute; left: 50%; width: 0; height: 0;
+  top: calc(var(--nav-height, 121px) + var(--above) * var(--u) + (var(--free) - var(--needs) * var(--u)) * var(--share));     /* the shelf in the middle */
 }
 
-/* ── THE BOOKCASE ── */
+/* ── THE FOREST ── out of focus, behind the tree */
+.forest { position: fixed; inset: 0; background: center / cover no-repeat; }          /* (fixed to .library, not to the page) */
+.forest.night { background-image: url('/blog/library/forest-night.webp?v=1'); }
+.forest.day   { background-image: url('/blog/library/forest-day.webp?v=1'); }
+
+/* ── THE TREE ── */
 .scene::before, .shot {
-  position: absolute; left: calc(var(--frame-w) / -2 * var(--u)); top: calc(var(--frame-h) / -2 * var(--u));
+  position: absolute; left: calc(var(--frame-w) / -2 * var(--u)); top: calc(var(--frame-top) * var(--u));
   width: calc(var(--frame-w) * var(--u)); height: calc(var(--frame-h) * var(--u));
 }
 .scene::before { content: ''; background: var(--tiny-night) center / 100% 100% no-repeat; }      /* a few hundred bytes: shows until the picture is there */
@@ -54,8 +62,8 @@
 .shot img { display: block; width: 100%; height: 100%; user-select: none; }
 
 /* light picture lies over the dark one and fades in and out */
-.shot.day { opacity: 0; transition: opacity .9s ease; }
-[data-theme="light"] .shot.day { opacity: 1; }
+.shot.day, .forest.day { opacity: 0; transition: opacity .9s ease; }
+[data-theme="light"] :is(.shot, .forest).day { opacity: 1; }
 /* until everything else is ready, only the picture that is needed gets downloaded */
 .scene:not(.settled) .day { display: none; }
 [data-theme="light"] .scene:not(.settled) .day { display: block; transition: none; }
@@ -130,9 +138,11 @@
 .card.hint .card-foot { flex-direction: column; align-items: center; gap: 2px; padding-top: 6px; }
 
 /* ── THE 3D ROOM ── the links and the four objects keep an (invisible) place on the page, for the keyboard and for reading aloud */
-.room { position: absolute; left: -50cqw; top: -50cqh; width: 100cqw; height: 100cqh; opacity: 0; transition: opacity .7s ease; }
+.room { position: absolute; opacity: 0; transition: opacity .7s ease; pointer-events: none; }      /* only the hollow; its place and size come from room.js, and its edge runs softly into the picture */
 .live .room { opacity: 1; }
-.live .shot, .live .scene::before { visibility: hidden; transition: visibility 0s .8s; }
+/* the picture around it changes between day and night together with the room: room.js sets and removes "lit" (by day) */
+.live :is(.shot, .forest).day { opacity: 0 !important; transition: opacity .75s cubic-bezier(.37, 0, .63, 1); }
+.live.lit :is(.shot, .forest).day { opacity: 1 !important; }
 .live { touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .live .book, .thing { left: 0; top: 0; pointer-events: none; }
 .live .book::before { display: none; }
@@ -154,64 +164,64 @@
      --d1…3 / --n1…3   colour of the date by day / by night, left to right
    ============================================================ */
 .scene {
-  --grow: 1.01606; --sheet-w: 1.52172; --sheet-h: .3025;
-  --sheet-night: url('/blog/library/pulled-wide-night.avif?v=9'); --sheet-day: url('/blog/library/pulled-wide-day.avif?v=9');
-  --tiny-night: url(data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACwBACdASokABAAPsFUoEsnpSMhtVgIAPAYCWMADOAEQqqz1HjBDDK8jvt/7jcAAP75GHGW5Df+kGQVPGVXqMISR+Isg3qbSw9/DpdgdaN0eJ6Ngjmvy0IO3YjPVXs++80NgMjzqI5JRWMM9/hTlsEAwP+MqVd1T1mCAHz+NXAZHBZbbAAAAA==);
-  --tiny-day: url(data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAABwBQCdASokABAAPrlMnksnJKKhtUgA4BcJYgCdMoR5mIADMqO9NMGNMX4lrRz5dRLe/3kAAP4+S6UwwnY1c4x7YXaW9zc6y8vnH99m+J1dEDkEfv+tpqqV7NTNijM/5Lq4AbJyc6MN8awxPa9fSBjw+6P2CkHOMXCm2a2f1dH7EkzLHIycPi41BjM8ZWFnwhGF0xPGD8Hv6B3LbL1+YO6JkDSUPgHJHyY85AAA);
+  --grow: 1.01606; --sheet-w: 1.52281; --sheet-h: .30306;
+  --sheet-night: url('/blog/library/pulled-wide-night.avif?v=10'); --sheet-day: url('/blog/library/pulled-wide-day.avif?v=10');
+  --tiny-night: url(data:image/webp;base64,UklGRooBAABXRUJQVlA4WAoAAAAQAAAAIwAAEQAAQUxQSKcAAAAJgFxbewLl/RmfWSnu7m4rL0XbYMWeLYcOKI4Gkvzon58OImIC+FmNt2+xSmmsvj5WI9YPBMceirmFlgn9ki6OwpBsG/eAfgcxtT2EkemCjotWuqbMHFKG0ub/lXHEoAydFKNoY4g4QMPE0qj6jFgCZ9Xks4f+hRzgKsyQ/xDVG4JHYK2n8lslPa4mF8ndTSq/hHj+kgOuylNIAgQ9fm8gPpV0/VwLAABWUDggvAAAAJAFAJ0BKiQAEgA+yValTqekIyIquAoA8BkJYwDD6CK2lj6DUVF2T/SWJBHh3qkLxtQI7OYAAP75EgUj4yoytbs99ZrTttCKnn8OcBfl4os8YElIMqyxaG8btG4o5RF8ZjT6Y/dB6E/KiFPIVqLVEEfv4lX7cOlqxrHbdV16PbXqaGFjkYZQVpE8u4Mn/Hs45BiuUhV06X8fAlggoaADNUw2WsBQdjkuL/Av2qOFm75skO3hxldXOQBzQAAA);
+  --tiny-day: url(data:image/webp;base64,UklGRvQBAABXRUJQVlA4WAoAAAAQAAAAIwAAEQAAQUxQSKcAAAAJgJxtkyLlq1rfPS3u7u5w8lA0DU7cufKQAcGRQE8XWl1kEBETwM96un1LdUpT/fWxnvB+IAQOYLg7WJkwWNInUBgm+8YjYLCHuLoRwsh0QS/Ean1XZg4pw+jy/8Y44jCGgwynWGsYCYCWi6VRixnxKGf1KmYP+ws5IFSYIf8hZjdohLI2YPJbrXpcrUIk9zfRXzSdv2Ql1HjSLIDa8XsLialV188NBQBWUDggJgEAALAGAJ0BKiQAEgA+yV6rTyelJCIlaZjwGQlkAINuB/H0DiwsCbqIQG7KWGvzC+CJfRGHz1OIxYMC4K73+WwAAP7jMMXwfEbtwusHLhmXXYYdiGr6CgJ3JQ4c5uuBtrnvbYbTwEFquu7c5rXXDNIhwWSYdrjUH+H0CFuZL4yJspkTxlGAnMC4c2lpMKmqqx00zgR7Kvut4wTvYS0LlfECfU7hakTtogRH6CMisdZE8wv2iyvm8TZyV/phN04dh+aLcKBHAFaX9QZxfWDP//zQ+TtWX4vQ5k8+hmYMWFJFlEhSJEn+q0wOe9Qy38ySRhidG+kafT47jD+vx8v4NLHzY84R1JEIeDN2xF0qS+yI9Xt3OXDlmFB5wuQUaPFw7hh+UKW/gAAAAA==);
 }
-#ph1 { --x: -.63608; --y: -.28933; --w: .08099; --h: .27162; --dx: .04209; --dy: .26134; --ds: .01047; --mx: -.00954; --my: .00075; --px: -.02423; --py: -.01558; --pw: .12273; --ph: .3025; --pb: -.00346; }
-#ph2 { --x: -.55413; --y: -.28919; --w: .08094; --h: .27144; --dx: .04184; --dy: .26117; --ds: .01046; --mx: -.00822; --my: .00075; --px: -.02321; --py: -.01572; --pw: .12273; --ph: .3025; --pb: -.1331; }
-#ph3 { --x: -.47281; --y: -.28929; --w: .08097; --h: .27156; --dx: .04165; --dy: .26129; --ds: .01047; --mx: -.00692; --my: .00075; --px: -.02214; --py: -.01562; --pw: .1233; --ph: .3025; --pb: -.26274; }
-#ph4 { --x: -.3909; --y: -.2891; --w: .0809; --h: .27132; --dx: .04139; --dy: .26106; --ds: .01046; --mx: -.00561; --my: .00075; --px: -.0205; --py: -.01581; --pw: .12273; --ph: .3025; --pb: -.39296; }
-#ph5 { --x: -.30961; --y: -.28924; --w: .08096; --h: .2715; --dx: .0412; --dy: .26123; --ds: .01047; --mx: -.00431; --my: .00075; --px: -.01939; --py: -.01567; --pw: .12273; --ph: .3025; --pb: -.5226; }
-#ph6 { --x: -.22796; --y: -.28914; --w: .08092; --h: .27138; --dx: .04096; --dy: .26111; --ds: .01046; --mx: -.003; --my: .00075; --px: -.01807; --py: -.01577; --pw: .12273; --ph: .3025; --pb: -.65225; }
-#ws1 { --x: -.63553; --y: .07796; --w: .04539; --h: .25855; --dx: .02292; --dy: .24849; --ds: .00671; --mx: -.00983; --my: .00644; --px: -.02421; --py: -.01008; --pw: .08643; --ph: .28925; --pb: -.78189; }
-#ws2 { --x: -.59006; --y: .07019; --w: .07507; --h: .26668; --dx: .03832; --dy: .26017; --ds: .00928; --mx: -.00886; --my: .00651; --px: -.02358; --py: -.0098; --pw: .11639; --ph: .29731; --pb: -.87523; }
-#lv1 { --x: .01678; --y: .06516; --w: .08291; --h: .27144; --dx: .04133; --dy: .25506; --ds: .00967; --mx: .00093; --my: .00634; --px: -.0139; --py: -.00996; --pw: .12446; --ph: .3025; --pb: -.99854; }
-#lv2 { --x: .10035; --y: .06525; --w: .08297; --h: .27162; --dx: .04118; --dy: .25523; --ds: .00968; --mx: .00227; --my: .00635; --px: -.01277; --py: -.01005; --pw: .12503; --ph: .3025; --pb: -1.12991; }
-#lv3 { --x: .18373; --y: .06512; --w: .08289; --h: .27136; --dx: .03565; --dy: .25498; --ds: .00967; --mx: .00352; --my: .00634; --px: -.01145; --py: -.00992; --pw: .12503; --ph: .30192; --pb: -1.26186; }
-#lv4 { --x: .26738; --y: .06521; --w: .08294; --h: .27152; --dx: .04081; --dy: .26342; --ds: .00948; --mx: .00495; --my: .00648; --px: -.00982; --py: -.01001; --pw: .12446; --ph: .3025; --pb: -1.3938; }
+#ph1 { --x: -.63608; --y: -.28933; --w: .08099; --h: .27162; --dx: .04209; --dy: .26134; --ds: .01047; --mx: -.00954; --my: .00075; --px: -.02478; --py: -.016; --pw: .1233; --ph: .30306; --pb: -.00346; }
+#ph2 { --x: -.55413; --y: -.28919; --w: .08094; --h: .27144; --dx: .04184; --dy: .26117; --ds: .01046; --mx: -.00822; --my: .00075; --px: -.02319; --py: -.01556; --pw: .12272; --ph: .30249; --pb: -.13367; }
+#ph3 { --x: -.47281; --y: -.28929; --w: .08097; --h: .27156; --dx: .04165; --dy: .26129; --ds: .01047; --mx: -.00692; --my: .00075; --px: -.02212; --py: -.01546; --pw: .1233; --ph: .30249; --pb: -.26331; }
+#ph4 { --x: -.3909; --y: -.2891; --w: .0809; --h: .27132; --dx: .04139; --dy: .26106; --ds: .01046; --mx: -.00561; --my: .00075; --px: -.02048; --py: -.01565; --pw: .12272; --ph: .30191; --pb: -.39352; }
+#ph5 { --x: -.30961; --y: -.28924; --w: .08096; --h: .2715; --dx: .0412; --dy: .26123; --ds: .01047; --mx: -.00431; --my: .00075; --px: -.01938; --py: -.01551; --pw: .12272; --ph: .30249; --pb: -.52316; }
+#ph6 { --x: -.22796; --y: -.28914; --w: .08092; --h: .27138; --dx: .04096; --dy: .26111; --ds: .01046; --mx: -.003; --my: .00075; --px: -.01806; --py: -.01561; --pw: .12272; --ph: .30191; --pb: -.6528; }
+#ws1 { --x: -.63553; --y: .07796; --w: .04539; --h: .25855; --dx: .02292; --dy: .24849; --ds: .00671; --mx: -.00983; --my: .00644; --px: -.02476; --py: -.00993; --pw: .087; --ph: .28924; --pb: -.78244; }
+#ws2 { --x: -.59006; --y: .07019; --w: .07507; --h: .26668; --dx: .03832; --dy: .26017; --ds: .00928; --mx: -.00886; --my: .00651; --px: -.02356; --py: -.01022; --pw: .11639; --ph: .29788; --pb: -.87635; }
+#lv1 { --x: .01678; --y: .06516; --w: .08291; --h: .27144; --dx: .04133; --dy: .25506; --ds: .00967; --mx: .00093; --my: .00634; --px: -.0139; --py: -.0098; --pw: .12445; --ph: .30191; --pb: -.99965; }
+#lv2 { --x: .10035; --y: .06525; --w: .08297; --h: .27162; --dx: .04118; --dy: .25523; --ds: .00968; --mx: .00227; --my: .00635; --px: -.01277; --py: -.00989; --pw: .12503; --ph: .30249; --pb: -1.13102; }
+#lv3 { --x: .18373; --y: .06512; --w: .08289; --h: .27136; --dx: .03565; --dy: .25498; --ds: .00967; --mx: .00352; --my: .00634; --px: -.01146; --py: -.00976; --pw: .12503; --ph: .30191; --pb: -1.26296; }
+#lv4 { --x: .26738; --y: .06521; --w: .08294; --h: .27152; --dx: .04081; --dy: .26342; --ds: .00948; --mx: .00495; --my: .00648; --px: -.00983; --py: -.00985; --pw: .12445; --ph: .30249; --pb: -1.3949; }
 
 /* colours of the dates */
-#ph1 { --d1: #dab98f; --d2: #f3dfc5; --d3: #e2c6a1; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
-#ph2 { --d1: #ddbd94; --d2: #f2ddc3; --d3: #d8b88b; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
-#ph3 { --d1: #e2c49f; --d2: #f0dbbf; --d3: #d4b489; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
-#ph4 { --d1: #e6cba7; --d2: #f2dec3; --d3: #dbba8f; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
-#ph5 { --d1: #debf95; --d2: #dfc39d; --d3: #caa46e; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
-#ph6 { --d1: #dfc099; --d2: #ebd3b4; --d3: #c8a36f; --n1: #e5b15c; --n2: #ebbf7a; --n3: #e4ae58; }
-#ws1 { --d1: #e0e0df; --d2: #e2e1e0; --d3: #e1e0df; --n1: #d1d2d5; --n2: #d1d2d5; --n3: #d1d1d5; }
-#ws2 { --d1: #e1e0df; --d2: #e4e3e2; --d3: #dcdcdb; --n1: #d6d7da; --n2: #d7d7da; --n3: #d7d7da; }
-#lv1 { --d1: #e0dcd5; --d2: #dedad2; --d3: #d9d4cc; --n1: #dcd4cc; --n2: #dbd3cb; --n3: #dcd3ca; }
-#lv2 { --d1: #e1dcd5; --d2: #ded9d2; --d3: #d9d3cb; --n1: #dbd3cb; --n2: #dad3ca; --n3: #dad2c8; }
-#lv3 { --d1: #e1dcd5; --d2: #dfdad2; --d3: #dbd5cd; --n1: #dbd4cc; --n2: #dad3cb; --n3: #dad2c9; }
-#lv4 { --d1: #e1dcd5; --d2: #dfd9d2; --d3: #dad4cc; --n1: #d9d3cb; --n2: #d9d2ca; --n3: #d8d0c7; }
+#ph1 { --d1: #e9c8a0; --d2: #f4d9ba; --d3: #d3a56a; --n1: #e6ba77; --n2: #e7bf82; --n3: #e6b66d; }
+#ph2 { --d1: #e7c69d; --d2: #f6dcbe; --d3: #d0a164; --n1: #e7ba77; --n2: #e8c085; --n3: #e6b66d; }
+#ph3 { --d1: #e9c8a1; --d2: #f4dabb; --d3: #cd9e61; --n1: #e7bb79; --n2: #e8bf83; --n3: #e6b56c; }
+#ph4 { --d1: #eccca7; --d2: #f3d7b7; --d3: #ce9d5e; --n1: #e7bb7a; --n2: #e8bf82; --n3: #e6b56b; }
+#ph5 { --d1: #f2d5b4; --d2: #f6dcbf; --d3: #c99855; --n1: #e7bf82; --n2: #e8c187; --n3: #e6b56b; }
+#ph6 { --d1: #f0d2b0; --d2: #f0d2b0; --d3: #c69757; --n1: #e8c186; --n2: #e8bf83; --n3: #e6b56a; }
+#ws1 { --d1: #e3dfdb; --d2: #e3dfdb; --d3: #e2dedb; --n1: #d9d9da; --n2: #dad9da; --n3: #d9d9da; }
+#ws2 { --d1: #e4e0dc; --d2: #e3dfdb; --d3: #e2dedb; --n1: #dadadb; --n2: #dbdadb; --n3: #dbdada; }
+#lv1 { --d1: #e3dbd2; --d2: #e2dad1; --d3: #e0d8cf; --n1: #ddd5cd; --n2: #ddd5cc; --n3: #dcd4ca; }
+#lv2 { --d1: #e3dbd2; --d2: #e3dad2; --d3: #e0d8cf; --n1: #ddd5cd; --n2: #ddd5cc; --n3: #dcd4ca; }
+#lv3 { --d1: #e3dbd2; --d2: #e3dad2; --d3: #e1d9d0; --n1: #ddd6cd; --n2: #dcd5cc; --n3: #dcd4cb; }
+#lv4 { --d1: #d7cec4; --d2: #dad0c7; --d3: #ddd5cc; --n1: #ddd5cd; --n2: #ddd5cc; --n3: #dcd4ca; }
 
 /* ── upright screens: three shorter shelves, so that nothing has to scroll ── */
-@media (max-aspect-ratio: 13/11) {
+@media (max-aspect-ratio: 1/1) {
   .scene {
-    --u: max(min(100cqw / .735, 100cqh / 1.113), 100cqw / 1.46, 100cqh / 1.18); --frame-w: 1.46; --frame-h: 1.18;
-    --grow: 1.01606; --sheet-w: 1.52606; --sheet-h: .30242;
-    --sheet-night: url('/blog/library/pulled-tall-night.avif?v=9'); --sheet-day: url('/blog/library/pulled-tall-day.avif?v=9');
-    --tiny-night: url(data:image/webp;base64,UklGRv4AAABXRUJQVlA4IPIAAADwBgCdASokAB0APsVSoEsnpKMhtVgIAPAYiWMAyAUPtQCqleV4c13tr//lqBQy5M0GNJWnu3sF0S1QGcLfQD0AAP74Tiy35gvZNhVwzHrKTRVnaQNCm5eb5dadNneDBNTsjjHEoxDna0lFyRXXIu/MYSwYkg8MNJuwX9DqHZH30J0BbtpvMSLG/uor/HQ+Baasn/wIAi/7EMUoqxIA0a8ujSVnT8WZd6x0SRbLBtldnwcvyJnARJfSZ0/rGpvbbhqHpTdvfwKDh3SZqUGKnq79Ut+K/S79BNNFcLddbwui0069MAqYZoAAL/Yb6qebZLAAAA==);
-    --tiny-day: url(data:image/webp;base64,UklGRkoBAABXRUJQVlA4ID4BAABwBwCdASokAB0APslSokunpKMhtVQIAPAZCUAXZm7YNO65yyCR1tTYv4hwBTvXSDRC8+QC5olW+uZJKqpHCDoGoijmQADc9MRZEX+qkYHRGhMKY+VtS2HcYefJ/Q0mpzW4+6TnjaIgjgw4zugUFYBOpxMYZ/+jxGlkZJwGSXabY3vk82N1iMWj+dQzm2GaIFsy14yCxS09k9U/pInDa6qDLKPb1vw0s+ZB6tRxoxTpbhowURR524zDGZXx/0vI/c4geN2kNg45W2uToha06dHJ9xwcXF5jrGLVNffD3T4fGFu5M7kFRv2fDUOUcdfI5CbwYnNeIm+NYG7sG8boDpzxNC2kvbz4s4os+rh2OGN70CSqwxk8rjLgVTjqhK/6znI4YuhCIZWg6awpifpryQRDrAclJ0agARAErgCYAAA=);
+    --needs: 1.31; --above: .645; --share: .5; --u: min(100cqw / .735, var(--free) / var(--needs)); --frame-w: 1.7; --frame-h: 1.6; --frame-top: -.9;
+    --grow: 1.01606; --sheet-w: 1.52667; --sheet-h: .30242;
+    --sheet-night: url('/blog/library/pulled-tall-night.avif?v=10'); --sheet-day: url('/blog/library/pulled-tall-day.avif?v=10');
+    --tiny-night: url(data:image/webp;base64,UklGRhQCAABXRUJQVlA4WAoAAAAQAAAAIwAAIQAAQUxQSMAAAAAJgFvbtmplnfvd3X+EQ+YuGb1QCTWR0ga5u+vj4LCpICImIBZtb0Qx/j6K7awH4xhHmsbhGXGEOWmNkcGNXY3zArCnMXLB4UZVywB9DVgAblX5PPCkMTJ1INLgDlDUuFmE0dDYK02cCw1OCciLPjtDIqcOZDEJRLhlURtOUTaEk8ckxjBkayLnGIoF1A61LCbKwAQRuiVcYxRgENNAjlhbZRQgj7ycnh/woAkMjG8lHfFrmFkiqGAzjjwwyX/0f2FWUDggLgEAANAHAJ0BKiQAIgA+yVakTaekoyMnOA2w8BkJQBkepcB02djv/oWsCYBNRc6JygDujsR9QyRDZ6T1SCvwe6whBU+4ipWtek+gAP77E8+YCabhvojdwIUrEvQk71MUU/wT4WskQhGp1BJ4Q7Bfu3FzB4HOPJ1Mgh4XWiyoaKOIKiaM0zuOaZqhyaN/hCeYKCalhiGxjFE1UI5nCN4oV2K8gH6YIDj02pqipIRdLgdiqDcIW68CAu6wPyKoJjZexQeNiuECHaLkagxZWObL4z3DFzv8U/aBnEPMoEeELns+MuJje1e8t7S+LBZZlEuTfPby5xP1e7qGuesP8QIdyJaMhmd33Eb6rIOemI/aL3HkptVyfakKCb7wFzvp/feRwRmPVNSvM6GLBNP21MRbhAAA);
+    --tiny-day: url(data:image/webp;base64,UklGRqwCAABXRUJQVlA4WAoAAAAQAAAAIwAAIQAAQUxQSMEAAAAJgFvbtmplnfvd3X+EQ+YuGb1QCTWR0ga5u+vj4LCpICImIBZtb0Qx/j6K7awH4xhHmsbhGXGEOWmNkcGNXY3zArCnMXLB4UZVywB9DVgAblX5PPCkMTJ1INLgDlDUuFmE0dDYKw2cCw1OGciLPjtDIqcOZDEJvOCWRR1wirIhnDwmMYYhWxM5x1AsoHaoZTFRBiaI0C3hGqMAg5gGcsTaKqOA55GX0wsDHjSBgfGtpCN+DTNLBBVsxpEHJvmP/i8MAFZQOCDEAQAAEAgAnQEqJAAiAD7JXKJMp6WjIi47+ADwGQlAF8CC4HLYdYMVUCbK7LPnHdC0Splm/4E6opyc76eR1x3POidaM17poUq5AokIAAD+oaAS6t4xn7Ccxej8SEqG1XZ0TGe68YiBUtH0Sj6oNX6JnSawCX3hHorNlJP+eud0exALCIO1Xk/hRNGOBF9KyE31/koarhnx5tpRaNtL9DiuAU27rsCdOdKVyg+qWthsBhq9+HW6PNesvlfySNBDny/xINdDX/fnDgzFDYSyq4rwu3P28d/+PVfs/DwFv+ALPwgcTVhnNpHHULOd+x7JGQgpSbKVbDasg84ZcErDENUcgKcPXCaBLCanyra/bB8Lv+OLUG4ZH7jyCBpGowGpMuARHJpeqZQq9qw7rx68xP54wJc9KCmyMLAOwfp+b1baIHfUMq0lraCG1N6mYLsQjwwR4XnfXU+nh8l6ci8YDCpOMesRpwvg/S/R3zCF18uZJ+GhAL5hl5CugJ8dMnv/FfH3iSeYmUUvXr794Mvi2OrMumiR/hpm1bQT7/AJFHjXrt+G0mh/61wqHkPOvD3VYanQ/CIjqe1nNMV3wEtTXdNFNelwosdwAAA=);
   }
-  #ph1 { --x: -.33483; --y: -.46663; --w: .08099; --h: .27162; --dx: .04128; --dy: .26135; --ds: .01047; --mx: -.00471; --my: -.00209; --px: -.01972; --py: -.01852; --pw: .12303; --ph: .30242; --pb: -.00364; }
-  #ph2 { --x: -.25308; --y: -.46637; --w: .08094; --h: .27144; --dx: .04104; --dy: .26118; --ds: .01046; --mx: -.0034; --my: -.00209; --px: -.01844; --py: -.01878; --pw: .12303; --ph: .30242; --pb: -.13394; }
-  #ph3 { --x: -.17163; --y: -.46654; --w: .08097; --h: .27156; --dx: .04084; --dy: .26129; --ds: .01047; --mx: -.0021; --my: -.00209; --px: -.01685; --py: -.01861; --pw: .12242; --ph: .30242; --pb: -.26424; }
-  #ph4 { --x: -.08998; --y: -.4662; --w: .0809; --h: .27132; --dx: .04058; --dy: .26106; --ds: .01046; --mx: -.00079; --my: -.00209; --px: -.01547; --py: -.01835; --pw: .12242; --ph: .30182; --pb: -.39394; }
-  #ph5 { --x: -.00849; --y: -.46645; --w: .08096; --h: .2715; --dx: .04039; --dy: .26123; --ds: .01047; --mx: .00051; --my: -.00209; --px: -.01454; --py: -.0187; --pw: .12303; --ph: .30242; --pb: -.52364; }
-  #ph6 { --x: .07303; --y: -.46628; --w: .08092; --h: .27138; --dx: .04015; --dy: .26112; --ds: .01046; --mx: .00182; --my: -.00209; --px: -.01303; --py: -.01887; --pw: .12242; --ph: .30242; --pb: -.65394; }
-  #ws1 { --x: -.33454; --y: -.09918; --w: .04539; --h: .25855; --dx: .02281; --dy: .24849; --ds: .00671; --mx: -.005; --my: .0036; --px: -.0194; --py: -.01264; --pw: .08667; --ph: .28909; --pb: -.78364; }
-  #ws2 { --x: -.28881; --y: -.1071; --w: .07507; --h: .26668; --dx: .0379; --dy: .26016; --ds: .00928; --mx: -.00403; --my: .00366; --px: -.01907; --py: -.0126; --pw: .11697; --ph: .29758; --pb: -.87758; }
-  #lv1 { --x: -.33461; --y: .24234; --w: .08291; --h: .27144; --dx: .04208; --dy: .25506; --ds: .00967; --mx: -.0047; --my: .00919; --px: -.01994; --py: -.00749; --pw: .12485; --ph: .30242; --pb: -1.00182; }
-  #lv2 { --x: -.25127; --y: .24255; --w: .08297; --h: .27162; --dx: .04193; --dy: .25522; --ds: .00968; --mx: -.00336; --my: .0092; --px: -.01843; --py: -.0071; --pw: .12485; --ph: .30242; --pb: -1.13394; }
-  #lv3 { --x: -.16755; --y: .24224; --w: .08289; --h: .27136; --dx: .03639; --dy: .25498; --ds: .00967; --mx: -.0021; --my: .00918; --px: -.01669; --py: -.00739; --pw: .12424; --ph: .30242; --pb: -1.26606; }
-  #lv4 { --x: -.08412; --y: .24244; --w: .08294; --h: .27152; --dx: .04156; --dy: .26342; --ds: .00948; --mx: -.00068; --my: .00932; --px: -.01588; --py: -.00699; --pw: .12485; --ph: .30242; --pb: -1.39758; }
+  #ph1 { --x: -.33483; --y: -.46663; --w: .08099; --h: .27162; --dx: .04128; --dy: .26135; --ds: .01047; --mx: -.00471; --my: -.00209; --px: -.01941; --py: -.01852; --pw: .12242; --ph: .30242; --pb: -.00364; }
+  #ph2 { --x: -.25308; --y: -.46637; --w: .08094; --h: .27144; --dx: .04104; --dy: .26118; --ds: .01046; --mx: -.0034; --my: -.00209; --px: -.01813; --py: -.01878; --pw: .12242; --ph: .30242; --pb: -.13333; }
+  #ph3 { --x: -.17163; --y: -.46654; --w: .08097; --h: .27156; --dx: .04084; --dy: .26129; --ds: .01047; --mx: -.0021; --my: -.00209; --px: -.01716; --py: -.01861; --pw: .12303; --ph: .30242; --pb: -.26303; }
+  #ph4 { --x: -.08998; --y: -.4662; --w: .0809; --h: .27132; --dx: .04058; --dy: .26106; --ds: .01046; --mx: -.00079; --my: -.00209; --px: -.01578; --py: -.01835; --pw: .12303; --ph: .30182; --pb: -.39333; }
+  #ph5 { --x: -.00849; --y: -.46645; --w: .08096; --h: .2715; --dx: .04039; --dy: .26123; --ds: .01047; --mx: .00051; --my: -.00209; --px: -.01424; --py: -.0187; --pw: .12242; --ph: .30242; --pb: -.52364; }
+  #ph6 { --x: .07303; --y: -.46628; --w: .08092; --h: .27138; --dx: .04015; --dy: .26112; --ds: .01046; --mx: .00182; --my: -.00209; --px: -.01333; --py: -.01887; --pw: .12303; --ph: .30242; --pb: -.65333; }
+  #ws1 { --x: -.33454; --y: -.09918; --w: .04539; --h: .25855; --dx: .02281; --dy: .24849; --ds: .00671; --mx: -.005; --my: .0036; --px: -.0197; --py: -.01264; --pw: .08667; --ph: .28909; --pb: -.78364; }
+  #ws2 { --x: -.28881; --y: -.1071; --w: .07507; --h: .26668; --dx: .0379; --dy: .26016; --ds: .00928; --mx: -.00403; --my: .00366; --px: -.01877; --py: -.0126; --pw: .11697; --ph: .29758; --pb: -.87758; }
+  #lv1 { --x: -.33461; --y: .24234; --w: .08291; --h: .27144; --dx: .04208; --dy: .25506; --ds: .00967; --mx: -.0047; --my: .00919; --px: -.01963; --py: -.00749; --pw: .12485; --ph: .30242; --pb: -1.00182; }
+  #lv2 { --x: -.25127; --y: .24255; --w: .08297; --h: .27162; --dx: .04193; --dy: .25522; --ds: .00968; --mx: -.00336; --my: .0092; --px: -.01812; --py: -.0071; --pw: .12485; --ph: .30242; --pb: -1.13394; }
+  #lv3 { --x: -.16755; --y: .24224; --w: .08289; --h: .27136; --dx: .03639; --dy: .25498; --ds: .00967; --mx: -.0021; --my: .00918; --px: -.017; --py: -.00739; --pw: .12485; --ph: .30242; --pb: -1.26606; }
+  #lv4 { --x: -.08412; --y: .24244; --w: .08294; --h: .27152; --dx: .04156; --dy: .26342; --ds: .00948; --mx: -.00068; --my: .00932; --px: -.01558; --py: -.00699; --pw: .12485; --ph: .30242; --pb: -1.39818; }
 }
 @media (max-aspect-ratio: 5/8) {
   .scene {
-    --u: max(min(100cqw / .735, 100cqh / 1.113), 100cqw / .76, 100cqh / 1.50); --frame-w: .76; --frame-h: 1.50;
-    --tiny-night: url(data:image/webp;base64,UklGRiQBAABXRUJQVlA4IBgBAAAwBwCdASoWACsAPslgqVCnpSOipWgA8BkJQBftbq9zfay8/3QvRowyjao/7R/LuPEnhRfxN+yUHcYjuMAXSe+wb4AA/vt2rAUtlNfefo42lEsc3HJHk35/0AA04EI9pH0UpOxm7qETAkaMpZBHlXKQv/XA/NQEFm6W6GU0U2oLp/t+7l9G4HS9Tjxf+6aHBDiD8UoAf77f0fJI81Js8sALripj+Z/ZHq8ihqMANis/Vx7Vrnol3TM9Zg/yq+qN3m0Kju8tZhsr/fp9kd0xVv23FFjaYzenbA/GgOQOxBMenf2cN5gXoFBCK82JOyTKEVZDxYFISYiacbQNJqNFlnAK4nIRTS5NuXfWBg9RlF4o/O1pibgqgAAA);
-    --tiny-day: url(data:image/webp;base64,UklGRlgBAABXRUJQVlA4IEwBAAAwBwCdASoWACsAPslcpE6npSMiJWzI8BkJZgCdOUFRtZ8jSJ52IvAyM4uGvIW1pwT5E6MXYm1Qe7ZeQztBlQ2tGkAAzJzCVNEZ7/3EkH3pPXbSX/bowAefFAc+UrjZMPIWIH/hULgVevxbUVch2b9FyttmH15+DVloIN4WF4YFhW4DTxODDIu5sU0DScniSh7ApIXI12/iv+6SPpb43b/3eSR9WO6oYN4gfSOhZ/lRLbwTEhEhXZs0FQelu+lU30C/BbDzyIMNqiuIjnVBbhXkzB8S3MN9Tbe/q0BZxBhNURzoP/aPbPS756h5PVMFKxate2QnXp2ucRLxMNLcYgZrP5CdAqtI2rDF1y9sok6oKXQaMguYc7QzSx9ruWIAIwg7g7Z5c5L7m/NMopxXyL+1+ffl9k1GCskkLYeFRfu7VnHWedm1vJ55oAAAAA==);
+    --needs: 1.215; --above: .585; --frame-w: .86; --frame-h: 1.95; --frame-top: -1.05;
+    --tiny-night: url(data:image/webp;base64,UklGRloBAABXRUJQVlA4IE4BAACwBwCdASoWADIAPslapE0npSOiKBgNUPAZCWIAvXmMyVQHyQv08qyhOeMvp7UQdacJJREGNTcrkbjOwPwBoFcyfMnmXOQAAP75yrZqQwgkPG/lY10zWYUJhdxq3QrjeHbyFmVRXQwWbhfxnrRJxDknSCOHImgj851cYxbVrC1ZpHoF5fDjiaw/hUg/dWBM9M6vd4bYDXWdWxr6hJiUe8sFeqSxKjB4gMRC5ZE5TmGI0ffp/C1sDioI/pTRu68KaGGrArR2+1I3HLDWeu3nj4BSKU23x9wm+6n+HD41CQQWdkH3FWITcoWi5JwCr9TqOOUMmuQ38Np9LXg14QX0paqPBR3LEv75DOR3yFM8gTY7Aa6fy3l9KRa1eHOphnIEy/iG1L1gBx+7+47rWt9E/hD7g7rfoZ9ZZYC0VSRGh31HFYBMfeKGlZCnyWLYYAAA);
+    --tiny-day: url(data:image/webp;base64,UklGRs4BAABXRUJQVlA4IMIBAADwCACdASoWADIAPslUn0unpKKhrAzI8BkJQBBl0FUa7GDLoYI6T5osM7PCcWkQBPAYHiifEF5RD70W4P0ofHJKnpawCSQdWEPv0wox/q1+GAD+dGSPgjby71Equhw68SehoycEBeAdJZMaI3ZvlcargyIsI/49sNUa9aM+wJQF6BbaZJ7fuCR2fGOHe6WQ+KmqhNPIOs38wXHamA64oSJhyzZhB3bcqv8dVU5QAemGhZPPo1satvxQi2tIIYy89bSTPmHY4u+zQT1tZMCvLq2+zWN5nTZpmtWwVkh4vUZ8RFmQgno1JqUZOe46NDgVFFx6nUdfLL1FA6Olt0pQlqt+GayyhVrziGS/F0Bf7HFP5PPEtP55Q7ef85Da4y2cRjHk445c1oUILiDgTvQqokgJohSi6WGokmZ8D2SK8iIjbzOWIJ3ZGhI744a71lIekS2PcC4RJqgLiLD3IykcI4LBCfWNzKwMEDJm5DYyNavkF5t453gCGiBXtGOaE/ug8cbOyqedCTAWqZk6DGUfoz89UFTsDCBCIATGszhRpW5808B0YQBeAxmEfbFN/vUuKgIp/+6u80WNGp9ezB8COR+iqAA=);
   }
 }

@@ -1,12 +1,13 @@
 /* shaders.js: how light falls on things in the 3D library.
 
-   The woodwork is that of the still pictures: the view never changes, so its colour can be looked up pixel by pixel.
-   Blender has taken those pictures apart (soft light by day and by night, direct sun, colour of the wood), and here
+   The hollow is that of the still pictures: the view never changes, so the colour of the wood can be looked up pixel by pixel.
+   Blender has taken those pictures apart (soft light, direct sun or moon, colour of the wood and the way it faces), and here
    they are put together again with the shadows, the soft shade, the glow and the mirror images of everything that moves.
-   Books and objects are lit live: straight from the window by a formula, from the walls around by a grid of probes (or a
+   Books and objects are lit live: straight from the forest by a formula, from the walls around by a grid of probes (or a
    light map, for books that stand in their row), sun or moon with shadows, the lamps inside the objects at night.
+   Everything that differs between day and night comes in from room.js; uNight is 0 or 1, never in between.
    At night the glowing globe, dove and figurine throw no shadows, as in the pictures.
-   Units: metres, x to the right, y into the bookcase, z up; the light has the same units as in Blender. */
+   Units: metres, x to the right, y into the tree, z up; the light has the same units as in Blender. */
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler3D; precision highp sampler2DShadow; precision highp sampler2DArray; precision highp samplerCube;
@@ -16,31 +17,31 @@ export const VERTEX = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aUV; layout(location=3) in vec2 aUV2; layout(location=4) in vec2 aLM; layout(location=5) in vec4 aM;
 uniform mat4 uVP, uM; invariant gl_Position;
-out vec3 vP, vN, vL; centroid out vec2 vUV, vUV2, vLM; out vec4 vM;
-void main(){ vec4 w=uM*vec4(aP,1.); vP=w.xyz; vL=aP; vN=mat3(uM)*aN; vUV=aUV; vUV2=aUV2; vLM=aLM; vM=aM; gl_Position=uVP*w; }`;
+out vec3 vP, vN, vL; centroid out vec2 vUV, vUV2, vLM; out vec2 vStep; out vec4 vM;
+void main(){ vec4 w=uM*vec4(aP,1.); vP=w.xyz; vL=aP; vN=mat3(uM)*aN; vUV=vStep=aUV; vUV2=aUV2; vLM=aLM; vM=aM; gl_Position=uVP*w; }`;
 
-/* depth only: seen from the sun, for the shadows, and from the eye, to find out what is hidden. The sand is the glass bulb pressed down to its level */
+/* depth only: seen from the sun, for the shadows, and from the eye, to find out what is hidden. The sand is the inside of the glass pressed down to its level in either bulb, hollow or heaped */
 export const SHADOW_VERTEX = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 aP;
-uniform mat4 uVP, uM; uniform vec4 uPress; invariant gl_Position;
-void main(){ vec3 p=aP; p-=uPress.xyz*max(0.,dot(p,uPress.xyz)-uPress.w); gl_Position=uVP*(uM*vec4(p,1.)); }`;
+uniform mat4 uVP, uM; uniform vec3 uPress; uniform vec4 uSand; invariant gl_Position;
+void main(){ vec3 p=aP; if(dot(uPress,uPress)>0.){ vec2 k=p.z>0.?uSand.xy:uSand.zw; float r=length(p.xy); if(k.x<-.5) p=vec3(0.); else p-=uPress*max(0.,dot(p,uPress)-k.x+(k.y>0.?k.y*sqrt(r*r+9e-6):k.y*min(r,.017))); } gl_Position=uVP*(uM*vec4(p,1.)); }`;
 export const SHADOW_FRAGMENT = `#version 300 es
 precision mediump float; void main(){}`;
 
 const LIGHT = `
-in vec3 vP, vN, vL; centroid in vec2 vUV, vUV2, vLM; in vec4 vM;          // centroid: at an edge, look up inside the shape, not beyond it
+in vec3 vP, vN, vL; centroid in vec2 vUV, vUV2, vLM; in vec2 vStep; in vec4 vM;          // centroid: at an edge, look up inside the shape, not beyond it
 out vec4 oC;
-uniform vec3 uEye, uSun, uSunDay, uSunNight, uPaneD, uPaneN; uniform float uNight;       // eye, direction and colour of sun and moon, brightness of the window
-uniform vec2 uLight;                       // scale of the light maps: day, night
-uniform vec2 uMirror;                      // scale of the reflections
-uniform vec4 uWin;                         // window x0 x1 z0 z1
-uniform vec3 uRoom0, uRoom1, uProbeAt;     // walls, and the place the reflections were taken from
+uniform vec3 uEye, uSun, uSunLight; uniform float uNight;       // eye, direction and light of the sun or the moon
+uniform vec3 uSky[5], uTone; uniform vec4 uRim; uniform float uLip;       // brightness of the forest, see sky(), and its colour now | rim of the hollow: half width, ground, ceiling, how far in front; the edges of the shelves
+uniform float uLight, uMirror;             // scale of the light maps, of the reflections
+uniform vec4 uLeafX, uLeafY;               // where a point is on the picture of the shade of the leaves
+uniform vec3 uRoom0, uRoom1, uProbeAt;     // where reflections end: the back of the hollow, and far away in front; the place they were taken from
 uniform vec4 uCase;                        // half width, inner height, board thickness, number of shelves
 uniform vec3 uFloors;
-uniform sampler2D uLMd, uLMn, uGlow, uShare; uniform float uRows;       // light of the books by day and by night, second-hand light of the lamps, share of the window in the soft light
-uniform sampler2DShadow uShadow, uShadowG, uShadowW; uniform mat4 uSunVP; uniform vec2 uSoft;      // seen from the sun: things that can move, those that glow at night, woodwork
-uniform samplerCube uEnvD, uEnvN; uniform sampler3D uProbeD, uProbeN; uniform vec4 uProbeX, uProbeZ;
+uniform sampler2D uLM, uLeaves, uGlow, uShare; uniform float uRows;       // light of the books, shade of the leaves, second-hand light of the lamps, share of the forest in the soft light
+uniform sampler2DShadow uShadow, uShadowG, uShadowW; uniform mat4 uSunVP; uniform vec2 uSoft;      // seen from the sun: things that can move, those that glow at night, wood
+uniform samplerCube uEnv; uniform sampler3D uProbe; uniform vec4 uProbeX, uProbeZ;
 uniform vec4 uLampP[7], uLampC[7], uLampG[7]; uniform int uLamps;        // place + size, light + owner, how bright it looks in a reflection + watts
 uniform float uSelf, uDark;                                                // this object throws no soft shade on itself (0 globe, 1 figurine, 2 hourglass, 3 dove, 9 the globe's block); its own lamps do not light it
 uniform vec4 uFoot[4], uHems, uCard[32], uCardB[4], uCardY; uniform vec2 uCardQ[32];      // the objects, roughly: feet; 8 slices each (x0 x1 z0 z1 | half depth, how full); all slices together; distance y
@@ -59,19 +60,11 @@ float noise(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
 float fbm(vec3 p){ return (noise(p)*.5+noise(p*2.03+7.1)*.25+noise(p*4.1+3.7)*.125+noise(p*8.2+1.3)*.0625)/.9375; }
 vec3 ramp3(float x,float a,vec3 A,float b,vec3 B){ return mix(A,B,sat((x-a)/(b-a))); }
 
-/* which shelf: 0 top .. , -1 none */
-int cell(vec3 p){ if(abs(p.x)>uCase.x+.012) return -1; for(int i=0;i<int(uCase.w);i++) if(p.z>uFloors[i]-uCase.z*.5&&p.z<=uFloors[i]+uCase.y+uCase.z*.5) return i; return -1; }
+/* which shelf: 0 top .. , -1 none. (the hollow is carved: its walls, ceiling and floor are not quite straight) */
+int cell(vec3 p){ if(abs(p.x)>uCase.x+.04||p.z>uFloors[0]+uCase.y+.05) return -1; for(int i=0;i<int(uCase.w);i++) if(p.z>uFloors[i]-uCase.z*.5||(i==int(uCase.w)-1&&p.z>uFloors[i]-.05)) return i; return -1; }
 
-/* sun and moon come through the panes of the window; its bars blur with the distance */
-float panes(vec3 p){
-  float t=p.y-(uRoom0.y-.065); if(t<.02) return 0.;
-  vec2 q=p.xz-uSun.xz/uSun.y*t; float w=t*.0105+.003;
-  float a=smoothstep(-w,w,q.x-uWin.x-.0606)*smoothstep(-w,w,uWin.y-.065-q.x)*smoothstep(-w,w,q.y-uWin.z-.066)*smoothstep(-w,w,uWin.w-.061-q.y);
-  float cx=(uWin.y-uWin.x)/3., cz=(uWin.w-uWin.z)/4.;
-  for(int i=1;i<3;i++){ float d=abs(q.x-uWin.x-cx*float(i)); a*=1.-(smoothstep(-w,w,.027+d)-smoothstep(-w,w,d-.027)); }
-  for(int i=1;i<4;i++){ float d=abs(q.y-uWin.z-cz*float(i)); a*=1.-(smoothstep(-w,w,.0247+d)-smoothstep(-w,w,d-.0247)); }
-  return a;
-}
+/* sun and moon come through the leaves */
+float leaves(vec3 p){ return texture(uLeaves,vec2(dot(vec4(p,1.),uLeafX),dot(vec4(p,1.),uLeafY))).r; }
 const vec2 DISC[12]=vec2[12](vec2(-.326,-.406),vec2(-.840,-.074),vec2(-.696,.457),vec2(-.203,.621),vec2(.962,-.195),vec2(.473,-.480),vec2(.519,.767),vec2(.185,-.893),vec2(.507,.064),vec2(.896,.412),vec2(-.322,-.933),vec2(-.792,-.598));
 float shade(sampler2DShadow m,vec3 p){
   vec3 q=(uSunVP*vec4(p,1.)).xyz*.5+.5; vec2 e=min(q.xy,1.-q.xy); if(min(e.x,e.y)<.004||q.z>1.) return 1.;
@@ -80,32 +73,40 @@ float shade(sampler2DShadow m,vec3 p){
 float shades(vec3 p){ float s=shade(uShadow,p); if(uNight<1.&&s>.001) s*=mix(shade(uShadowG,p),1.,uNight); return s; }       // shadows of everything that moves
 float own=1.;        // the shadows that figurine and dove throw on themselves, see F.paint
 /* sun or moon on something that moves. It is in the shadow map itself, so look a little above its surface, more so where the light grazes it */
-vec3 sunAt(vec3 p,vec3 n){ float w=panes(p); if(w<=.001) return vec3(0); w*=shade(uShadowW,p); if(w<=.001) return vec3(0); float c=dot(n,uSun); return mix(uSunDay,uSunNight,uNight)*w*min(own,shades(p+n*(.0005+.0027*sqrt(max(0.,1.-c*c)))-uSun*.0005)); }
+vec3 sunAt(vec3 p,vec3 n){ float w=leaves(p); if(w<=.001) return vec3(0); w*=shade(uShadowW,p); if(w<=.001) return vec3(0); float c=dot(n,uSun); return uSunLight*w*min(own,shades(p+n*(.0005+.0027*sqrt(max(0.,1.-c*c)))-uSun*.0005)); }
 
-/* what of the window can be seen from p: a rectangle, cut off by the edges of the shelf and by the books beside it.
-   All in slopes, sideways (x, z) and upwards (y, w) per metre towards the window */
+/* how bright the forest is in the direction d: dark below, brighter and brighter upwards, most of all on the right (window.py) */
+vec3 sky(vec3 d){ float u=max(d.z,0.), q=u*u; return max(uSky[0]+uSky[1]*q+uSky[2]*q*q+d.x*u*(uSky[3]+uSky[4]*q),0.); }
+/* what of it can be seen from p: a rectangle, cut out by the rim of the hollow, by the shelves and by the books beside it.
+   All in slopes, sideways (x, z) and upwards (y, w) per metre outwards */
 vec4 pane(vec3 p){
-  float far=p.y-uRoom0.y+.05; vec2 l=(uWin.xz-p.xz)/far, h=(uWin.yw-p.xz)/far; int c=cell(p);
-  if(c>=0&&p.y>.001){ float z0=uFloors[c]; l=max(l,vec2(-uCase.x-p.x,z0-p.z)/p.y); h=min(h,vec2(uCase.x-p.x,z0+uCase.y-p.z)/p.y);
-    if(p.y>.035) for(int i=0;i<3;i++){ vec4 r=uRow[i]; if(r.w>0.&&abs(r.z-z0)<.05&&r.y<=p.x+.004) l.x=max(l.x,(r.y-p.x)/(p.y-.03)); } }
-  return vec4(l,max(h,l));
+  float a=1./max(p.y-uRim.w,1e-4), b=1./max(p.y-uLip,1e-4); vec2 l=(vec2(-uRim.x,uRim.y)-p.xz)*a, h=(vec2(uRim.x,uRim.z)-p.xz)*a; int c=0; for(int i=1;i<int(uCase.w);i++) if(p.z<uFloors[i-1]-uCase.z*.5) c=i; float z0=uFloors[c];
+  if(c<int(uCase.w)-1) l.y=max(l.y,(z0-p.z)*b); if(c>0) h.y=min(h.y,(z0+uCase.y-p.z)*b);
+  if(p.y>.035) for(int i=0;i<3;i++){ vec4 r=uRow[i]; if(r.w>0.&&abs(r.z-z0)<.05){ if(r.y<=p.x+.004) l.x=max(l.x,(r.y-p.x)/(p.y-.03)); if(r.x>=p.x-.004) h.x=min(h.x,(r.x-p.x)/(p.y-.03)); } }
+  l=clamp(l,-40.,40.); h=clamp(h,-40.,40.); return vec4(l,max(h,l));
 }
-/* light from there on a surface: summed over 12 points of the window (agrees with Cycles to about 1 %, see window.py) */
-float seen(vec3 n,vec4 w){
-  vec2 a=(w.zw-w.xy)/vec2(3.,4.); float s=0.; for(int i=0;i<12;i++){ vec2 q=w.xy+a*(vec2(i%3,i/3)+.5); float k=1.+dot(q,q); s+=max(n.x*q.x-n.y+n.z*q.y,0.)/(k*k); } return s*a.x*a.y/PI;
+/* a rectangle in slopes: its middle on the sky, and how large it is there */
+float patch_(vec2 x,vec2 y,out vec3 d){ vec2 a=atan(x); float m=(a.x+a.y)*.5, c=cos(m); vec2 t=y*c, b=t*inversesqrt(1.+t*t); float z=(b.x+b.y)*.5, q=sqrt(1.-z*z); d=vec3(sin(m)*q,-c*q,z); return max(a.y-a.x,0.)*max(b.y-b.x,0.); }
+/* light from there on a surface: summed over 12 directions (agrees with Cycles to about 8 %, see window.py) */
+vec3 seen(vec3 n,vec4 w){
+  vec2 a=atan(w.xz); float da=(a.y-a.x)/3.; vec3 s=vec3(0); if(da<=0.) return s;
+  for(int i=0;i<3;i++){ float m=a.x+da*(float(i)+.5), c=cos(m), k=sin(m); vec2 t=w.yw*c, b=t*inversesqrt(1.+t*t); float db=(b.y-b.x)*.25; for(int j=0;j<4;j++){ float z=b.x+db*(float(j)+.5), q=sqrt(1.-z*z); vec3 d=vec3(k*q,-c*q,z); s+=sky(d)*max(dot(n,d),0.)*db; } }
+  return s*da/PI;
 }
-/* the share of that rectangle which the objects hide */
-float blocked(vec3 p,vec4 w){
-  vec2 z=w.zw-w.xy; if(min(z.x,z.y)<=1e-4) return 0.; float s=0., glow=1.-uNight;
+/* the share of that light which the objects keep away; all: how much it is */
+uniform int uThings, uSlices, uStrips;       // 4, 8 and 6: numbers the compiler does not know, or else it writes these loops out and takes a minute
+float hides(vec2 x,vec2 y,vec3 n){ vec3 d; float a=patch_(x,y,d); return a>0.?a*lum(sky(d))*max(dot(n,d),0.):0.; }
+float blocked(vec3 p,vec3 n,vec4 w,float all){
+  if(all<=1e-4) return 0.; float s=0., glow=1.-uNight;
   if(uSelf!=0.&&glow>0.){       // the ball: cut into 6 strips, each as wide as the line of sight stays inside
     vec3 c=uBall.xyz-p; float t=-c.y, R=uBall.w, k=dot(c,c)-R*R, d2=t*t+c.z*c.z-R*R;
     if(t>-R*.5&&k>1e-5){ float v0=w.y, v1=w.w; if(d2>0.){ float q=sqrt(d2), a=t*q+c.z*R, b=t*q-c.z*R; if(a>0.) v0=max(v0,(c.z*q-t*R)/a); if(b>0.) v1=min(v1,(c.z*q+t*R)/b); }
-      if(v1>v0){ float dv=(v1-v0)/6., A=min(c.x*c.x-k,-1e-5), u=0.; for(int i=0;i<6;i++){ float v=v0+(float(i)+.5)*dv, m=t+c.z*v, D=c.x*c.x*m*m-A*(m*m-k*(1.+v*v)); if(D<=0.) continue; float q=sqrt(D); u+=max(min((-c.x*m-q)/A,w.z)-max((-c.x*m+q)/A,w.x),0.); } s+=u*dv*glow; } } }
-  for(int o=0;o<4;o++){ float f=o==1||o==3?glow:1., t=p.y-uCardY[o]; if(f<=0.||float(o)==uSelf||(o==0&&uSelf==9.)) continue; vec4 b=uCardB[o]; int n=o==0?1:8;
+      if(v1>v0){ float dv=(v1-v0)/6., A=min(c.x*c.x-k,-1e-5); for(int i=0;i<uStrips;i++){ float v=v0+(float(i)+.5)*dv, m=t+c.z*v, D=c.x*c.x*m*m-A*(m*m-k*(1.+v*v)); if(D<=0.) continue; float q=sqrt(D); s+=hides(vec2(max((-c.x*m+q)/A,w.x),min((-c.x*m-q)/A,w.z)),vec2(v-.5*dv,v+.5*dv),n); } } } }
+  for(int o=0;o<uThings;o++){ float f=o==1||o==3?glow:1., t=p.y-uCardY[o]; if(f<=0.||float(o)==uSelf||(o==0&&uSelf==9.)) continue; vec4 b=uCardB[o]; int m=o==0?1:uSlices;
     vec2 e=vec2(max(t-.12,.004),t+.12); if(e.y<.004||max((b.y-p.x)/e.x,(b.y-p.x)/e.y)<w.x||min((b.x-p.x)/e.x,(b.x-p.x)/e.y)>w.z) continue;
-    for(int i=o*8;i<o*8+n;i++){ vec4 k=uCard[i]; vec2 q=uCardQ[i]; float t1=max(t-q.x,.003), t2=t+q.x, tm=max(t,.003); if(t2<=.003||q.y<=0.) continue; vec4 a=k-p.xxzz;
-      vec2 x=vec2(max(min(a.x/t1,a.x/t2),w.x),min(max(a.y/t1,a.y/t2),w.z)), y=vec2(max(a.z/tm,w.y),min(a.w/tm,w.w)); s+=max(x.y-x.x,0.)*max(y.y-y.x,0.)*q.y*f; } }
-  return sat(s/(z.x*z.y));
+    for(int i=o*8;i<o*8+m;i++){ vec4 k=uCard[i]; vec2 q=uCardQ[i]; float t1=max(t-q.x,.003), t2=t+q.x, tm=max(t,.003); if(t2<=.003||q.y<=0.) continue; vec4 a=k-p.xxzz;
+      vec2 x=vec2(max(min(a.x/t1,a.x/t2),w.x),min(max(a.y/t1,a.y/t2),w.z)), y=vec2(max(a.z/tm,w.y),min(a.w/tm,w.w)); if(x.y>x.x&&y.y>y.x) s+=hides(x,y,n)*q.y*f*smoothstep(.003,.06,t2); } }
+  return sat(s/(all*PI));
 }
 
 /* light of the baked grid on something that can move */
@@ -116,22 +117,26 @@ vec3 probe(sampler3D s,vec3 p,vec3 n){
   vec3 n2=n*n, r=vec3(0); for(int a=0;a<3;a++){ float d=float(2*a)+(n[a]>0.?1.:0.); r+=n2[a]*textureLod(s,vec3(u,v,((f*6.+d)*nz+h)/N.z),0.).rgb; }
   return r;
 }
-/* soft light on something that moves: straight from the window, and what the walls send back */
-vec3 around(vec3 p,vec3 n){ vec4 w=pane(p); float b=blocked(p,w); vec3 o=vec3(0); if(uNight<1.) o+=probe(uProbeD,p,n)*(1.-uNight); if(uNight>0.) o+=probe(uProbeN,p,n)*uNight; return mix(uPaneD,uPaneN,uNight)*seen(n,w)*(1.-b)+o*(1.-.3*b); }
-vec3 baked(vec2 uv){ uv.y*=uRows; return sq(texture(uLMd,uv).rgb)*uLight.x*(1.-uNight)+sq(texture(uLMn,uv).rgb)*uLight.y*uNight; }
+/* how much of the walls around the ball hides (by night it glows itself) */
+float ball(vec3 p,vec3 n){ vec3 d=uBall.xyz-p; float r2=dot(d,d), k=min(uBall.w*uBall.w/r2,1.); return uSelf==0.?0.:k*sat((dot(n,d)/sqrt(r2)+k*.5)/(1.+k*.5))*(1.-uNight); }
+/* soft light on something that moves: straight from the forest, and what the walls send back */
+vec3 around(vec3 p,vec3 n){ vec4 w=pane(p); vec3 s=seen(n,w); float b=blocked(p,n,w,lum(s)); return s*uTone*(1.-b)+probe(uProbe,p,n)*(1.-.3*b)*(1.-.85*ball(p,n)); }
+vec3 baked(vec2 uv){ uv.y*=uRows; return sq(texture(uLM,uv).rgb)*uLight; }
 
 /* lamplight from the wood around, on things that move */
 vec3 strayed(vec3 p){ vec3 o=vec3(0); if(uNight>0.) for(int i=0;i<uLamps;i++){ vec3 d=uLampP[i].xyz-p; o+=uLampC[i].rgb*vec3(.055,.011,.002)/(dot(d,d)+.05); } return o*uNight; }
+float tight=0.;       // on a tight curve much of the forest shrinks into one pixel: as much is blurred
+void curve(vec3 r){ tight=log2(max(length(fwidth(r))*110.,1.)); }
 /* what a surface sees in its shine */
 vec3 mirror(vec3 p,vec3 r,float rough){
-  vec3 a=(uRoom1-p)/r, b=(uRoom0-p)/r, m=max(a,b); float t=min(m.x,min(m.y,m.z)); vec3 d=p+r*t-uProbeAt; float l=rough/.95*5.;
-  vec3 o=vec3(0); if(uNight<1.) o+=sq(textureLod(uEnvD,d,l).rgb)*uMirror.x*(1.-uNight); if(uNight>0.) o+=sq(textureLod(uEnvN,d,l).rgb)*uMirror.y*uNight; return o;
+  vec3 a=(uRoom1-p)/r, b=(uRoom0-p)/r, m=max(a,b); float t=min(m.x,min(m.y,m.z)); vec3 d=p+r*t-uProbeAt; float l=max(rough/.95*5.,min(tight,4.));
+  return sq(textureLod(uEnv,d,l).rgb)*uMirror;
 }
-/* inside the case most of the room is hidden by the boards */
+/* inside the hollow most of the forest is hidden */
 float opening(vec3 p,vec3 r,float rough){
-  int c=cell(p); if(p.y<=.002||c<0) return 1.;
-  if(r.y>-.02){ float t=(uRoom1.y-p.y)/max(r.y,.02); vec3 q=p+r*t; float z0=uFloors[c]; return mix(.35,1.,smoothstep(-.02,.02,uCase.x-abs(q.x))*smoothstep(-.02,.02,q.z-z0)*smoothstep(-.02,.02,z0+uCase.y-q.z)); }      // the back of the case
-  float t=p.y/-r.y; vec3 q=p+r*t; float w=.012+t*rough*.7, z0=uFloors[c];
+  int c=cell(p); if(p.y<=-.04||c<0) return 1.;
+  if(r.y>-.02){ float t=(uRoom1.y-p.y)/max(r.y,.02); vec3 q=p+r*t; float z0=uFloors[c]; return mix(.35,1.,smoothstep(-.02,.02,uCase.x-abs(q.x))*smoothstep(-.02,.02,q.z-z0)*smoothstep(-.02,.02,z0+uCase.y-q.z)); }      // the back of the hollow
+  float t=(p.y+.045)/-r.y; vec3 q=p+r*t; float w=.012+t*rough*.7, z0=uFloors[c];
   float v=smoothstep(-w,w,q.x+uCase.x)*smoothstep(-w,w,uCase.x-q.x)*smoothstep(-w,w,q.z-z0)*smoothstep(-w,w,z0+uCase.y-q.z); return mix(.16,1.,v);
 }
 #ifdef PICTURE
@@ -145,7 +150,7 @@ vec3 wall(vec3 q,float size){          // where something stands in front of the
   vec2 s=clamp(onScreen(q),.004,.996); s.x=s.x*.5+.5; float l=log2(max(size*uScreen.z,1.)); vec4 c=textureLod(uPic,s,l); if(c.a<.9) c+=(1.-c.a)*textureLod(uPic,s,max(l+1.5,2.5)); if(c.a<.9) c+=(1.-c.a)*textureLod(uPic,s,max(l+3.,4.)); return c.rgb/max(c.a,.02); }
 float overlap(float q,float w,float e,float a,float b){ return clamp((min(q+w+e,b)-max(q-w-e,a))/(2.*w),0.,1.); }        // e: how far the ray moves sideways (or up) while it passes through the thing
 vec3 ahead(vec3 p,vec3 r,float wide,float side,out vec3 end,out float dist,out float left){
-  vec3 a=p.y<0.?p-r*(p.y/r.y):p; int c=cell(a); float t=(.285-p.y)/r.y;
+  vec3 a=p.y<0.?p-r*(p.y/r.y):p; int c=cell(a); float t=(uRoom1.y-p.y)/r.y;
   if(c<0) t=max(-p.y/r.y,.002); else { float z0=uFloors[c]; vec2 far=vec2(((r.x>0.?uCase.x:-uCase.x)-p.x)/(abs(r.x)<1e-4?1e-4:r.x),(r.z>0.?z0+uCase.y-p.z:z0-p.z)/(abs(r.z)<1e-4?1e-4:r.z)); if(far.x>0.) t=min(t,far.x); if(far.y>.002) t=min(t,far.y); }
   end=p+r*t; dist=t; vec3 o=vec3(0); float dim=1.; left=1.; if(c>=0){ float lo=uFloors[c], hi=lo+uCase.y, k=1.-end.y/uEye.y, w=.002+wide*t*.7; if(hi<uEye.z){ if(end.z>hi-.004) dim=.35; end.z=min(end.z,uEye.z+(hi-uEye.z)*k-w); } if(lo>uEye.z) end.z=max(end.z,uEye.z+(lo-uEye.z)*k+w); }        // what the front edge of a board hides from the eye (its underside, its top, the wall next to it): the nearest place that can be seen, for undersides darker
   if(uSelf!=0.){ vec3 m=uBall.xyz-p; float b=dot(m,r), d=length(m-r*b), w=wide*b+.001; if(b>0.&&d<uBall.w+w){ float k=smoothstep(w,-w,d-uBall.w); float h=sqrt(max(uBall.w*uBall.w-d*d,0.)); o+=k*side*pic(p+r*(b-h),w)*mix(1.,mix(.40,1.,h/uBall.w),uNight); left-=k; } }        // seen at a flat angle the ball glows less
@@ -183,38 +188,39 @@ float under(vec3 p,vec3 n){       // uFoot = x, y, floor z, half size (minus = r
   for(int i=0;i<4;i++){ vec4 f=uFoot[i]; float h=f.z-p.z; if(h<-.002||h>.05||f.w==0.) continue; h=max(h-.006,0.); vec2 d=p.xy-f.xy; float s;
     if(i==1) s=min(length(d-uHems.xy)-.0330,length(d-uHems.zw)-.0305); else if(f.w<0.) s=length(d)+f.w; else { float a=.4189; d=mat2(cos(a),-sin(a),sin(a),cos(a))*d; vec2 q=abs(d)-f.w; s=length(max(q,0.))+min(max(q.x,q.y),0.); }
     vec4 k=i==0?vec4(.25,.007,.20,.04):vec4(.75,.004,.04,.04); float a=max(s,0.), air=exp(-h*60.); bool lit=i==1||i==3;        // k: how dark, over how many metres, twice; fitted to the pictures (compare.py)
-    o*=1.-(k.x*exp(-a/(k.y+h))+k.z*exp(-a/k.w))*air*(lit?1.-.5*uNight:1.); if(i==0) o*=exp(min(s,0.)/.006); if(lit) footLamp*=1.-.9*exp(-a/(.006+h))*air; }
+    o*=1.-(k.x*exp(-a/(k.y+h))+k.z*exp(-a/k.w))*air*(lit?1.-.5*uNight:1.); if(i==0) o*=exp(min(s,0.)/.006); if(lit) footLamp*=(1.-.9*exp(-a/(.006+h))*air)*(i==3?1.-.5*exp(-a/.05)*air:1.); }
   return o;
 }
 /* do the rows of books leave the way to a lamp free? z0: floor of its shelf */
 float pastBooks(vec3 p,vec3 l,float rad,float z0){
   float v=1.; for(int i=0;i<3;i++){ vec4 r=uRow[i]; if(r.w<=0.||abs(r.z-z0)>.05) continue; float e=l.x>r.y?r.y:r.x, d=abs(p.x-e); if((p.x-e)*(l.x-e)>=0.) continue; float t=(e-l.x)/(p.x-l.x); vec3 q=mix(l,p,t); float w=.006+rad*(1.-t)*.6, o=max(smoothstep(-w,w,q.z-z0-r.w),smoothstep(-w,w,q.y-.205));
 #ifdef PICTURE
-    if(d>=.007) v*=o;
+    if(d>=.007) v*=max(o,smoothstep(w*1.6,-w*1.6,q.y-.028));        // (light also passes in front of the books)
 #else
     float plate=smoothstep(w,-w,q.z-z0-.232)*smoothstep(-.005,.005,q.y-.031)*smoothstep(w,-w,q.y-.161);        // a row ends with a bookend; what lies behind the outermost book is hidden by it as well. A book that is tipped out comes into the light little by little
     v*=(1.-plate)*(1.-smoothstep(.007,.013,d)*(1.-max(o,smoothstep(.005,-.005,q.y-.042))));
 #endif
   } return v;
 }
+const vec2 POST[3]=vec2[3](vec2(-.0310,-.0321),vec2(.0433,-.0108),vec2(-.0123,.0429));        // of the hourglass, from its middle (objects.py)
 /* glow of the objects at night: boards, rows of books, the globe's block and the caps of the hourglass stand in its way */
 float lampSeen(vec3 p,vec3 l,float rad,float owner){
-  bool li=l.y>0., pi=p.y>0.0005; int c=cell(li?l:p); float v=1.;
-  if(owner==2.){ vec3 a=p-uHour.xyz, b=l-uHour.xyz; float h=dot(a,uAxis.xyz); if(abs(h)>uAxis.w+.0025){ float e=h>0.?uAxis.w:-uAxis.w, g=dot(b,uAxis.xyz), t=(e-g)/(h-g), w=.003+rad*(1.-t); v=smoothstep(-w,w,length(mix(b,a,t)-uAxis.xyz*e)-uHour.w); } }
+  const float LIP=-.03; bool li=l.y>LIP, pi=p.y>LIP; int c=cell(li?l:p); float v=1.;        // LIP: where the shelves end in front. Their edges are round: what turns away from the lamp there gets dark by itself
+  if(owner==2.){ vec3 a=p-uHour.xyz, b=l-uHour.xyz; float h=dot(a,uAxis.xyz); if(abs(h)>uAxis.w+.0025){ float e=h>0.?uAxis.w:-uAxis.w, g=dot(b,uAxis.xyz), t=(e-g)/(h-g), w=.003+rad*(1.-t); v=smoothstep(-w,w,length(mix(b,a,t)-uAxis.xyz*e)-uHour.w); }
+    vec2 to=a.xy-b.xy; float far=max(length(to),1e-4); to/=far; for(int i=0;i<3;i++){ vec2 k=POST[i]*vec2(uAxis.z>0.?1.:-1.,1.)-b.xy; float along=dot(k,to); if(along>0.&&along<far) v*=1.-.45*smoothstep(.021,.006,length(k-to*along)); } }       // its three posts
+  if(owner!=2.&&uSelf!=2.){ vec2 a=l.xy-uHour.xy, b=p.xy-l.xy; float t=clamp(-dot(a,b)/dot(b,b),0.,1.), w=.004+rad*(1.-t)*.7, z=mix(l.z,p.z,t)-uHour.z; v*=1.-.6*smoothstep(w,-w,length(a+b*t)-.036)*smoothstep(w,-w,abs(z)-uAxis.w-.012); }       // the hourglass stands in the way of the other lamps
   if(uSelf!=9.&&p.z<uBlock.z-.0005&&p.z>uBlock.z-.06&&l.z>uBlock.z){ float t=(uBlock.z-p.z)/(l.z-p.z), a=.4189, w=.002+rad*t; vec2 q=mix(p.xy,l.xy,t)-uBlock.xy; q=abs(mat2(cos(a),-sin(a),sin(a),cos(a))*q)-uBlock.w; v*=smoothstep(-w,w,length(max(q,0.))+min(max(q.x,q.y),0.)); }
   if(v<=0.||(!li&&!pi)) return v;
   if(li&&pi) return cell(p)!=c?0.:v*pastBooks(p,l,rad,uFloors[c]);
-  float t=l.y/(l.y-p.y); vec3 q=mix(l,p,t); if(c<0) return 0.; float w=.004+rad*(li?1.-t:t)*.9, z0=uFloors[c];
-#ifndef PICTURE
+  float t=(l.y-LIP)/(l.y-p.y); vec3 q=mix(l,p,t); if(c<0) return 0.; float w=.008+rad*(li?1.-t:t)*.9, z0=uFloors[c];
   if(li) v*=pastBooks(p,l,rad,z0);
-#endif
-  return v*smoothstep(-w,w,q.x+uCase.x)*smoothstep(-w,w,uCase.x-q.x)*smoothstep(-w,w,q.z-z0)*smoothstep(-w,w,z0+uCase.y-q.z);
+  return v*smoothstep(-w,w,q.x+uCase.x+.03)*smoothstep(-w,w,uCase.x+.03-q.x)*smoothstep(-w,w,q.z-z0+.02)*smoothstep(-w,w,z0+uCase.y+.03-q.z);
 }
 /* a lamp is a disc that faces the surface, as in Cycles: close by it no longer grows with 1/distance2, and it sets softly behind the horizon.
    In the still pictures part of the light of figurine and dove is missing: Cycles gets it half from rays aimed at the lamp, which pass the body
    around it, and half from random rays, which do not. LOST is a fit to that, by direction: it gives the look of the pictures (library_source/README.md, The light).
    spec, spec2: the glowing things mirrored in the surface and in its varnish */
-const vec3 LOST[4]=vec3[4](vec3(0),vec3(.345,1.3,.071),vec3(1),vec3(.551,1.3,.14)); const vec4 OWN=vec4(1,.75,1.05,.75), SKIN=vec4(.07,.10,.36,.17);        // on the thing itself; light of the glowing surface on top of its lamps
+const vec3 LOST[4]=vec3[4](vec3(0),vec3(.07,.30,0.),vec3(1),vec3(.15,.38,.15)); const vec4 OWN=vec4(1,.75,1.05,.75), SKIN=vec4(-.01,.10,.36,.17);        // on the thing itself; light of the glowing surface on top of its lamps
 void lamps(vec3 p,vec3 n,vec3 v,vec3 f0,float rough,float rough2,out vec3 diff,out vec3 spec,out vec3 spec2){
   diff=vec3(0); spec=vec3(0); spec2=vec3(0); if(uNight<=0.) return; vec3 rd=reflect(-v,n); float all=213.; for(int i=0;i<uLamps;i++){ vec3 d=uLampP[i].xyz-p; float r2=dot(d,d); all+=2.915*uLampG[i].w*max(dot(n,d),0.)/(r2*sqrt(r2)); }
   for(int i=0;i<uLamps;i++){ vec4 L=uLampP[i], C=uLampC[i]; if(C.w==uDark) continue; vec3 d=L.xyz-p; float r2=dot(d,d), r=sqrt(r2), c=dot(n,d)/r, z=sqrt(max(1.-c*c,1e-4)), a=c*r/(L.w*z), nl=a>=1.?c:a<=-1.?0.:L.w*z/r*pow((a+1.)*.5,2.24); if(nl<=0.) continue;
@@ -231,7 +237,7 @@ float bright=0.;                // how much of the window a place sees that is h
 struct Stuff{ vec3 c; float rough, metal, coat, coatRough, spec; };
 vec3 finish(Stuff s,vec3 p,vec3 n,vec3 g,vec3 v,vec3 amb,float ao){
   vec3 cn=outer==vec3(0)?g:outer;
-  float nv=sat(dot(n,v)); nv=min(1.,nv+.5*fwidth(nv)); vec3 f0=mix(vec3(.08*s.spec),s.c,s.metal), r=reflect(-v,n); if(dot(r,g)<0.) r=normalize(r-g*dot(r,g)*1.02);
+  float nv=sat(dot(n,v)); nv=min(1.,nv+.5*fwidth(nv)); vec3 f0=mix(vec3(.08*s.spec),s.c,s.metal), r=reflect(-v,n); if(dot(r,g)<0.) r=normalize(r-g*dot(r,g)*1.02); curve(r);
   float nl=mix(sat(dot(n,-uSun))*smoothstep(-.02,.06,dot(g,-uSun)),.5,thin); vec3 sun=vec3(0); if(max(nl,dot(g,-uSun))>0.) sun=sunAt(p,g)*sunny; vec3 ld,ls,l2; lamps(p,n,v,f0,s.rough,s.coat>0.?s.coatRough:0.,ld,ls,l2); float fs=flat5(v,-uSun);
   float cf=s.coat*(.04+.96*pow(1.-nv,5.)); vec3 kd=s.c*(1.-s.metal)*(1.-split(vec3(f0.g),s.rough,nv));
   vec3 o=kd*(amb+sun*nl+ld*ao);
@@ -261,35 +267,37 @@ void wood(vec2 uv,vec3 p,vec3 n,out Stuff s,out vec3 nn){
 }`;
 
 const F = {};
-/* shelves, panelling, bookends: straight from the layers of the picture */
+/* the hollow and the bookends: straight from the layers of the picture */
 F.wood = `
-uniform sampler2D uWoodD, uWoodN, uWoodS, uPaint; uniform vec4 uView, uStill; uniform vec3 uMoon; uniform vec2 uAt; uniform int uSpots;     // uAt: corner of the tile being drawn | uView: pixels -> picture | scales of the layers | moonlight / sunlight
+uniform sampler2D uWoodD, uWoodS, uPaint, uFaces; uniform vec4 uView, uStill, uBlockAt; uniform vec2 uAt; uniform int uSpots;     // uAt: corner of the tile being drawn | uView: pixels -> picture | scales of the layers: soft light, sun, colour | where the wood is on uShare and uGlow
 /* the layer with the sun knows no shadows, those are thrown live. This is the one of the books in their rows, on the wall behind them */
 float rowShade(vec3 p){
   float v=1.; vec2 s=uSun.xz/uSun.y; for(int i=0;i<3;i++){ vec4 k=uRow[i]; if(k.w<=0.) continue; vec2 x=(p.x-k.xy)/(abs(s.x)<1e-3?1e-3:s.x); float u0=max(p.y-.205,min(x.x,x.y)), u1=min(min(p.y-.03,max(x.x,x.y)),(k.z+k.w-p.z)/max(-s.y,1e-3)); if(p.z>k.z-.02) v*=1.-smoothstep(-.004,.016,u1-u0); }
   return v;
 }
-vec3 calmLight(vec2 st,float l,float sunny){ vec3 o=sq(textureLod(uWoodS,st,l).rgb)*uStill.z*mix(vec3(1),uMoon,uNight)*sunny; if(uNight<1.) o+=sq(textureLod(uWoodD,st,l).rgb)*uStill.x*(1.-uNight); if(uNight>0.) o+=sq(textureLod(uWoodN,st,l).rgb)*uStill.y*uNight; return o; }
-/* the varnish mirrors what stands on the shelf. The layers know the reflections of a shelf with books only, so just the difference is added. The first 5 cm of the side walls belong to the frame and have more varnish.
+vec3 calmLight(vec2 st,float l,float sunny){ return sq(textureLod(uWoodS,st,l).rgb)*uStill.y*sunny+sq(textureLod(uWoodD,st,l).rgb)*uStill.x; }
+/* smooth wood mirrors a little what stands on it. The layers know the reflections of a shelf with books only, so just the difference is added.
    brass: at night the layers do not know what metal mirrors, not even the books beside it */
 vec3 mirrored(vec3 p,vec3 r,float wide,vec3 lift,float side,float brass){
-  r=normalize(r+lift); vec3 end; float t; int c=cell(p);
+  r=normalize(r+lift); vec3 end; float t, free=1.; int c=cell(p);
   for(int i=0;i<3;i++){ vec4 k=uRow[i]; if(k.w<=0.||c<0||abs(k.z-uFloors[c])>.05) continue; bool in_row=p.x>k.x-(r.x>0.?.002:-.002)&&p.x<k.y+(r.x<0.?.002:-.002); if(in_row&&p.y>.02&&p.z<k.z+k.w) return vec3(0); float in_=in_row?(.03-p.y)/r.y:((r.x>0.?k.x:k.y)-p.x)/(abs(r.x)<1e-4?1e-4:r.x); vec3 q=p+r*in_; if(in_>0.&&q.y>.029&&q.y<.2&&q.z<k.z+k.w&&q.x>k.x-.001&&q.x<k.y+.001) return brass>0.?pic(q,wide*in_+.002)*brass:vec3(0);
-    if(r.z<0.&&p.z>k.z+k.w){ q=p+r*((k.z+k.w-p.z)/r.z); if(q.y>.029&&q.y<.205&&q.x>k.x-.001&&q.x<k.y+.001) return vec3(0); } }      // a row of books, from the front or from above: that is in the layers
+    if(r.z<0.&&p.z>k.z+k.w){ float t=(k.z+k.w-p.z)/r.z, w=.012+wide*t*1.4; q=p+r*t; free=min(free,1.-smoothstep(-w,w,q.y-.029)*smoothstep(-w,w,.205-q.y)*smoothstep(-w,w,q.x-k.x)*smoothstep(-w,w,k.y-q.x)); if(free<.01) return vec3(0); } }      // a row of books, from the front or from above: that is in the layers
   float left, shown=1.; vec3 o=ahead(p,r,wide,side,end,t,left), calm=calmLight(onScreen(end)*uScreen.xy*uView.xy+uView.zw,log2(max(wide*t*uScreen.w,1.)),rowShade(end)), h=mix(uEye,end,(.03-uEye.y)/(end.y-uEye.y));
-  for(int i=0;i<3;i++){ vec4 k=uRow[i]; if(k.w>0.&&h.z>k.z&&h.z<k.z+k.w) shown=min(shown,smoothstep(0.,.02,max(k.x-h.x,h.x-k.y))); }        // the wall behind the books cannot be looked up: there only the things count
-  return o+left*wall(end,wide*t)*shown-calm*(1.-left*(1.-shown));
+  for(int i=0;i<3;i++){ vec4 k=uRow[i]; if(k.w>0.&&h.z>k.z&&h.z<k.z+k.w) { float w=.02+wide*t*1.6; shown=min(shown,smoothstep(-w*.5,w,max(k.x-h.x,h.x-k.y))); } }        // the wall behind the books cannot be looked up: there only the things count
+  return (o+left*wall(end,wide*t)*shown-calm*(1.-left*(1.-shown)))*free;
 }
 const vec3 BRASS=vec3(.66,.43,.18);       // the bookends: metal is black in the layer with the colours of the wood, that is how they are found. At night the lamps shine in them
-const vec3 SPREAD[5]=vec3[5](vec3(.05,0.,1.),vec3(.09,.02,.4),vec3(.13,.12,.3),vec3(.15,.27,.2),vec3(.2,.45,.1));        // mirrored in the varnish, and in the wood below it in four spots: how wide, how far up, how much. uSpots = 5: a number the compiler does not know, or else it writes the loop out five times and takes three times as long
+const vec3 SPREAD[4]=vec3[4](vec3(.11,.03,.4),vec3(.15,.14,.3),vec3(.18,.30,.2),vec3(.24,.50,.1));        // mirrored in four spots: how wide, how far up, how much. uSpots = 4: a number the compiler does not know, or else it writes the loop out and takes much longer
 void main(){
   vec3 g=unit(vN), v=normalize(uEye-vP); if(dot(g,v)<0.) g=-g; vec2 st=(gl_FragCoord.xy+uAt)*uView.xy+uView.zw;
-  float sh=texture(uShare,vLM).r, b=blocked(vP,pane(vP)), un=under(vP,g), nv=sat(dot(g,v)), brass=0.;
-  vec3 soft=sq(texture(uWoodD,st,-.5).rgb)*uStill.x*(1.-uNight)+sq(texture(uWoodN,st,-.5).rgb)*uStill.y*uNight, sun=sq(texture(uWoodS,st,-.5).rgb)*uStill.z*mix(vec3(1),uMoon,uNight);
-  soft*=(1.-sh*b)*(1.-(1.-sh)*b*.3)*un; if(sun.r>.0004) sun*=shades(vP); vec3 o=soft+sun;
-  if(uNight>0.){ vec3 c=sq(texture(uPaint,st,-.5).rgb)*uStill.w, d, s, s2; brass=1.-smoothstep(.001,.004,c.r); lamps(vP,g,v,vec3(.52,.62,.28),brass>.01?.34:0.,0.,d,s,s2); o+=c*(d*footLamp+texture(uGlow,vLM).rgb*uNight*mix(1.,un,.5))+brass*s; brass*=uNight; }
-  vec3 r=reflect(-v,g); if(r.y>.1&&vP.y<.2835&&vP.y>.001){ float flat_=step(.5,g.z), f=.04+.96*pow(1.-nv,5.), coat=mix(abs(g.x)>.5&&vP.y<.05?.30:.14,.34,flat_)*f*(1.-brass), side=mix(mix(.38,.36,uNight),1.,flat_); vec3 base=mix(vec3(split(vec3(.036),.40,nv).g),BRASS,brass)*(1.-coat);
-    vec3 m=vec3(0); for(int i=0;i<uSpots;i++){ vec3 q=SPREAD[i]; m+=(i==0?vec3(coat):base*q.z)*mirrored(vP,r,q.x,g*q.y,side,brass); } o=max(o+m,o*.4); }
+  vec2 at=st*uBlockAt.xy+uBlockAt.zw; vec4 w=pane(vP); float sh=texture(uShare,at).r, b=blocked(vP,g,w,lum(seen(g,w))), un=under(vP,g), nv=sat(dot(g,v)), brass=0.;
+  vec3 soft=sq(texture(uWoodD,st,-.5).rgb)*uStill.x, sun=sq(texture(uWoodS,st,-.5).rgb)*uStill.y;
+  soft*=(1.-sh*b)*(1.-(1.-sh)*min(b*.3+ball(vP,g),.9))*un; if(sun.r>.0004) sun*=shades(vP); vec3 o=soft+sun;
+  if(uNight>0.){ vec3 c=sq(texture(uPaint,st,-.5).rgb)*uStill.z, d, s, s2, n; brass=1.-smoothstep(.001,.004,c.r); n.xz=vec2(texture(uFaces,st*vec2(.5,1.)).r,texture(uFaces,st*vec2(.5,1.)+vec2(.5,0.)).r)*2.-1.; n.y=sqrt(max(1.-dot(n.xz,n.xz),0.))*(g.y>.2?1.:-1.); n=brass>.01||dot(n,g)<.3?g:normalize(n);
+    float z1=uFloors[0]+uCase.y+.008, z0=uFloors[int(uCase.w)-1]-.008; vec2 q=abs(vP.xz-vec2(0.,(z1+z0)*.5))-vec2(uCase.x,(z1-z0)*.5)+.05; float bark=smoothstep(.014,.034,length(max(q,0.))+min(max(q.x,q.y),0.)-.05);        // on the bark there is no lamplight
+    if(bark<1.) lamps(vP,n,v,vec3(.52,.62,.28),brass>.01?.34:0.,0.,d,s,s2); else d=s=vec3(0); d*=1.-bark; o+=c*(d*footLamp+texture(uGlow,at).rgb*mix(1.,un,.5))+brass*s; }
+  vec3 r=reflect(-v,g); float fades=smoothstep(.08,.22,r.y)*smoothstep(-.03,.03,vP.y); if(fades>0.&&vP.y<.27){ float flat_=step(.5,g.z), side=mix(mix(.38,.36,uNight),1.,flat_); vec3 base=mix(vec3(split(vec3(.027),.55,nv).g),BRASS,brass);
+    vec3 m=vec3(0); for(int i=0;i<uSpots;i++){ vec3 q=SPREAD[i]; m+=base*q.z*mirrored(vP,r,q.x,g*q.y,side,brass); } o=max(o+m*fades,o*.4); }
   oC=packed(o,1.); }`;
 /* wood and metal of things that can be moved */
 F.loose = `${WOOD}
@@ -313,25 +321,26 @@ vec3 paper(vec2 q,float fine,float t,out float shut){
   k+=(noise(vec3(x*2.7,q.y*.012,uBook.y))-.5)*sat(1.7-fine*2.7)*.60+(noise(vec3(x*1.15,q.y*.009,uBook.y+3.))-.5)*sat(1.7-fine*1.15)*.42+(noise(vec3(x*.42,q.y*.006,uBook.y+7.))-.5)*.16+(noise(vec3(floor(sec),5.,uBook.y))-.5)*.20;
   return mix(vec3(.479,.347,.188),vec3(.863,.759,.565),smoothstep(.1,.9,.5+(k-.5)*t))*(1.-.17*t*smoothstep(.30+fine*.6,.05,gap));
 }
+/* The spine is made of triangles hardly higher than a pixel. Looked up inside each of them (centroid) thin lines are frayed; so the spine is looked up in the middle of the pixel (vStep). gx, gy: from one pixel to the next */
 void main(){
   vec3 g=unit(vN), v=normalize(uEye-vP), n=g; if(dot(g,v)<0.){ g=-g; n=g; } float id=floor(vM.x+.5), kind=uBook.x; vec2 mv=vUV2+uBook.y*vec2(.137,.211); vec3 glow=vec3(0); Stuff s;
-  vec2 uv=vec2(vUV.x,1.-vUV.y), fuv=uCellFoil.xy+uv*uCellFoil.zw, e=.9/vec2(textureSize(uFoil,0)); float foil0=0., dv=(uv.y-uDateBox.x)*uDateBox.z, date0=texture(uDates,uDate.xy+vec2(uv.x,clamp(dv,.01,.99))*uDate.zw,-.4).r*step(0.,dv)*step(dv,1.), mm=vUV2.x*1000., fine=fwidth(mm), shut=1., t=smoothstep(0.,.3,uBook.z); vec2 slope0=vec2(0);
-  if(kind<1.5){ foil0=texture(uFoil,fuv).r; slope0=vec2(texture(uFoil,fuv+vec2(e.x,0)).r-foil0,-(texture(uFoil,fuv+vec2(0,e.y)).r-foil0)); } foil0=pow(foil0,1.5); date0=pow(date0,kind<.5?mix(2.4,1.6,uNight):mix(3.2,2.4,uNight));        // in the pictures thin bright lines are thinner: there the browser averages them as colours, here they are averaged as light
-  vec3 print=lin(texture(uSpine,uCell.xy+uv*uCell.zw).rgb), lit=lin(texture(uSpineGlow,uCell.xy+uv*uCell.zw).rgb), skin=texture(uSkin,(vUV2/(kind<.5?.34:.17)+uSkinAt)*vec2(1.,-1.)).rgb;       // the scan lies exactly as in Blender (pictures are upside down here, hence the minus): it leans a little to one side, and that moves the shine
+  vec2 uv=clamp(id<.5?vec2(vStep.x,1.-vStep.y):vec2(vUV.x,1.-vUV.y),0.,1.), fuv=uCellFoil.xy+uv*uCellFoil.zw, gx=dFdx(vStep)*vec2(1.,-1.), gy=dFdy(vStep)*vec2(1.,-1.), fx=gx*uCellFoil.zw, fy=gy*uCellFoil.zw, e=.9/vec2(textureSize(uFoil,0)); float foil0=0., dv=(uv.y-uDateBox.x)*uDateBox.z, date0=texture(uDates,uDate.xy+vec2(uv.x,clamp(dv,.01,.99))*uDate.zw,-.4).r*step(0.,dv)*step(dv,1.), mm=vUV2.x*1000., fine=fwidth(mm), shut=1., t=smoothstep(0.,.3,uBook.z); vec2 slope0=vec2(0);
+  if(kind<1.5){ foil0=textureGrad(uFoil,fuv,fx,fy).r; slope0=vec2(textureGrad(uFoil,fuv+vec2(e.x,0),fx,fy).r-foil0,-(textureGrad(uFoil,fuv+vec2(0,e.y),fx,fy).r-foil0)); } foil0=pow(foil0,1.5); date0=pow(date0,kind<.5?mix(2.4,1.6,uNight):mix(3.2,2.4,uNight));        // in the pictures thin bright lines are thinner: there the browser averages them as colours, here they are averaged as light
+  vec3 print=lin(textureGrad(uSpine,uCell.xy+uv*uCell.zw,gx*uCell.zw,gy*uCell.zw).rgb), lit=lin(textureGrad(uSpineGlow,uCell.xy+uv*uCell.zw,gx*uCell.zw,gy*uCell.zw).rgb), skin=texture(uSkin,(vUV2/(kind<.5?.34:.17)+uSkinAt)*vec2(1.,-1.)).rgb;       // the scan lies exactly as in Blender (pictures are upside down here, hence the minus): it leans a little to one side, and that moves the shine
   if(id>2.5) s=Stuff(kind<1.5?mix(vec3(.686,.456,.102),vec3(.36,.05,.04),mix(.5,step(.5,fract(mm*.33)),sat(1.6-fine*2.6))):vec3(.9),.85,0.,0.,.2,.3);        // the band at head and tail
   else if(id>1.5) s=Stuff(paper(vec2(mm,vUV2.y*1000.),fine,t,shut),.85,0.,0.,.2,.3);
   else {
     float spine=step(id,.5), foil=foil0*spine, date=date0*spine; vec2 slope=slope0*spine;
     float n1=fbm(vec3(mv*38.,2.));
-    if(kind<.5){ vec3 a=skin; vec3 c=mix(uBase*.72,min(vec3(1),uBase*1.42+.004),smoothstep(.30,.72,.5+(n1-.5)*.6)); foil=max(foil,date); n=bent(g,vP,vUV2,(a.rg*2.-1.)*2.6*(1.-foil*.6)); s=Stuff(c,mix(.30,.52,sat((a.b-.25)/.55)),0.,.22,.28,.42); }
+    if(kind<.5){ vec3 a=skin; vec3 c=mix(uBase*.72,min(vec3(1),uBase*1.42+.004),smoothstep(.30,.72,.5+(n1-.5)*.6)); foil=max(foil,date); n=bent(g,vP,vUV2,(a.rg*2.-1.)*2.6*(1.-foil*.85)); s=Stuff(c,mix(.30,.52,sat((a.b-.25)/.55)),0.,.22,.28,.42); }
     else if(kind<1.5){ vec3 a=skin; vec3 c=id<.5?print:uBase; c*=mix(1.,mix(.55,1.06,sat((a.b-.35)/.6)),.85); n=bent(g,vP,vUV2,a.rg*2.-1.); s=Stuff(mix(c,uDateCol,date),.74,0.,0.,.28,.42); }
     else { vec3 c=id<.5?print:uBase; s=Stuff(mix(c,uDateCol,date),.34,0.,.25,.28,.42); }
-    if(foil>0.&&kind<1.5){ float pale=max(date,.5*t); vec3 gc=uGold*mix(vec3(.80,.76,.68),vec3(1),smoothstep(.25,.7,fbm(vec3(mv*9.,5.)))), dc=vec3(1.35,.86,.36)*mix(vec3(1),vec3(.88,.72,.40),uNight*(1.-t)); n=normalize(mix(n,bent(g,vP,vUV,slope*.09),.6)); s.c=mix(s.c,mix(gc,dc,pale),foil); s.metal=.86*foil*(1.-.75*pale); s.rough=mix(s.rough,n1*.16+.34,foil); s.coat*=1.-foil; }
+    if(foil>0.&&kind<1.5){ float pale=max(date,.5*t); vec3 gc=uGold*mix(vec3(.80,.76,.68),vec3(1),smoothstep(.25,.7,fbm(vec3(mv*9.,5.)))), dc=vec3(1.35,.86,.36)*mix(vec3(1),vec3(.88,.72,.40),uNight*(1.-t)); n=normalize(mix(n,bent(g,vP,vUV,slope*.09*sat(1.5-.5*length(gx)*328.)),.6)); s.c=mix(s.c,mix(gc,dc,pale),foil); s.metal=.86*foil*(1.-.75*pale); s.rough=mix(s.rough,n1*.16+.34,foil); s.coat*=1.-foil; }
     if(uNight>0.&&id<.5){ glow=kind<.5?foil*vec3(1.,.694,.254)*vec3(1.,.74,.40):lit*(kind<1.5?vec3(1.,.88,.70):vec3(1.,.93,.84)*.92); if(kind>.5) glow=mix(glow,uDateCol*(kind<1.5?vec3(1.,.88,.70):vec3(1.,.93,.84)*.92),date); glow*=1.15*uNight; }
   }
   /* standing in the row the light is baked; pulled out it is read from the grid, with the neighbours still close */
   float side=abs(g.x), gap=mix(1.,smoothstep(.055,-.02,vP.y-uBook.w),side*side), top=mix(.5,1.,smoothstep(.2,.0,vP.y));
-  vec2 lm=vLM*uLMat.zw+uLMat.xy; vec3 amb=baked(lm)+texture(uGlow,lm).rgb*uNight; if(id>.5) amb.g=min(amb.g,max(amb.r,amb.b)); if(t>0.) amb=mix(amb,around(vP,n)*gap*shut*mix(1.,top,step(.5,g.z)),t); if(t<1.) amb*=1.-(1.-t)*texture(uShare,lm).r*blocked(vP,pane(vP)); float ao=mix(1.,gap,t);
+  vec2 lm=vLM*uLMat.zw+uLMat.xy; vec3 amb=baked(lm)+texture(uGlow,lm).rgb*uNight; vec4 w=pane(vP); vec3 open_=seen(n,w); float shut_=blocked(vP,n,w,lum(open_)); if(id>.5) amb.g=min(amb.g,max(amb.r,amb.b)); if(t>0.) amb=mix(amb,(open_*uTone*(1.-shut_)+probe(uProbe,vP,n)*(1.-.3*shut_))*gap*shut*mix(1.,top,step(.5,g.z)),t); if(t<1.) amb*=1.-(1.-t)*texture(uShare,lm).r*shut_; float ao=mix(1.,gap,t);
   if(id>1.5) sunny=mix(smoothstep(.125,.105,vP.y),1.,t);        // in the row the sun reaches the pages only at the front
   oC=packed(finish(s,vP,n,g,v,amb,mix(sat(lum(amb)*mix(3.,40.,uNight)+.15),1.,t)*ao)+glow,0.);
 }`;
@@ -339,16 +348,16 @@ void main(){
 /* figurine and dove. vM: roughness, coat, metal, strands (hair: the varnish follows every strand, or else it would shine like a bald head) */
 F.paint = `
 uniform sampler2D uPaint, uGlowTex, uRelief, uLightA, uLightB; uniform mat4 uM; uniform vec4 uGlowK; uniform float uLow, uFine;   // uRelief: which way the surface faces (in the thing's own space) | uGlowK: strength, how dark the paint is at night | uFine: how many looks at each pixel are averaged
-uniform vec4 uTurnA, uTurnB, uTurn;       // the light of the window in every fold: seven pictures, added up in other shares for every position of the thing (uTurnA, uTurnB.xyz, uTurn.x); the eighth: how open the place is | uTurn.y: how large the window looks from here
+uniform vec4 uTurnA, uTurnB, uHome; uniform vec3 uTurn, uFrom;       // the light of the forest in every fold: seven pictures, added up in other shares for every position of the thing (uTurnA, uTurnB.xyz, uTurn.x); the eighth: how open the place is | uFrom: where the thing stands; uHome, uTurn.y: the opening of the shelf where that was worked out, seen from there
 uniform sampler2DShadow uClose; uniform mat4 uCloseVP; uniform float uCloseSoft;        // a shadow map just for this thing: folds and feathers
 float folds(vec3 p,vec3 n){ float c=dot(n,uSun); vec3 q=(uCloseVP*vec4(p+n*(.00025+.0006*sqrt(max(0.,1.-c*c)))-uSun*.0001,1.)).xyz*.5+.5; float s=0.; for(int i=0;i<12;i++) s+=textureLod(uClose,vec3(q.xy+DISC[i]*uCloseSoft,q.z),0.); return s/12.; }
 void main(){
   vec3 g=unit(vN), v=normalize(uEye-vP); bool gap=!gl_FrontFacing; if(gap) g=v; float to=dot(g,v); if(to<.03) g=normalize(g+v*(.03-to)); vec2 uv=vec2(vUV.x,1.-vUV.y); float lod=-.6-.3*log2(uFine); vec3 a=texture(uRelief,uv,lod).xyz; vec4 l1=texture(uLightA,uv,lod), l2=texture(uLightB,uv,lod); vec3 n=mat3(uM)*(a*2.-1.); float even=length(n); n=gap||even<.05?g:n/even; if(dot(n,v)<.02) n=normalize(n+v*(.03-dot(n,v)));        // even: where directions differ within one pixel, their mean is shorter than 1
   vec3 c=lin(texture(uPaint,uv,lod).rgb); vec3 mt=vM.xyz/255.; float ao=l2.a*mix(.8,1.,smoothstep(0.,.01,vP.z-uLow));
   Stuff s=Stuff(c*mix(vec3(1),uGlowK.yzw,uNight),mt.x,mt.z,mt.y,uGlowK.x>.89?.22:.06,.45); { vec3 a=dFdx(n), b=dFdy(n); float q=s.rough*s.rough; s.rough=sqrt(sqrt(sat(q*q+min(1.8/uFine*(dot(a,a)+dot(b,b)),.6)+2.*max(0.,.975-even)))); if(vM.w>0.){ outer=n; q=s.coatRough*s.coatRough; s.coatRough=sqrt(sqrt(sat(q*q+2.*max(0.,.995-even)))); } } vec3 pale=max(vec3(ao),((ao*(2.0404*s.c-.3324)-4.7951*s.c+.6417)*ao+2.7552*s.c+.6903)*ao); float slit=gap?1.:0.; thin=slit*.8;        // slit: narrow gaps, seen from the side, look like what is around them; pale: light goes back and forth in the folds of pale paint (Jimenez 2016)
-  vec4 w=pane(vP); float b=blocked(vP,w), far=vP.y-uRoom0.y+.05; vec3 sky=mix(uPaneD,uPaneN,uNight)*(1.-b), walls=vec3(0); if(uNight<1.) walls+=probe(uProbeD,vP,n)*(1.-uNight); if(uNight>0.) walls+=probe(uProbeN,vP,n)*uNight; walls*=1.-.3*b;
-  float cut=(w.z-w.x)*(w.w-w.y)*far*far/((uWin.y-uWin.x)*(uWin.w-uWin.z)), fall=max(dot(l1,uTurnA)+dot(l2.xyz,uTurnB.xyz)+uTurn.x,0.)*uTurn.y*cut;
-  float all=seen(n,w); bright=sat(fall/max(all,1e-4))*smoothstep(0.,.02,all); vec3 amb=sky*fall+walls*ao+(sky*all+walls)*(pale-ao)+strayed(vP)*ao;
+  vec4 w=pane(vP); vec3 full=seen(n,w), walls=probe(uProbe,vP,n), q=vP-uFrom, d0, d1; float all=lum(full), b=blocked(vP,n,w,all); walls*=1.-.3*b;
+  vec4 h=(uHome-q.xzxz)/max(q.y-uTurn.y,.01); float here=patch_(w.xz,w.yw,d0)*lum(sky(d0)), home=patch_(h.xz,h.yw,d1)*lum(sky(d1)), fall=max(dot(l1,uTurnA)+dot(l2.xyz,uTurnB.xyz)+uTurn.x,0.)*min(here/max(home,1e-3),3.);
+  vec3 hue=full*uTone*(1.-b)/max(all,1e-4), amb=hue*fall+walls*ao+(hue*all+walls)*(pale-ao)+strayed(vP)*ao; bright=sat(fall/max(all,1e-4))*smoothstep(0.,.02,all);
   float rim=max(dot(normalize(n+g),v),0.); rim=mix(rim+.6*fwidth(rim),.8,slit);        // a pixel at the edge covers more than the edge itself
   vec3 e=sq(texture(uGlowTex,uv,lod).rgb)*facing(sat(rim))*uGlowK.x*uNight;
   if(uNight<1.) own=mix(folds(vP,g),1.,uNight);
@@ -356,7 +365,7 @@ void main(){
 }`;
 
 F.globe = `
-uniform sampler2D uEarth, uLit; uniform mat4 uM;
+uniform sampler2D uEarth, uLit; uniform mat4 uM; uniform vec4 uFill;      // light thrown back by the ground, only for the globe (trunk.py: reflected): place, strength
 void main(){
   vec3 g=unit(vN), v=normalize(uEye-vP), d=normalize(vL); vec2 uv=vec2(atan(d.y,d.x)/(2.*PI)+.5,.5-asin(clamp(d.z,-1.,1.))/PI);
   float u2=fract(uv.x+.5)-.5;             // the same map, cut on the other side: hides the seam at the date line
@@ -367,7 +376,9 @@ void main(){
   Stuff s=Stuff(mix(mix(c,vec3(.52,.56,.59),seam*.85),vec3(.16,.12,.085),nt),mix(.36,.55,nt),0.,.55*(1.-nt),.045,mix(.4,.5,nt));
   float x=lh.r; vec3 em=x<.35?mix(vec3(.075,.026,.008),vec3(.30,.145,.062),x/.35):x<.62?mix(vec3(.30,.145,.062),vec3(.62,.375,.195),(x-.35)/.27):mix(vec3(.62,.375,.195),vec3(1.,.715,.405),(x-.62)/.38);
   float f=1.-pow(sat(dot(n,v)),.64); em*=f<.62?mix(vec3(1),vec3(.86,.84,.80),f/.62):mix(vec3(.86,.84,.80),vec3(.42,.34,.27),(f-.62)/.38); em*=1.-.75*seam;
-  oC=packed(finish(s,vP,n,g,v,around(vP,n),1.)+em*1.12*nt,0.);
+  vec3 l=uFill.xyz-vP; float l2=dot(l,l); vec3 back=vec3(1.,.93,.82)*uFill.w*max(dot(n,l),0.)*sat(dot(l,normalize(vec3(-.15,-1.05,.50)))/sqrt(l2))/(l2*sqrt(l2));
+  float low=1.-.7*smoothstep(.0,-.85,n.z)*(1.-nt);       // below it is its own block, and that lies in its shade
+  oC=packed(finish(s,vP,n,g,v,around(vP,n)*low+back,low)+em*1.12*nt,0.);
 }`;
 
 /* ── THE HOURGLASS ── drawn on the inside of the glass: follow the line of sight until it meets sand */
@@ -400,7 +411,7 @@ void main(){
 /* mostly reflection; the rim looks darker because one looks through more of it. The far wall mirrors the sand */
 F.glass = `${SANDY}
 uniform float uBack;
-void main(){ vec3 g=unit(vN), v=normalize(uEye-vP); if(dot(g,v)<0.) g=-g; float nv=sat(dot(g,v)), f=.037+.963*pow(1.-nv,5.); vec3 r=reflect(-v,g), c, no; shine(vP,g,nv,Mirror(r,.03),true,Mirror(r,.03),false,c,no); c=c*f*mix(1.,.45,uBack)+sunAt(vP,g)*gleam(g,v,-uSun,.06)*PI*f;
+void main(){ vec3 g=unit(vN), v=normalize(uEye-vP); if(dot(g,v)<0.) g=-g; float nv=sat(dot(g,v)), f=.037+.963*pow(1.-nv,5.); vec3 r=reflect(-v,g), c, no; curve(r); shine(vP,g,nv,Mirror(r,.03),true,Mirror(r,.03),false,c,no); c=c*f*mix(1.,.45,uBack)+sunAt(vP,g)*gleam(g,v,-uSun,.06)*PI*f;
   float edge=pow(1.-nv,2.6);
   if(uBack>.5){ vec3 d=normalize(r*mat3(uM)), p=vL*.965; float low=1.; if(over(p)>0.) for(int i=0;i<22&&low>0.;i++){ vec3 q=p+d*.0028; if(abs(q.z)>.0845||length(q.xy)>inside(q.z)){ float f0=0., f1=.0028; for(int k=0;k<5;k++){ float m=(f0+f1)*.5; q=p+d*m; if(abs(q.z)>.0845||length(q.xy)>inside(q.z)) f1=m; else f0=m; } low=min(low,over(p+d*f0)); break; } p=q; low=min(low,over(p)); }
     c+=smoothstep(.0007,-.0002,low)*min(f*1.9,.6)*(GLOWS*vec3(.82,1.,1.15)*uNight+.72*around(vP,-v)*mix(DEEP,PALE,.5)); }
@@ -428,9 +439,10 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy)*2, m=textureSize(uT,0)-1; vec2 q=vec
   /* a freshly drawn region goes into the picture, with a soft border. The things that rest (uRest) only get their share, because there several pictures are averaged; the wood around them (alpha 1) does not */
   lay: PASS + 'uniform vec4 uBox, uRest[4], uShare; uniform float uSoft; void main(){ vec2 p=gl_FragCoord.xy, d=max(uBox.xy-p,p-uBox.zw); float s=1.; for(int i=0;i<4;i++) if(all(greaterThan(p,uRest[i].xy))&&all(lessThan(p,uRest[i].zw))) s=min(s,uShare[i]); if(s<1.){ float w=1.; for(int i=0;i<9;i++) w=min(w,texelFetch(uT,clamp(ivec2(p)+ivec2(i%3-1,i/3-1),ivec2(0),textureSize(uT,0)-1),0).a); if(w>.999) s=1.; } oC=vec4(texelFetch(uT,ivec2(p),0).rgb,s*(1.-smoothstep(0.,1.,max(d.x,d.y)/uSoft))); }',
   /* halo, colour strength and the film look of the original pictures */
-  film: PASS + `uniform sampler2D uB0,uB1,uB2,uB3,uBefore; uniform float uFade; uniform sampler3D uFilm; uniform float uNight,uSeed; uniform vec4 uHalo;
+  film: PASS + `uniform sampler2D uB0,uB1,uB2,uB3,uBefore; uniform float uFade; uniform sampler3D uFilm; uniform float uNight,uSeed; uniform vec4 uHalo, uMask; uniform vec2 uEdge;      // uMask: middle and half size of the live part in pixels; uEdge: radius of its corners, width of the soft border
+
 float rnd(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233))+uSeed)*43758.5453); }
 void main(){ vec3 c=open(texture(uT,vT).rgb); if(uNight>0.){ vec3 t=vec3(1.,.80,.58); c+=uNight*.42*(texture(uB0,vT).rgb*uHalo.x+t*(texture(uB1,vT).rgb*uHalo.y+texture(uB2,vT).rgb*uHalo.z+texture(uB3,vT).rgb*uHalo.w)); }
   float l=dot(c,vec3(.2126,.7152,.0722)); c=max(vec3(l)+(c-l)*mix(1.04,1.22,uNight),0.)*exp2(mix(-.35,0.,uNight));
-  vec3 q=clamp(log2(1.+c*128.)/log2(1.+24.*128.),0.,1.); q=(q*31.+.5)/32.; vec3 o=texture(uFilm,q).rgb; if(uFade<1.) o=mix(texture(uBefore,vT).rgb,o,uFade); oC=vec4(o+(rnd(gl_FragCoord.xy)-.5)/255.*1.5,1.); }`,
+  vec3 q=clamp(log2(1.+c*128.)/log2(1.+24.*128.),0.,1.); q=(q*31.+.5)/32.; vec3 o=texture(uFilm,q).rgb; if(uFade<1.) o=mix(texture(uBefore,vT).rgb,o,uFade); o+=(rnd(gl_FragCoord.xy)-.5)/255.*1.5; vec2 k=abs(gl_FragCoord.xy-uMask.xy)-uMask.zw+uEdge.x; float a=1.-smoothstep(0.,uEdge.y,length(max(k,0.))+min(max(k.x,k.y),0.)-uEdge.x); oC=vec4(max(o,0.)*a,a); }`,
 };

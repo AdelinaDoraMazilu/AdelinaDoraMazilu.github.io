@@ -1,72 +1,69 @@
 /* ── NAVBAR: BLOG ──
    Only for the library and all blog posts.
    Change anything here: the other sections have navbar files of their own.
-   Its links, its structure and the loops of the shape are in /blog/blog_navbar.js
+   Its links, its structure and the ovals of the drawing are in /blog/blog_navbar.js
 
-   The shape is the one of the homepage, here made of ginkgo twigs with their leaves
-   (Things to do in life has the same navbar, in files of its own).
-   The twigs are pictures, in /navbar_pictures/ (Things to do in life shows the same ones); the words are normal text on top of them.
-   How the pictures were made: navbar_source/README.md, on the computer they were made on.
+   It is the drawing of the homepage, carved into the trunk of the library: the same ovals, the same connections.
+   The carved wood is a picture (/blog/navbar/bar-*); the words are normal text on top of it.
+   How the pictures are made: blog/library_source/README.md, on the computer they were made on.
    One of them changed? Raise the number after its name (?v=1), or browsers keep showing the old one for hours.
 ── */
 
-/* ── SIZE ── as on the homepage: the drawing is 2090.7 px wide and 553.4 px high */
+/* ── SIZE ── */
 :root {
-  /* how large it is shown: this many px for one px of the drawing. .4452 makes it 931 px wide.
-     On narrow and on low windows it gets smaller */
-  --k:                         min(.4452px, calc((50vw - 14px) / 1087), max(calc(30vh / 553), .335px));
-  --flat:                      .75;                 /* flatter than the drawing (1: exactly as drawn) */
-  --nav-top:                   5px;                 /* space above it */
+  /* how large the drawing is: at 1px it is 820px wide, the bar is 121px high and the words are 14px.
+     It grows with the height of the window, and never gets wider than the window */
+  --s:                         min(clamp(.90px, .42px + .076vh, 1.30px), calc((100vw - 16px) / 826));
 
   /* the page below the bar makes room for this height */
-  --nav-height:                calc(var(--k) * 553.4 * var(--flat) + var(--nav-top) + 10px);
+  --nav-top:                   0px;                 /* room above the drawing, for name and switch on narrow windows */
+  --nav-height:                calc(121 * var(--s) + var(--nav-top));
 
-  --nav-text-size:             calc(var(--k) * 20 + 6.1px);          /* the links: 15px at full size */
-  --nav-name-size:             24px;                /* the name. The twig under it and the one round the switch grow with it */
+  --bark:                      var(--s);            /* size of the bark under the bar (posts) */
+  --nav-text-size:             calc(14 * var(--s));
+  --nav-name-size:             calc(21.5 * var(--s));
 }
 
-/* ── COLORS ── by night */
+/* ── COLORS ── by night: words and lines glow like the titles of the books */
 :root {
-  --nav-glass:                 rgba(4, 12, 16, .60);            /* the glass behind every word */
-  --nav-open-in:               rgba(170, 232, 92, .62);         /* the light behind the word of the open page: in its middle, */
-  --nav-open-out:              rgba(96, 168, 40, .50);          /* and at its edge */
-  --nav-word:                  #f3fbea;                         /* words */
-  --nav-word-halo:             0 1px 2px #020a08e0, 0 0 8px #020a08b0;
-  --nav-name-color:            #f3fbea;
-  --nav-name-halo:             var(--nav-word-halo);
+  --nav-word:                  #ffe3b0;
+  --nav-word-halo:             0 0 .35em #ffb04ecc, 0 0 1em #ff9a2e88;
+  --nav-oval:                  #ffab4e;                         /* the light in the ovals: */
+  --nav-oval-open:             .30;                             /* of the open page */
+  --nav-oval-hover:            .20;                             /* under the mouse */
+  --nav-name-color:            #f4f7ee;
+  --nav-name-halo:             0 1px 3px #0a1406e0, 0 0 12px #0a1406a0;
 
   /* light/dark switch */
-  --toggle-track-bg:           #06170d;
+  --toggle-track-bg:           #0b1a10d0;
   --toggle-track-checked:      #16a34a;
-  --toggle-track-shadow:       inset 0 1px 3px #000a, 0 0 0 1px #b6e88a55;
-  --toggle-thumb-bg:           #eaf7dc;
+  --toggle-track-shadow:       0 0 0 1px #ffffff50, 0 2px 8px #0008;
+  --toggle-thumb-bg:           #fff;
 
   /* phone menu */
   --hamburger-span-bg:         #fff;
 }
 
-/* by day */
+/* by day: the words are engraved, the oval of the open page is stained */
 [data-theme="light"] {
-  --nav-glass:                 rgba(255, 250, 238, .80);
-  --nav-open-in:               rgba(238, 255, 150, .96);
-  --nav-open-out:              rgba(196, 236, 92, .86);
-  --nav-word:                  #10280c;
-  --nav-word-halo:             0 0 5px #ffffffb0;
-  --nav-name-color:            #fff3df;
-  --nav-name-halo:             0 1px 2px #1c0a02, 0 0 9px #1c0a02c0;
+  --nav-word:                  #341b0b;
+  --nav-word-halo:             0 1px 0 #fff0d0b0, 0 -1px 0 #2a120440;
+  --nav-oval:                  #9a6420;
+  --nav-oval-open:             .40;
+  --nav-oval-hover:            .22;
+  --nav-name-color:            #fff;
 
   /* light/dark switch */
   --toggle-track-bg:           #1b4a30;
-  --toggle-track-checked:      #2c6e2f;
-  --toggle-track-shadow:       inset 0 1px 3px #0007, 0 0 0 1px #e4f7b888;
-  --toggle-thumb-bg:           #fff;
+  --toggle-track-checked:      #3f7d2ae6;
+  --toggle-track-shadow:       0 0 0 1px #ffffff90, 0 2px 8px #0008;
 
   /* phone menu */
   --hamburger-span-bg:         #fff3df;
 }
 
 /* ── NAVBAR ──
-   What lies on what (z-index): 0 boards, 1 the twigs of name and switch, 2 glass, 3 the shape, 4 lit leaves, 5 words and switch
+   What lies on what (z-index): 0 the bark (posts), 1 the carved wood, 2 the light in the ovals, 3 words, name and switch
 ── */
 .site-nav {
   position: sticky;            /* stays at the top while the page scrolls */
@@ -76,7 +73,6 @@
   overflow-x: clip;            /* what sticks out at the sides does not make the page wider */
   font-family: system-ui, sans-serif;
   color: var(--nav-word);
-  text-shadow: var(--nav-word-halo);
 }
 
 .site-nav a {
@@ -90,133 +86,85 @@
 /* a jump to a place in the page stops below the bar, not behind it */
 html { scroll-padding-top: calc(var(--nav-height) + 12px); }
 
-/* ── BEHIND THE BAR ── boards of the wood of the library, by night and by day */
-.nav-behind {
-  position: absolute;
-  inset: 0;
-  background: #1f110d;
-  box-shadow: 0 3px 8px #0008;
-}
-[data-theme="light"] .nav-behind { background: #8a4c2b; }
-.nav-behind i {
-  position: absolute;
-  inset: 0;
-  background: center bottom / max(100%, 1920px) max(100%, 150px) no-repeat;
-}
-
-/* ── THE SHAPE ── the middle of the loop of Home (1003.75 px from its left end) is exactly in the middle of the page */
+/* ── THE DRAWING ── "Home" is exactly in the middle of the page. All numbers are px of the design, times --s;
+   0 is the middle of the page, and its top */
 .nav-shape {
   position: absolute;
-  left: calc(50% - var(--k) * 1003.75);
+  left: 50%;
   top: var(--nav-top);
-  width: calc(var(--k) * 2090.7);
-  height: calc(var(--k) * 553.4 * var(--flat));
 }
-
-.nav-picture,
-.nav-lit {
+.nav-carved {                  /* the picture is larger than the drawing: a ragged rim of bark round it melts into the trunk */
   position: absolute;
-  left: -5.278%;                /* the picture is a little larger than the drawing: leaves stick out of its lines */
-  top: -4.871%;
-  width: 110.875%;
-  height: 135.296%;
+  z-index: 1;
+  left: calc(-438 * var(--s));
+  top: calc(-24 * var(--s));
+  width: calc(910 * var(--s));
+  height: calc(174 * var(--s));
   background: 0 0 / 100% 100% no-repeat;
   pointer-events: none;
 }
-.nav-picture { z-index: 3; }
 
-/* ── LINKS ── every link fills its loop (its place comes from the drawing: --x, --y, --w, --h) */
+/* ── LINKS ── every link fills its oval (its place comes from the drawing: --x, --y, --w, --h) */
 .nav-shape ul { list-style: none; margin: 0; padding: 0; }
 .nav-shape li a,
-.nav-glass {
+.nav-oval {
   position: absolute;
-  left: calc((var(--x) - 32.3) * var(--k));
-  top: calc((var(--y) - 56) * var(--k) * var(--flat));
-  width: calc(var(--w) * var(--k));
-  height: calc(var(--h) * var(--k) * var(--flat));
+  left: calc(var(--x) * var(--s));
+  top: calc(var(--y) * var(--s));
+  width: calc(var(--w) * var(--s));
+  height: calc(var(--h) * var(--s));
 }
 .nav-shape li a {
-  z-index: 5;
+  z-index: 3;
   display: grid;
   place-items: center;
   border-radius: 50%;
   font-size: var(--nav-text-size);
+  line-height: 1;
+  padding-bottom: .12em;       /* letters like g and j hang down: this way the words look centred */
+  box-sizing: border-box;
+  text-shadow: var(--nav-word-halo);
 }
 
-/* the glass behind a word; light shines through it on the open page, and under the mouse */
-.nav-glass {
+/* the wood in an oval: stained by day, lit from inside by night */
+.nav-oval {
   z-index: 2;
+  overflow: visible;
   pointer-events: none;
 }
-.nav-glass path { fill: var(--nav-glass); }
-.nav-shape a:hover ~ .nav-glass path,
-.nav-shape a:focus-visible ~ .nav-glass path { fill: url(#nav-open); fill-opacity: .7; }
-.nav-shape a.active ~ .nav-glass path { fill: url(#nav-open); fill-opacity: 1; }
-.nav-open-in  { stop-color: var(--nav-open-in); }
-.nav-open-out { stop-color: var(--nav-open-out); }
-
-/* under the mouse the whole leaves round the word light up: the same leaves once more, with light shining through
-   them. The picture has two rows; --row, --from and --to say which part of it belongs to the word */
-.nav-lit {
-  z-index: 4;
-  background-size: 100% 200%;
-  background-position: 0 calc(var(--row) * 100%);
-  clip-path: inset(0 calc(100% - var(--to)) 0 var(--from));
-}
-.nav-lit,
-.nav-name-lit {
-  opacity: 0;
-  transition: opacity .25s;
-}
-.nav-shape a:hover ~ .nav-lit,
-.nav-shape a:focus-visible ~ .nav-lit,
-.nav-brand:hover .nav-name-lit,
-.nav-brand:focus-visible .nav-name-lit { opacity: 1; }
+.nav-oval path { fill: var(--nav-oval); fill-opacity: 0; transition: fill-opacity .2s; }
+.nav-shape a:hover ~ .nav-oval path,
+.nav-shape a:focus-visible ~ .nav-oval path { fill-opacity: var(--nav-oval-hover); }
+.nav-shape a.active ~ .nav-oval path { fill-opacity: var(--nav-oval-open); }
+.nav-shape a:focus-visible ~ .nav-oval path { stroke: var(--nav-word); stroke-width: 1.5; }
 
 /* ── NAME ── */
 .site-nav .nav-brand {
   position: absolute;
-  left: 50px;
-  top: 20px;
+  z-index: 3;
+  left: 24px;
+  top: calc(52 * var(--s));
+  transform: translateY(-52%);
   font-size: var(--nav-name-size);
   line-height: 1.2;
   letter-spacing: .01em;
   color: var(--nav-name-color);
   text-shadow: var(--nav-name-halo);
-  transition: color .9s;
 }
-.nav-brand span { position: relative; z-index: 5; }
-.nav-brand i {                 /* the twig under it; it grows with the name (1em: the size of its letters) */
-  position: absolute;
-  z-index: 1;
-  left: -1.833em;
-  top: .6em;
-  width: 10.917em;
-  aspect-ratio: 262 / 100;
-  background: 0 0 / 100% 100% no-repeat;
-}
+.nav-brand:focus-visible { border-radius: 4px; box-shadow: 0 0 0 2px var(--nav-name-color); }
 
 /* ── LIGHT/DARK SWITCH ── */
 .theme-toggle {
   position: absolute;
-  right: 46px;
-  top: 38px;
+  z-index: 3;
+  right: 44px;
+  top: calc(52 * var(--s) - 13px);
   cursor: pointer;
-}
-.theme-toggle i {              /* the twig round it */
-  position: absolute;
-  z-index: 1;
-  left: calc(50% - var(--nav-name-size) * 3.25);
-  top: calc(50% - var(--nav-name-size) * 2);
-  width: calc(var(--nav-name-size) * 6.5);
-  aspect-ratio: 156 / 120;
-  background: 0 0 / 100% 100% no-repeat;
-  pointer-events: none;
 }
 .theme-toggle input {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 1;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -225,79 +173,36 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
 }
 .theme-toggle-track {
   position: relative;
-  z-index: 5;
-  width: 44px;
-  height: 24px;
+  width: 46px;
+  height: 26px;
   background: var(--toggle-track-bg);
   border-radius: 999px;
   transition: background 0.3s;
   box-shadow: var(--toggle-track-shadow);
 }
 .theme-toggle-track.checked { background: var(--toggle-track-checked); }
-.theme-toggle input:focus-visible + .theme-toggle-track { outline: 2px solid var(--nav-word); outline-offset: 3px; }
+.theme-toggle input:focus-visible + .theme-toggle-track { outline: 2px solid var(--nav-name-color); outline-offset: 3px; }
 .theme-toggle-thumb {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   background: var(--toggle-thumb-bg);
   border-radius: 50%;
   transition: transform 0.3s cubic-bezier(.4, 0, .2, 1);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
 }
 .theme-toggle-track.checked .theme-toggle-thumb { transform: translateX(20px); }
 
 /* ── PICTURES ── the first line of each is for old browsers, the second one, with the smaller files, for all others */
-.nav-picture.nav-night {
-  background-image: url("/navbar_pictures/twigs-night.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigs-night.avif?v=1") type("image/avif"), url("/navbar_pictures/twigs-night.webp?v=1") type("image/webp"));
+.nav-carved.nav-night {
+  background-image: url("/blog/navbar/bar-night.webp?v=1");
+  background-image: image-set(url("/blog/navbar/bar-night.avif?v=1") type("image/avif"), url("/blog/navbar/bar-night.webp?v=1") type("image/webp"));
 }
-.nav-picture.nav-day {
-  background-image: url("/navbar_pictures/twigs-day.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigs-day.avif?v=1") type("image/avif"), url("/navbar_pictures/twigs-day.webp?v=1") type("image/webp"));
-}
-.nav-brand .nav-night {
-  background-image: url("/navbar_pictures/twigname-night.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigname-night.avif?v=1") type("image/avif"), url("/navbar_pictures/twigname-night.webp?v=1") type("image/webp"));
-}
-.nav-brand .nav-day {
-  background-image: url("/navbar_pictures/twigname-day.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigname-day.avif?v=1") type("image/avif"), url("/navbar_pictures/twigname-day.webp?v=1") type("image/webp"));
-}
-.theme-toggle .nav-night {
-  background-image: url("/navbar_pictures/twigswitch-night.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigswitch-night.avif?v=1") type("image/avif"), url("/navbar_pictures/twigswitch-night.webp?v=1") type("image/webp"));
-}
-.theme-toggle .nav-day {
-  background-image: url("/navbar_pictures/twigswitch-day.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigswitch-day.avif?v=1") type("image/avif"), url("/navbar_pictures/twigswitch-day.webp?v=1") type("image/webp"));
-}
-/* lit, under the mouse */
-.nav-lit {
-  background-image: url("/navbar_pictures/twigs-lit-night.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigs-lit-night.avif?v=1") type("image/avif"), url("/navbar_pictures/twigs-lit-night.webp?v=1") type("image/webp"));
-}
-[data-theme="light"] .nav-lit {
-  background-image: url("/navbar_pictures/twigs-lit-day.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigs-lit-day.avif?v=1") type("image/avif"), url("/navbar_pictures/twigs-lit-day.webp?v=1") type("image/webp"));
-}
-.nav-name-lit {
-  background-image: url("/navbar_pictures/twigname-lit-night.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigname-lit-night.avif?v=1") type("image/avif"), url("/navbar_pictures/twigname-lit-night.webp?v=1") type("image/webp"));
-}
-[data-theme="light"] .nav-name-lit {
-  background-image: url("/navbar_pictures/twigname-lit-day.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/twigname-lit-day.avif?v=1") type("image/avif"), url("/navbar_pictures/twigname-lit-day.webp?v=1") type("image/webp"));
-}
-/* the boards behind the bar */
-.nav-behind .nav-night {
-  background-image: url("/navbar_pictures/boards-night.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/boards-night.avif?v=1") type("image/avif"), url("/navbar_pictures/boards-night.webp?v=1") type("image/webp"));
-}
-.nav-behind .nav-day {
-  background-image: url("/navbar_pictures/boards-day.webp?v=1");
-  background-image: image-set(url("/navbar_pictures/boards-day.avif?v=1") type("image/avif"), url("/navbar_pictures/boards-day.webp?v=1") type("image/webp"));
+.nav-carved.nav-day {
+  background-image: url("/blog/navbar/bar-day.webp?v=1");
+  background-image: image-set(url("/blog/navbar/bar-day.avif?v=1") type("image/avif"), url("/blog/navbar/bar-day.webp?v=1") type("image/webp"));
 }
 
 /* every picture is there twice, by night and by day, and only one of them can be seen */
@@ -307,111 +212,116 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
 /* one light fades into the other. Going from night to day, the night stays under the day until that covers it */
 .nav-day { transition: opacity .9s; }
 [data-theme="light"] .nav-night { transition: opacity .2s .9s; }
-.site-nav, .nav-glass path { transition: color .9s, fill .9s; }
+.site-nav { transition: color .9s; }
 .site-nav:not(.ready), .site-nav:not(.ready) * { transition: none; }
 /* until the page is there, only the pictures that are needed at once are fetched (ready: blog/blog_navbar.js) */
-.site-nav:not(.ready) .nav-lit,
-.site-nav:not(.ready) .nav-name-lit,
 .site-nav:not(.ready) .nav-day,
 [data-theme="light"] .site-nav:not(.ready) .nav-night { display: none; }
 [data-theme="light"] .site-nav:not(.ready) .nav-day { display: block; }
 
-/* ── PHONE MENU (opened with the hamburger) ── carved planks of the wood of the library, in front of the library.
-   The wood is in pictures (/blog/navbar/*-phone-*, made with /blog/library_source/navbar/), "the chisel" at the end of
-   blog_navbar.js makes the words look carved, and glow in dark mode.
+/* ── THE BARK UNDER THE BAR ── a strip of the same trunk with a ragged lower edge. On the front page the tree itself is there;
+   the posts need it, because their page slides under the bar, and so does the front page while the phone menu is open */
+.nav-bark {
+  display: none;
+  position: absolute;
+  z-index: 0;
+  left: calc(50% - 600 * var(--bark));
+  bottom: calc(-27 * var(--bark));               /* the ragged edge and its shadow hang below the bar */
+  width: calc(1224 * var(--bark));
+  height: calc(174 * var(--bark));
+  pointer-events: none;
+}
+.post .nav-bark,
+.site-nav:has(+ .nav-mobile-menu.open) .nav-bark { display: block; }
+.nav-bark i { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
+.nav-bark .nav-night {
+  background-image: url("/blog/navbar/bark-night.webp?v=1");
+  background-image: image-set(url("/blog/navbar/bark-night.avif?v=1") type("image/avif"), url("/blog/navbar/bark-night.webp?v=1") type("image/webp"));
+}
+.nav-bark .nav-day {
+  background-image: url("/blog/navbar/bark-day.webp?v=1");
+  background-image: image-set(url("/blog/navbar/bark-day.avif?v=1") type("image/avif"), url("/blog/navbar/bark-day.webp?v=1") type("image/webp"));
+}
+
+/* ── PHONE MENU (opened with the hamburger) ── planks sawn from the same tree, with the bark left on, in front of the library out of focus.
+   All six are in one picture, below each other; --p is one px of a plank of 350 x 60 px.
 ── */
 .nav-hamburger { display: none; }
 
 .nav-mobile-menu {
-  --board-night: url('/blog/navbar/board-phone-night.webp?v=2');  --glare-night: url('/blog/navbar/board-phone-night-glare.webp?v=2');
-  --board-day:   url('/blog/navbar/board-phone-day.webp?v=2');    --glare-day:   url('/blog/navbar/board-phone-day-glare.webp?v=2');
-  --left-night:  url('/blog/navbar/left-phone-night.webp?v=2');   --left-glare-night: url('/blog/navbar/left-phone-night-glare.webp?v=2');
-  --left-day:    url('/blog/navbar/left-phone-day.webp?v=2');     --left-glare-day:   url('/blog/navbar/left-phone-day-glare.webp?v=2');
-  --end-night:   url('/blog/navbar/right-phone-night.webp?v=2');  --tile-night:  url('/blog/navbar/tile-phone-night.webp?v=2');
-  --end-day:     url('/blog/navbar/right-phone-day.webp?v=2');    --tile-day:    url('/blog/navbar/tile-phone-day.webp?v=2');
-  --rail:        15px;                           /* width of the frame of a plank, as in the picture */
-  --glow:        #ffeccd;                        /* dark mode: letters glow in this color, like the globe and the figurine */
+  --p: calc(min(100vw - 40px, 460px) / 350);
 
   display: none;
   position: fixed;
   z-index: 59;                                   /* below the bar, so that its shadow falls on the menu */
-  inset: var(--nav-height) 0 0;
+  inset: 0;
   box-sizing: border-box;
-  padding: 34px 20px 26px;
+  padding: calc(var(--nav-height) + 30px) 20px 26px;
   overflow-y: auto;
   font-family: system-ui, sans-serif;
-  background: linear-gradient(#0a0504b3, #0a0504b3), url('/blog/library/behind-night.webp?v=9') center / cover, #261a1b;
+  background: linear-gradient(#04070a80, #04070a80), url('/blog/library/behind-night.webp?v=11') center / cover, #0b0f0c;
 }
-[data-theme="light"] .nav-mobile-menu { background: linear-gradient(#2a100559, #2a100559), url('/blog/library/behind-day.webp?v=9') center / cover, #87502f; }
+[data-theme="light"] .nav-mobile-menu { background: linear-gradient(#1c160833, #1c160833), url('/blog/library/behind-day.webp?v=11') center / cover, #6d6638; }
 .nav-mobile-menu.open { display: block; }
 
-.nav-mobile-links { display: flex; flex-direction: column; gap: 14px; max-width: 460px; margin: 0 auto; }
+.nav-mobile-links { display: grid; grid-template-columns: calc(350 * var(--p)); gap: calc(15 * var(--p)) 18px; justify-content: center; }
 .nav-mobile-links a {
   position: relative;
-  display: block;
-  height: 60px;
-  line-height: 60px;
-  font-size: 17px;
+  display: grid;
+  place-items: center;
+  height: calc(60 * var(--p));
+  box-sizing: border-box;
+  padding-bottom: .1em;
+  font-size: calc(17.5 * var(--p));
   font-weight: 700;
-  text-align: center;
+  line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   outline: 0;
-  box-shadow: 0 1px 2px #000c, 0 8px 16px -2px #000b;
-  /* the same board for every plank, each time another part of it */
-  background: var(--left-night) left / auto 100%, var(--end-night) right / auto 100%, var(--board-night) var(--part) / auto 100%;
-  background-repeat: no-repeat, no-repeat, repeat-x;
+  color: var(--nav-word);
+  text-shadow: var(--nav-word-halo);
   opacity: 0;
   transform: translateY(18px);
 }
-[data-theme="light"] .nav-mobile-links a { background-image: var(--left-day), var(--end-day), var(--board-day); box-shadow: 0 1px 2px #1d0a02cc, 0 7px 12px -2px #1d0a0299; }
-.nav-mobile-links a:nth-child(1) { --part: -40px 0; }
-.nav-mobile-links a:nth-child(2) { --part: -420px 0; }
-.nav-mobile-links a:nth-child(3) { --part: -230px 0; }
-.nav-mobile-links a:nth-child(4) { --part: -510px 0; }
-.nav-mobile-links a:nth-child(5) { --part: -130px 0; }
-.nav-mobile-links a:nth-child(6) { --part: -330px 0; }
-.nav-mobile-links a:focus-visible { border-radius: 8px; box-shadow: 0 0 0 2px #ffd98a, 0 0 0 3px #0008; }
-
-/* the light of the window falls on them: a picture of the same board where it mirrors the window lies over the first one
-   and fades out to the right. The numbers are metres from the middle of the page, --m is how many pixels one metre is
-   (as --u in library.css) */
-.nav-mobile-links a::before {
-  --m: max(min(100vw / .735, (100vh - var(--nav-height)) / 1.113), 100vw / 1.46, (100vh - var(--nav-height)) / 1.18);
-  --mirrored: linear-gradient(90deg,
-    rgb(0 0 0 / .51) calc(50% - 1.20 * var(--m)), rgb(0 0 0 / .77) calc(50% - 1.05 * var(--m)), rgb(0 0 0 / 1)   calc(50% - .92 * var(--m)),
-    rgb(0 0 0 / 1)   calc(50% - .36 * var(--m)),  rgb(0 0 0 / .93) calc(50% - .26 * var(--m)),  rgb(0 0 0 / .74) calc(50% - .18 * var(--m)),
-    rgb(0 0 0 / .57) calc(50% - .10 * var(--m)),  rgb(0 0 0 / .41) calc(50% + .02 * var(--m)),  rgb(0 0 0 / .21) calc(50% + .18 * var(--m)), rgb(0 0 0 / 0) 100%);
+.nav-mobile-links a::before {                    /* the plank. The picture is larger than the plank, for its shadow */
   content: '';
   position: absolute;
-  inset: 0 var(--rail) 0 0;
-  z-index: -1;
-  background: var(--left-glare-night) left / auto 100% no-repeat, var(--glare-night) var(--part) / auto 100% repeat-x;
-  -webkit-mask-image: var(--mirrored);
-  mask-image: var(--mirrored);
+  z-index: -2;
+  inset: calc(-18 * var(--p));
+  background: url('/blog/navbar/planks-night.webp?v=1') 0 calc(var(--plank) * 20%) / 100% 600% no-repeat;
+  background-image: image-set(url("/blog/navbar/planks-night.avif?v=1") type("image/avif"), url("/blog/navbar/planks-night.webp?v=1") type("image/webp"));
 }
-@media (max-aspect-ratio: 5/8) { .nav-mobile-links a::before { --m: max(min(100vw / .735, (100vh - var(--nav-height)) / 1.113), 100vw / .76, (100vh - var(--nav-height)) / 1.50); } }
-[data-theme="light"] .nav-mobile-links a::before { background-image: var(--left-glare-day), var(--glare-day); }
+[data-theme="light"] .nav-mobile-links a::before {
+  background-image: url("/blog/navbar/planks-day.webp?v=1");
+  background-image: image-set(url("/blog/navbar/planks-day.avif?v=1") type("image/avif"), url("/blog/navbar/planks-day.webp?v=1") type("image/webp"));
+}
+.nav-mobile-links a:nth-child(1) { --plank: 0; }
+.nav-mobile-links a:nth-child(2) { --plank: 1; }
+.nav-mobile-links a:nth-child(3) { --plank: 2; }
+.nav-mobile-links a:nth-child(4) { --plank: 3; }
+.nav-mobile-links a:nth-child(5) { --plank: 4; }
+.nav-mobile-links a:nth-child(6) { --plank: 5; }
 
-/* every word is there twice: carved (.cut), and glowing on top of it in dark mode (.lit) */
-.nav-mobile-links .word { position: relative; display: inline-block; line-height: 32px; vertical-align: middle; }
-.nav-mobile-links .cut { display: block; padding: 0 16px; color: #1d0b03; filter: url('#nav-cut-night'); }
-.nav-mobile-links .lit { position: absolute; inset: 0; padding: 0 16px; color: var(--glow); filter: url('#nav-glow'); pointer-events: none; -webkit-user-select: none; user-select: none; }
-[data-theme="light"] .nav-mobile-links .cut { filter: url('#nav-cut-day'); }
-[data-theme="light"] .nav-mobile-links .lit { opacity: 0; }
-
-/* the raised tile under the open page */
-.nav-mobile-links .active .word::before {
+/* the open page: a scooped oval round its name, as in the large drawing */
+.nav-mobile-links a::after {
   content: '';
   position: absolute;
-  inset: -12px;                                  /* the picture has 12px more on every side, for the shadow */
   z-index: -1;
-  background: var(--tile-night) center / 100% 100% no-repeat;
-  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: calc(100% - 210 * var(--p));
+  height: calc(36 * var(--p));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  opacity: 0;
 }
-[data-theme="light"] .nav-mobile-links .active .word::before { background-image: var(--tile-day); }
-
-.nav-chisel { position: absolute; }
+.nav-mobile-links a.active::after {
+  opacity: 1;
+  background: color-mix(in srgb, var(--nav-oval) calc(100% * var(--nav-oval-open)), transparent);
+  box-shadow: 0 0 0 1.6px #ffd596, 0 0 7px 2px #ff9a2e99, inset 0 0 9px #ff9a2e66;
+}
+[data-theme="light"] .nav-mobile-links a.active::after { box-shadow: 0 0 0 1.8px #33190a, 0 2.6px .6px #fff3dc99, inset 0 2px 4px #2a120473; }
+.nav-mobile-links a:focus-visible::after { opacity: 1; box-shadow: 0 0 0 2px var(--nav-word); }
 
 .nav-mobile-menu.open .nav-mobile-links a { animation: navItemFadeIn 300ms ease forwards; }
 .nav-mobile-menu.open .nav-mobile-links a:nth-child(1) { animation-delay: 0.05s; }
@@ -426,38 +336,42 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
 }
 
 /* ── THE BAR ON SMALL SCREENS ── */
-/* name and switch get smaller and move into the corners, above the round ends of the shape */
-@media (max-width: 1150px) {
-  :root { --nav-name-size: 18px; }
-  .site-nav .nav-brand { left: 1.5rem; top: .5rem; }
-  .theme-toggle        { right: 1.6rem; top: 1.5rem; }
+/* no room beside the drawing: name and switch get smaller and move into the corners, above its round ends */
+@media (max-width: 1200px) {
+  :root { --nav-name-size: 17px; }
+  .site-nav .nav-brand { left: 14px; top: 17px; }
+  .theme-toggle        { right: 14px; top: 6px; }
+  .theme-toggle-track  { width: 40px; height: 22px; }
+  .theme-toggle-thumb  { width: 17px; height: 17px; top: 2.5px; }
+  .theme-toggle-track.checked .theme-toggle-thumb { transform: translateX(17px); }
 }
-/* narrower still: the shape begins a little lower */
+/* narrower still: the drawing begins a little lower */
 @media (max-width: 960px) {
-  :root { --nav-top: 20px; --nav-name-size: 17px; }
-  .site-nav .nav-brand { left: 1rem; top: .4rem; }
-  .theme-toggle        { right: 1.4rem; top: 1.4rem; }
+  :root { --nav-top: 20px; }
 }
 
-/* phones: a low bar with one long twig under the menu button, the name and the switch */
-@media (max-width: 680px) {
+/* phones, also held sideways, and windows that are very low: menu button, name and switch on the bark */
+@media (max-width: 680px), (max-height: 530px) {
   :root {
+    --nav-top: 0px;
+    --bark: 1px;
     --nav-height: 64px;
     --nav-name-size: 22px;
     --nav-line: 24px;                                /* how far down the name, the menu button and the switch stand */
   }
-  .nav-shape { left: 0; top: 0; width: 100%; height: 100%; }
-  .nav-shape ul, .nav-brand i, .theme-toggle i { display: none; }
-  .nav-picture { left: calc(50% - 380px); top: -4px; width: 760px; height: 104px; }
+  .nav-shape { display: none; }
 
-  .site-nav .nav-brand { left: 50%; top: calc(var(--nav-line) - .6em); transform: translateX(-50%); z-index: 5; }
-  .theme-toggle { right: 16px; top: calc(var(--nav-line) - 12px); }
+  .site-nav .nav-brand { left: 50%; top: calc(var(--nav-line) - .6em); transform: translateX(-50%); }
+  .theme-toggle { right: 16px; top: calc(var(--nav-line) - 13px); }
+  .theme-toggle-track { width: 46px; height: 26px; }
+  .theme-toggle-thumb { width: 20px; height: 20px; top: 3px; }
+  .theme-toggle-track.checked .theme-toggle-thumb { transform: translateX(20px); }
 
   .nav-hamburger {
     position: absolute;
     left: 14px;
     top: calc(var(--nav-line) - 16px);
-    z-index: 5;
+    z-index: 3;
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -477,17 +391,15 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
   .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
   .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+}
 
-  .nav-picture.nav-night {
-    background-image: url("/navbar_pictures/twigphone-night.webp?v=1");
-    background-image: image-set(url("/navbar_pictures/twigphone-night.avif?v=1") type("image/avif"), url("/navbar_pictures/twigphone-night.webp?v=1") type("image/webp"));
-  }
-  .nav-picture.nav-day {
-    background-image: url("/navbar_pictures/twigphone-day.webp?v=1");
-    background-image: image-set(url("/navbar_pictures/twigphone-day.avif?v=1") type("image/avif"), url("/navbar_pictures/twigphone-day.webp?v=1") type("image/webp"));
-  }
+/* low and wide: the planks stand in two columns */
+@media (max-height: 530px) and (min-width: 560px) {
+  .nav-mobile-menu { --p: calc(min((100vw - 100px) / 2, 380px) / 350); }
+  .nav-mobile-links { grid-template-columns: repeat(2, calc(350 * var(--p))); gap: calc(18 * var(--p)) 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .site-nav, .site-nav * { transition: none !important; }
+  .nav-mobile-menu.open .nav-mobile-links a { animation-duration: 1ms; animation-delay: 0s; }
 }

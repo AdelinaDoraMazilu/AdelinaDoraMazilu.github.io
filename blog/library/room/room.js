@@ -1,7 +1,8 @@
 /* room.js: the library on /blog/ in 3D
 
-   The page starts with a picture of the bookcase (index.html, library.css). When this file has everything it needs, the
-   real thing fades in over the picture, seen from the same spot and in the same light. Without WebGL 2 the picture stays.
+   The page starts with a picture of the hollow tree (index.html, library.css). When this file has everything it needs, the
+   hollow with all that stands in it fades in as the real thing, seen from the same spot and in the same light. The bark and
+   the forest around it stay a picture: the edge of the live part runs softly into it. Without WebGL 2 all of it stays a picture.
 
    The view never moves. What one can do:
      books              tip out of the row around their lower front edge; pull further, or click, to open and read
@@ -16,13 +17,12 @@ const { VERTEX, FRAGMENT, SHADOW_VERTEX, SHADOW_FRAGMENT, SCREEN, POST, GLASS, b
 const html = document.documentElement, scene = document.getElementById('scene'), library = scene.parentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isLight = () => html.dataset.theme === 'light';
-const threeShelves = matchMedia('(max-aspect-ratio: 13/11)'), narrow = matchMedia('(max-aspect-ratio: 5/8)');       // the same rules as in library.css and index.html, or else the shelves would jump
+const threeShelves = matchMedia('(max-aspect-ratio: 1/1)'), narrow = matchMedia('(max-aspect-ratio: 5/8)');       // the same rules as in library.css and index.html, or else the shelves would jump
 const layoutNow = () => threeShelves.matches ? 'tall' : 'wide';
 const rad = a => a * Math.PI / 180;
 
-/* ── THE ROOM IN NUMBERS (metres; from library_source/scene.py and case.py) ── */
-const ROOM0 = [-3.3, -3.55, -1.35], ROOM1 = [2.6, .285, 2.45], WINDOW = [-2.55, -.55, -.75, 2.15];
-const SUN = norm([Math.tan(rad(24)), 1, -Math.tan(rad(25))]);
+/* ── THE HOLLOW IN NUMBERS (metres; places, light and sizes come along in wide.bin and tall.bin, see library_source/room3d) ── */
+const ROOM0 = [-30, -30, -30], ROOM1 = [30, .295, 30];         // where reflections end: at the back of the hollow, and far away in front
 const FAR = 2.25, EYE = [0, -FAR, .075];                      // where one stands
 /* wood of the globe's block and of the hourglass: tint | gamma, colour, roughness from, to | varnish, relief, size */
 const STAND = { uTint: [.42, .265, .175], uWood: [1.4, 1.05, .22, .40], uWood2: [.45, .30, 1.6, 0] };
@@ -38,42 +38,46 @@ async function open() {
   if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096) throw new Error('graphics too small');
   let books = [], gone = false; const off = new AbortController(), on = (el, type, f, o) => el.addEventListener(type, f, { signal: off.signal, ...o });
   const leave = () => {
-    if (gone) return; gone = true; off.abort(); library.classList.remove('live'); library.style.cursor = ''; canvas.remove(); scene.querySelectorAll('.thing').forEach(b => b.remove());
+    if (gone) return; gone = true; off.abort(); library.classList.remove('live'); library.style.cursor = ''; library.classList.remove('lit'); canvas.remove(); scene.querySelectorAll('.thing').forEach(b => b.remove());
     books.forEach(b => { b.el.removeAttribute('style'); b.el.classList.remove('under', 'open'); }); gl.getExtension('WEBGL_lose_context')?.loseContext();
   }; clearAway = leave;
 
-  /* ── SIZE ── */
-  let W = 0, H = 0, unit = 1, R = null, quality = 1;
+  /* ── SIZE ── only the hollow is drawn. Where it is comes from the picture under it */
+  let W = 0, H = 0, unit = 1, ox = 0, oy = 0, atX = 0, atY = 0, R = null, quality = 1, L = null;      // size of the canvas, pixels per metre, the point straight ahead of the eye on it, its place in .scene
   const screenRatio = () => Math.min(devicePixelRatio || 1, 3);
   function measure() {                                         // returns how much finer than the page it is drawn: at least 1.5 times, for soft edges
-    const b = library.getBoundingClientRect(); W = Math.max(1, b.width); H = Math.max(1, b.height);
-    unit = !threeShelves.matches ? Math.max(Math.min(W / 1.40, H / .754), W / 2.42, H / 1.08) : !narrow.matches ? Math.max(Math.min(W / .735, H / 1.113), W / 1.46, H / 1.18) : Math.max(Math.min(W / .735, H / 1.113), W / .76, H / 1.50);       // pixels per metre: --u of library.css
+    const b = library.getBoundingClientRect(), a = scene.getBoundingClientRect(), p = [...scene.querySelectorAll('.shot')].map(e => e.getBoundingClientRect()).find(r => r.width > 1) || b, F = L.frames[lay === 'wide' ? 'wide' : narrow.matches ? 'phone' : 'tablet'], [cx, cz, w, h] = L.picture; unit = p.width / F[2];
+    const X = x => p.left - b.left + (x - F[0] + F[2] / 2) * unit, Y = z => p.top - b.top + (F[1] + F[3] / 2 - z) * unit, x0 = Math.max(0, Math.floor(X(cx - w / 2))), y0 = Math.max(0, Math.floor(Y(cz + h / 2))), x1 = Math.min(b.width, Math.ceil(X(cx + w / 2))), y1 = Math.min(b.height, Math.ceil(Y(cz - h / 2)));
+    W = Math.max(1, x1 - x0); H = Math.max(1, y1 - y0); ox = X(EYE[0]) - x0; oy = Y(EYE[2]) - y0; atX = x0 + b.left - a.left; atY = y0 + b.top - a.top; shift = [x0, y0];
+    Object.assign(canvas.style, { left: atX + 'px', top: atY + 'px', width: W + 'px', height: H + 'px' });
     return Math.min(Math.max(screenRatio(), 1.5), Math.sqrt(5.2e6 / (W * H)));
   }
+  let shift = [0, 0];                                           // the corner of the canvas in the window
 
   /* ── LOADING ── what the present theme needs comes first, the other theme later */
   const P = {}; for (const k of ['wood', 'loose', 'book', 'paint', 'globe', 'sand', 'glass']) P[k] = G.program(VERTEX, FRAGMENT(k));
   P.shadow = G.program(SHADOW_VERTEX, SHADOW_FRAGMENT); for (const k in POST) P['_' + k] = G.program(SCREEN, POST[k]);
-  const compiled = G.ready().then(() => G.useCopier(P._copy)), binL = loadBin(lay);
-  const black = G.plain(0, 0, 0), dark = G.plain(0, 0, 0, gl.TEXTURE_CUBE_MAP), tex = {};
+  const compiled = G.ready().then(() => G.useCopier(P._copy)), binL = loadBin(lay).then(b => { L = b.meta; return b; });
+  const black = G.plain(0, 0, 0), tex = {};
   const need = (k, p) => p.then(t => { if (tex[k] && tex[k] !== t) gl.deleteTexture(tex[k]); tex[k] = t; });
   let woodSize = 0;                                             // the woodwork comes in two sizes
   const woodFor = L => { measure(); const px = screenRatio() * unit * L.picture[2], [a, b] = L.stills; return px > a * 1.1 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= b ? b : a; };
   const woodwork = names => binL.then(({ meta }) => { woodSize = woodSize || woodFor(meta); return Promise.all(names.map(n => need('wood_' + n, G.picture(`wood-${lay}-${n}-${woodSize}`)))); });
+  const WOOD = { day: ['day', 'sun'], night: ['night', 'moon', 'paint'] };
   const themed = {
-    day: () => Promise.all([woodwork(['day']), need('lmD', G.picture(`light-${lay}-day`)), need('envD', G.mirror(`mirror-${lay}-day`))]),
-    night: () => Promise.all([woodwork(['night', 'paint']), need('lmN', G.picture(`light-${lay}-night`)), need('envN', G.mirror(`mirror-${lay}-night`)), need('lamps', binL.then(b => G.layers(`glow-${lay}`, b.meta.glow.length, 1024))), need('spineGlow', G.picture('spines-glow')), need('figGlow', G.picture('figurine-glow')), need('doveGlow', G.picture('dove-glow'))]),
+    day: () => Promise.all([woodwork(WOOD.day), need('lm_day', G.picture(`light-${lay}-day`)), need('env_day', G.mirror(`mirror-${lay}-day`)), need('leaves_day', G.picture('leaves-day'))]),
+    night: () => Promise.all([woodwork(WOOD.night), need('faces', G.picture(`faces-${lay}`)), need('lm_night', G.picture(`light-${lay}-night`)), need('env_night', G.mirror(`mirror-${lay}-night`)), need('leaves_night', G.picture('leaves-night')), need('lamps', binL.then(b => G.layers(`glow-${lay}`, b.meta.glow.length, 1024))), need('spineGlow', G.picture('spines-glow')), need('figGlow', G.picture('figurine-glow')), need('doveGlow', G.picture('dove-glow'))]),
   };
   const first = isLight() ? 'day' : 'night', loaded = {};
   const [bin, small, fig, dov] = await Promise.all([binL, loadBin('small'), loadBin('figurine'), loadBin('dove'), compiled.then(() => Promise.all([
-    themed[first]().then(() => { loaded[first] = true; }), woodwork(['sun']), need('share', G.picture(`share-${lay}`)),
+    themed[first]().then(() => { loaded[first] = true; }), need('share', G.picture(`share-${lay}`)),
     need('walnut', G.picture('walnut', { repeat: true })), need('spines', G.picture('spines')), need('foil', G.picture('spines-foil')), need('leather', G.stack('leather', 3, { repeat: true })), need('cloth', G.stack('cloth', 3, { repeat: true })),
     need('earth', G.picture('earth')), need('lit', G.stack('earth-lamp', 2)), need('fig', G.picture('figurine-paint')), need('figRelief', G.stack('figurine-relief', 3)), need('figLight', G.stack('figurine-light', 8)), need('dove', G.picture('dove-paint')), need('doveRelief', G.stack('dove-relief', 3)), need('doveLight', G.stack('dove-light', 8))])),
     ...[...new Set(DATES.map(el => letters(el).font(20)))].map(f => document.fonts.load(f).catch(() => 0))]);
   if (gone) return;
-  const L = bin.meta, hw = L.W / 2, floors = L.floors, cells = floors.length;
+  const hw = L.W / 2, floors = L.floors, cells = floors.length;
   tex.film = G.volume(32, 32, 32, small.a.film);
-  const vol = k => { const [nx, ny, nz, nf] = L.probe.n; return G.volume(nx, ny, nz * nf * 6, bin.a[k], true); }; tex.probeD = vol('probe_day'); tex.probeN = vol('probe_night');
+  const vol = k => { const [nx, ny, nz, nf] = L.probe.n; return G.volume(nx, ny, nz * nf * 6, bin.a[k], true); }; tex.probe_day = vol('probe_day'); tex.probe_night = vol('probe_night'); const now_ = () => night ? 'night' : 'day', SUNS = { day: L.sun, night: L.moon };
 
   /* ── SHAPES ── */
   const M = { wood: G.fromBin(bin, 'wood', [null, null, 0]), frame: G.fromBin(small, 'hourglass', [0]), stand: G.fromBin(small, 'stand', [0]), disc: G.fromBin(small, 'disc', [0]), feet: G.fromBin(small, 'feet', [0]), fig: G.fromBin(fig, 'figurine', [0], 4), dove: G.fromBin(dov, 'dove', [0], 4) };
@@ -235,23 +239,24 @@ async function open() {
   /* ── THE EYE ── stays where the camera of the still pictures stood, looking straight ahead */
   let view = null;
   function look() {
-    const n = .06, far = 9, F = FAR * unit, oy = EYE[2] * unit;
+    const n = .06, far = 9, F = FAR * unit;
     const V4 = new Float32Array([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, -EYE[0], -EYE[2], EYE[1], 1]);
-    const PR = new Float32Array([2 * F / W, 0, 0, 0, 0, 2 * F / H, 0, 0, 0, -2 * oy / H, -(far + n) / (far - n), -1, 0, 0, -2 * far * n / (far - n), 0]);
-    view = { F, oy, vp: mul4(PR, V4) };
+    const PR = new Float32Array([2 * F / W, 0, 0, 0, 0, 2 * F / H, 0, 0, 1 - 2 * ox / W, 2 * oy / H - 1, -(far + n) / (far - n), -1, 0, 0, -2 * far * n / (far - n), 0]);
+    view = { F, vp: mul4(PR, V4) };
   }
-  const project = p => { const w = p[1] - EYE[1], k = view.F / w; return [W / 2 + (p[0] - EYE[0]) * k, H / 2 - view.oy - (p[2] - EYE[2]) * k, w]; };
-  const ray = (px, py) => norm([px - W / 2, view.F, H / 2 - py - view.oy]);
+  const project = p => { const w = p[1] - EYE[1], k = view.F / w; return [ox + (p[0] - EYE[0]) * k, oy - (p[2] - EYE[2]) * k, w]; };
+  const ray = (px, py) => norm([px - ox, view.F, oy - py]);
   const onPlane = (d, y) => add(EYE, mul(d, (y - EYE[1]) / d[1]));
   const boxOf = (m, lo, hi) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < 8; i++) { const q = project(apply(m, [i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]])); a = Math.min(a, q[0]); b = Math.min(b, q[1]); c = Math.max(c, q[0]); d = Math.max(d, q[1]); } return { left: a, top: b, right: c, bottom: d, width: c - a, height: d - b }; };
 
   /* ── DRAWING ── */
-  const SUNVP = (() => {                                       // the shelves as seen from the sun
-    const f = SUN, r = norm(cross(f, [0, 0, 1])), u = cross(r, f), lo = [9, 9, 9], hi = [-9, -9, -9];
+  const sunView = q => {                                       // the shelves as seen from the sun or the moon
+    const f = q.dir, r = norm(cross(f, [0, 0, 1])), u = cross(r, f), lo = [9, 9, 9], hi = [-9, -9, -9];
     for (let i = 0; i < 8; i++) { const p = [(i & 1 ? 1 : -1) * (hw + .16), i & 2 ? .30 : -.20, (i & 4 ? 1 : -1) * (L.top + .13)], q = [dot(p, r), dot(p, u), dot(p, f)]; for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); } }
     lo[2] -= .4; const s = [0, 1, 2].map(k => 2 / (hi[k] - lo[k])), c = [0, 1, 2].map(k => -(hi[k] + lo[k]) / (hi[k] - lo[k]));
-    return { m: new Float32Array([r[0] * s[0], u[0] * s[1], f[0] * s[2], 0, r[1] * s[0], u[1] * s[1], f[1] * s[2], 0, r[2] * s[0], u[2] * s[1], f[2] * s[2], 0, c[0], c[1], c[2], 1]), soft: [.0023 * s[0] / 2, .0023 * s[1] / 2] };
-  })();
+    return { m: new Float32Array([r[0] * s[0], u[0] * s[1], f[0] * s[2], 0, r[1] * s[0], u[1] * s[1], f[1] * s[2], 0, r[2] * s[0], u[2] * s[1], f[2] * s[2], 0, c[0], c[1], c[2], 1]), soft: [Math.max(.0011, q.soft * .17) * s[0] / 2, Math.max(.0011, q.soft * .17) * s[1] / 2] };
+  };
+  const SUNVP = { day: sunView(L.sun), night: sunView(L.moon) }, SUN = L.sun.dir;       // (the shadows in folds and feathers are only needed by day)
   const shadow = G.shadowMap(2048), shadowGlow = G.shadowMap(2048), shadowWood = G.shadowMap(2048); let glowT = null, night = first === 'day' ? 0 : 1;
   const STILL4 = [0, 0, 0, 1], I4 = place([0, 0, 0], STILL4);
   /* folds and feathers are a millimetre high, too little for the shadow map of all shelves. So figurine and dove have a small one of their own, just around them. It changes only when they are turned */
@@ -279,12 +284,18 @@ async function open() {
     put(apply(X.glass, [0, 0, hb * (.10 + .28 * a)]), .016, h[0] * a + 1e-4, [1, .55, .20], 2, [2.0, 1.0, .32]); put(apply(X.glass, [0, 0, -hb * (.90 - .18 * b)]), .015, h[1] * b + 1e-4, [1, .55, .20], 2, [2.0, 1.0, .32]);
     return { p, c, g };
   }
-  /* How the light of the window falls into every fold was worked out for nine positions of figurine and dove; in between a wave through all nine is as good as exact. The window is also seen from another side when they stand elsewhere */
-  const TURNS = { figurine: fig.meta.turns, dove: dov.meta.turns }, AT = { figurine: [.176, .120, .017], dove: [.540, .120, -.342] }, toWindow = p => [(WINDOW[0] + WINDOW[1]) / 2 - p[0], ROOM0[1] - .05 - p[1], (WINDOW[2] + WINDOW[3]) / 2 - p[2]];
+  /* How the light of the forest falls into every fold was worked out for nine positions of figurine and dove; in between a wave through all nine is as good as exact.
+     The open side is also seen from another angle when they stand elsewhere: bearing() is where most of the light comes from */
+  const TURNS = { figurine: fig.meta.turns, dove: dov.meta.turns };
+  const skyAt = d => { const u = Math.max(d[2], 0), q = u * u, S = L.sky.map(c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2]); return Math.max(S[0] + S[1] * q + S[2] * q * q + d[0] * u * (S[3] + S[4] * q), 0); };
+  function bearing([x0, x1, z0, z1]) {                          // of an opening in slopes
+    let a = 0, b = 0; for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) { const m = mix(Math.atan(x0), Math.atan(x1), (i + .5) / 9), c = Math.cos(m), t = [z0 * c, z1 * c].map(v => v / Math.hypot(1, v)), z = mix(t[0], t[1], (j + .5) / 6), q = Math.sqrt(1 - z * z), d = [Math.sin(m) * q, -c * q, z], w = skyAt(d) * (t[1] - t[0]); a += d[0] * w; b += d[1] * w; } return Math.atan2(b, a);
+  }
+  const openFrom = p => { const c = cellAt(p[2]), r = Math.max(p[1] - L.edge.rim, .02), s = Math.max(p[1] - L.edge.shelf, .02); return [(-L.edge.x - p[0]) / r, (L.edge.x - p[0]) / r, Math.max((L.edge.low - p[2]) / r, c < cells - 1 ? (floors[c] - p[2]) / s : -99), Math.min((L.edge.top - p[2]) / r, c > 0 ? (floors[c] + L.H - p[2]) / s : 99)]; };
   function turnedTo(name) {
-    const t = things[name], { shares, lo, ext } = TURNS[name], a = toWindow(AT[name]), b = toWindow(t.p), turn = t.turn + Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]), n = shares[0].length;
-    const wave = shares[0].map((_, j) => { let s = 1; for (let m = 1; m <= n >> 1; m++) s += 2 * Math.cos(m * (turn - 2 * Math.PI * j / n)); return s / n; }), k = shares.map(r => r.reduce((s, x, j) => s + x * wave[j], 0)), big = d => -d[1] / len(d) ** 3;
-    return { uTurnA: k.slice(0, 4).map(x => x * ext), uTurnB: [...k.slice(4, 7).map(x => x * ext), 0], uTurn: [k.reduce((s, x, i) => s + x * lo[i], 0), big(b) / big(a), 0, 0] };
+    const t = things[name], { shares, lo, ext, home: [x0, x1, z0, z1, y, up] } = TURNS[name], n = shares[0].length, turn = t.turn + bearing([x0 / -y, x1 / -y, (z0 - up) / -y, (z1 - up) / -y]) - bearing(openFrom([t.p[0], t.p[1], t.p[2] + up]));
+    const wave = shares[0].map((_, j) => { let s = 1; for (let m = 1; m <= n >> 1; m++) s += 2 * Math.cos(m * (turn - 2 * Math.PI * j / n)); return s / n; }), k = shares.map(r => r.reduce((s, x, j) => s + x * wave[j], 0));
+    return { uTurnA: k.slice(0, 4).map(x => x * ext), uTurnB: [...k.slice(4, 7).map(x => x * ext), 0], uTurn: [k.reduce((s, x, i) => s + x * lo[i], 0), y, 0], uHome: [x0, z0, x1, z1], uFrom: t.p };
   }
   /* the figurine stands on the hems of two dresses: middle and radius of each (the radii are in shaders.js too: under) */
   const HEMS = [[-.0229, .0135, .0330], [.0227, -.0168, .0305]], hems = () => { const c = Math.cos(things.figurine.turn), s = Math.sin(things.figurine.turn); return HEMS.map(([x, y, r]) => [x * c - y * s, x * s + y * c, r]); };
@@ -296,29 +307,30 @@ async function open() {
   };
   const bind = (n, target, t) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(target, t); };
   const fix = {     // the same for every program
-    uEye: EYE, uSun: SUN, uSunDay: [1, .93, .83].map(x => x * 4.4 / Math.PI), uSunNight: [.46, .62, 1].map(x => x * 1.596 / Math.PI), uLight: [L.scale.day, L.scale.night], uMirror: [L.scale.env_day, L.scale.env_night], uWin: WINDOW, uRoom0: ROOM0, uRoom1: ROOM1, uProbeAt: [lay === 'tall' ? .05 : .12, -.06, .075],
-    uCase: [hw, L.H, L.T, cells], uFloors: [floors[0], floors[1], floors[2] ?? -9], uSunVP: SUNVP.m, uSoft: SUNVP.soft, uProbeX: [L.probe.xs[0], L.probe.xs[1], L.probe.ys[0], L.probe.ys.at(-1)], uProbeZ: [L.probe.hs[0], L.probe.hs[1], L.probe.n[2], 0], uLamps: 7, uRow: [0, 1, 2].flatMap(i => rows[i] ? [rows[i].a, rows[i].b, rows[i].z, rows[i].h] : [0, 0, 0, 0]),
-    uSpots: 5, uRows: L.lm[0] / L.lm[1], uStill: [L.scale.still.day, L.scale.still.night, L.scale.still.sun, L.scale.still.paint], uMoon: L.moon,
-    uPaneD: L.pane.day, uPaneN: L.pane.night,
-    uLMd: 1, uLMn: 2, uGlow: 3, uEnvD: 4, uEnvN: 5, uShadow: 6, uProbeD: 7, uProbeN: 8, uShare: 13, uShadowW: 14, uShadowG: 15, uPic: 12, uTex: 0, uWoodD: 0, uWoodN: 9, uWoodS: 10, uPaint: 11,
+    uEye: EYE, uSky: L.sky.flat(), uRim: [L.edge.x, L.edge.low, L.edge.top, L.edge.rim], uLip: L.edge.shelf, uRoom0: ROOM0, uRoom1: ROOM1, uProbeAt: [lay === 'tall' ? .05 : .12, -.10, .075], uBlockAt: L.woodAt,
+    uCase: [L.edge.x - .036, L.H, L.T, cells], uFloors: [floors[0], floors[1], floors[2] ?? -9], uProbeX: [L.probe.xs[0], L.probe.xs[1], L.probe.ys[0], L.probe.ys.at(-1)], uProbeZ: [L.probe.hs[0], L.probe.hs[1], L.probe.n[2], 0], uLamps: 7, uRow: [0, 1, 2].flatMap(i => rows[i] ? [rows[i].a, rows[i].b, rows[i].z, rows[i].h] : [0, 0, 0, 0]),
+    uSpots: 4, uThings: 4, uSlices: 8, uStrips: 6, uRows: L.lm[0] / L.lm[1],
+    uLM: 1, uGlow: 3, uEnv: 4, uLeaves: 5, uShadow: 6, uProbe: 7, uFaces: 8, uShare: 13, uShadowW: 14, uShadowG: 15, uPic: 12, uTex: 0, uWoodD: 0, uWoodS: 10, uPaint: 11,
   };
+  /* what differs between day and night */
+  const lightNow = () => { const k = now_(), q = SUNS[k], S = L.scale, V = SUNVP[k]; return { uSun: q.dir, uSunLight: q.light, uSunVP: V.m, uSoft: V.soft, uTone: night ? L.moonsky : [1, 1, 1], uLight: S[k], uMirror: S['env_' + k], uStill: [S.still[k], S.still[night ? 'moon' : 'sun'], S.still.paint, 0], uLeafX: q.leaf[0], uLeafY: q.leaf[1] }; };
   let frameU = {}, nudged = {}, now = {};                      // the same for all things in one frame | with everything shifted a little, see EVEN | the one in use
   const use = (p, own) => { gl.useProgram(p.p); if (!p.fixed) { G.set(p, fix); p.fixed = true; } if (p.stamp !== now) { G.set(p, now); p.stamp = now; } if (own) G.set(p, own); };
 
   function drawShadow(X, map) {                                // the woodwork (once), the things that can move, and those among them that glow at night and then throw no shadow
     gl.bindFramebuffer(gl.FRAMEBUFFER, map.f); gl.viewport(0, 0, map.n, map.n); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT);
-    const p = P.shadow, near = Object.entries(close).find(([, c]) => c.map === map); gl.useProgram(p.p); G.set(p, { uVP: near ? closeUp(near[1], [0, 0, 0]) : SUNVP.m, uM: near ? place([0, 0, 0], qAxis([0, 0, 1], things[near[0]].turn)) : I4, uPress: [0, 0, 0, 1] }); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2);
+    const p = P.shadow, near = Object.entries(close).find(([, c]) => c.map === map); gl.useProgram(p.p); G.set(p, { uVP: near ? closeUp(near[1], [0, 0, 0]) : SUNVP[now_()].m, uM: near ? place([0, 0, 0], qAxis([0, 0, 1], things[near[0]].turn)) : I4, uPress: [0, 0, 0] }); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2);
     if (map === shadowWood) M.wood.draw(); else if (near) M[near[0] === 'dove' ? 'dove' : 'fig'].draw();
     else if (map === shadow) {
       for (const b of books) { G.set(p, { uM: bookMatrix(b) }); b.mesh.draw(); }
       for (const [m, x] of [['stand', X.stand], ['feet', X.stand], ['frame', X.frame]]) { G.set(p, { uM: x }); M[m].draw(); }
     } else {
       for (const [m, x] of [['ball', X.ball], ['fig', X.fig], ['dove', X.dove]]) { G.set(p, { uM: x }); M[m].draw(); }
-      if (sand.up > .01 || sand.down > .01) { const g = sand.g; G.set(p, { uM: X.glass, uPress: [g[0], g[1], g[2], g[2] > 0 ? sand.level[0] : sand.level[2]] }); M.inner.draw(); }
+      if (sand.up > .01 || sand.down > .01) { G.set(p, { uM: X.glass, uPress: sand.g, uSand: sand.level }); M.inner.draw(); }
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
   }
-  const drawShadows = X => { drawShadow(X, shadow); if (night === 1) return; drawShadow(X, shadowGlow); for (const [n, c] of Object.entries(close)) if (c.turn !== things[n].turn) { c.turn = things[n].turn; drawShadow(X, c.map); } };
+  const drawShadows = X => { if (dirty.wood !== now_()) { drawShadow(X, shadowWood); dirty.wood = now_(); } drawShadow(X, shadow); if (night === 1) return; drawShadow(X, shadowGlow); for (const [n, c] of Object.entries(close)) if (c.turn !== things[n].turn) { c.turn = things[n].turn; drawShadow(X, c.map); } };
   function pass(p, target, values, w = target ? target.w : R.w, h = target ? target.h : R.h) { gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.f : null); gl.viewport(0, 0, w, h); gl.useProgram(p.p); G.set(p, values); gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   const flat2D = () => { gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SCISSOR_TEST); };
   const cellAt = z => { let i = 0; while (i < cells - 1 && z < floors[i] - .017) i++; return i; };
@@ -344,16 +356,16 @@ async function open() {
   const EVEN = 12, all = Object.values(things), part = (i, b) => { let f = 1, r = 0; for (; i; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r - .5; }; let turnNo = 0;
   const shifted = i => { const m = view.vp.slice(), x = 2 * part(i % 24 + 1, 2) / R.w, y = 2 * part(i % 24 + 1, 3) / R.h; for (let c = 0; c < 16; c += 4) { m[c] += m[c + 3] * x; m[c + 1] += m[c + 3] * y; } return m; };
   function prepare(X) {                                        // everything that is the same for all regions of one frame
-    const lamp = lampsNow(X), cards = cardsNow(), [, , pw, ph] = L.picture, U = unit * R.w / W, on = (box, draw, t, ...first) => ({ r: region(box, .004), draw, t, first });
-    frameU = { uVP: view.vp, uFine: 1, uNight: night, uLampP: lamp.p, uLampC: lamp.c, uLampG: lamp.g, uFoot: feetNow(), uHems: hems().flatMap(k => k.slice(0, 2)), uCard: cards.c, uCardQ: cards.q, uCardB: cards.b, uCardY: cards.y, uSelf: -1, uDark: -1, uM: I4,
-      uBall: [...apply(X.ball, [0, 0, 0]), BALL], uBlock: [globe.p[0], globe.p[1], globe.p[2] + .044, .086], uHour: [...apply(X.glass, [0, 0, 0]), .0445 * HG], uAxis: [X.glass[8] / HG, X.glass[9] / HG, X.glass[10] / HG, .0855 * HG], uScreen: [R.w, R.h, U / 4, woodSize / pw], uView: [1 / (U * pw), -1 / (U * ph), .5 - R.w / (2 * U * pw), .5 + R.h / (2 * U * ph)] };
+    const lamp = lampsNow(X), cards = cardsNow(), [pcx, pcz, pw, ph] = L.picture, U = unit * R.w / W, on = (box, draw, t, ...first) => ({ r: region(box, .004), draw, t, first });
+    frameU = { ...lightNow(), uVP: view.vp, uFine: 1, uNight: night, uLampP: lamp.p, uLampC: lamp.c, uLampG: lamp.g, uFoot: feetNow(), uHems: hems().flatMap(k => k.slice(0, 2)), uCard: cards.c, uCardQ: cards.q, uCardB: cards.b, uCardY: cards.y, uSelf: -1, uDark: -1, uM: I4,
+      uBall: [...apply(X.ball, [0, 0, 0]), BALL], uBlock: [globe.p[0], globe.p[1], globe.p[2] + .044, .086], uHour: [...apply(X.glass, [0, 0, 0]), .0445 * HG], uAxis: [X.glass[8] / HG, X.glass[9] / HG, X.glass[10] / HG, .0855 * HG], uScreen: [R.w, R.h, U / 4, woodSize / pw], uView: [1 / (U * pw), -1 / (U * ph), .5 - ox / (unit * pw) - pcx / pw, .5 + (pcz - EYE[2] - (oy - H) / unit) / ph] };
     nudged = { ...frameU, uVP: shifted(turnNo), uFine: 8 }; for (const t of all) t.box = region(boxOf(place(t.p, STILL4), t.lo, t.hi), .003);
     const inGlass = { uM: X.glass, uSelf: 2, uDark: 2, uEyeL: unapply(X.glass, EYE), uUp: sand.g, uSand: sand.level }, hour = round(glass, X);
     pieces = [       // the front things first: the wood behind them then costs nothing
       on(round(things.figurine, X), () => { use(P.paint, { uM: X.fig, uSelf: 1, uPaint: 0, uRelief: 9, uGlowTex: 10, uGlowK: [.90, .30, .255, .21], uLow: things.figurine.p[2], uClose: 11, uCloseVP: closeUp(close.figurine, things.figurine.p), uCloseSoft: close.figurine.soft, uLightA: 1, uLightB: 2, ...turnedTo('figurine') }); bind(1, gl.TEXTURE_2D, tex.figLight[0]); bind(2, gl.TEXTURE_2D, tex.figLight[1]); bind(11, gl.TEXTURE_2D, close.figurine.map.t); bind(0, gl.TEXTURE_2D, tex.fig); bind(9, gl.TEXTURE_2D, tex.figRelief); bind(10, gl.TEXTURE_2D, tex.figGlow || black); M.fig.draw(); lightMaps(); }, things.figurine, M.fig, X.fig),
       on(round(things.dove, X), () => { use(P.paint, { uM: X.dove, uSelf: 3, uPaint: 0, uRelief: 9, uGlowTex: 10, uGlowK: [.88, .30, .255, .21], uLow: things.dove.p[2], uClose: 11, uCloseVP: closeUp(close.dove, things.dove.p), uCloseSoft: close.dove.soft, uLightA: 1, uLightB: 2, ...turnedTo('dove') }); bind(1, gl.TEXTURE_2D, tex.doveLight[0]); bind(2, gl.TEXTURE_2D, tex.doveLight[1]); bind(11, gl.TEXTURE_2D, close.dove.map.t); bind(0, gl.TEXTURE_2D, tex.dove); bind(9, gl.TEXTURE_2D, tex.doveRelief); bind(10, gl.TEXTURE_2D, tex.doveGlow || black); M.dove.draw(); lightMaps(); }, things.dove, M.dove, X.dove),
       on(round(globe, X), () => {
-        use(P.globe, { uM: X.ball, uSelf: 0, uDark: 0, uEarth: 0, uLit: 9 }); bind(0, gl.TEXTURE_2D, tex.earth); bind(9, gl.TEXTURE_2D, tex.lit); M.ball.draw(); bind(0, gl.TEXTURE_2D, tex.walnut);
+        use(P.globe, { uM: X.ball, uSelf: 0, uDark: 0, uEarth: 0, uLit: 9, uFill: [...add(apply(X.ball, [0, 0, 0]), L.fill.slice(0, 3)), night ? 0 : L.fill[3]] }); bind(0, gl.TEXTURE_2D, tex.earth); bind(9, gl.TEXTURE_2D, tex.lit); M.ball.draw(); bind(0, gl.TEXTURE_2D, tex.walnut);
         use(P.loose, { ...STAND, uM: X.stand, uSelf: 9, uDark: -1, uLow: globe.p[2] }); M.stand.draw(); G.set(P.loose, { uWood: [0, 0, 0, 0], uMetal: [.80, .58, .28, .3] }); M.disc.draw(); G.set(P.loose, { uMetal: [.02, .018, .016, .5] }); M.feet.draw();
       }, globe),
       on(hour, () => {
@@ -368,23 +380,23 @@ async function open() {
         b.u.uBook[2] = clamp(b.tilt / .4, 0, 1); use(P.book, { ...b.u, uM: bookMatrix(b), uSelf: -1, uSpine: 0, uFoil: 9, uSpineGlow: 10, uDates: 11, uSkin: 12 });
         bind(0, gl.TEXTURE_2D, tex.spines); bind(9, gl.TEXTURE_2D, tex.foil); bind(10, gl.TEXTURE_2D, tex.spineGlow || black); bind(11, gl.TEXTURE_2D, tex.dates); bind(12, gl.TEXTURE_2D, b.u.uBook[0] < .5 ? tex.leather : tex.cloth); b.mesh.draw(); bind(12, gl.TEXTURE_2D, R.pic.t);
       })),
-      { r: null, draw: () => { use(P.wood, { uAt: corner }); bind(0, gl.TEXTURE_2D, tex.wood_day || black); bind(9, gl.TEXTURE_2D, tex.wood_night || black); bind(10, gl.TEXTURE_2D, tex.wood_sun); bind(11, gl.TEXTURE_2D, tex.wood_paint || black); M.wood.draw(); } },
-      on(hour, () => { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE_MINUS_DST_COLOR, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false); gl.enable(gl.CULL_FACE); use(P.glass, { ...inGlass, uBack: 1 }); gl.cullFace(gl.FRONT); M.glass.draw(); gl.cullFace(gl.BACK); G.set(P.glass, { uBack: 0 }); M.glass.draw(); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND); }, glass),
+      { r: null, draw: () => { use(P.wood, { uAt: corner }); bind(0, gl.TEXTURE_2D, tex['wood_' + now_()]); bind(8, gl.TEXTURE_2D, tex.faces || black); bind(10, gl.TEXTURE_2D, night ? tex.wood_moon : tex.wood_sun); bind(11, gl.TEXTURE_2D, tex.wood_paint || black); M.wood.draw(); } },
+      on(hour, () => { gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE_MINUS_DST_COLOR, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.CULL_FACE); use(P.glass, { ...inGlass, uBack: 1 }); gl.cullFace(gl.FRONT); M.glass.draw(); gl.cullFace(gl.BACK); G.set(P.glass, { uBack: 0 }); M.glass.draw(); gl.disable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND); }, glass),
     ];
   }
   const same = p => p.t?.even && !quiet ? nudged : frameU;
-  const lightMaps = () => { bind(1, gl.TEXTURE_2D, tex.lmD || black); bind(2, gl.TEXTURE_2D, tex.lmN || black); };         // of the books; figurine and dove have their own
+  const lightMaps = () => bind(1, gl.TEXTURE_2D, tex['lm_' + now_()]);         // of the books; figurine and dove have their own
   /** draws one region, in tiles, because edges are smoothed in a small extra picture. soft: width of the border in pixels where old and new run into each other */
   function drawRegion(r, soft) {
     const x = clamp(Math.floor(r[0] - soft), 0, R.w), y = clamp(Math.floor(r[1] - soft), 0, R.h), x1 = clamp(Math.ceil(r[2] + soft), 0, R.w), y1 = clamp(Math.ceil(r[3] + soft), 0, R.h), w = x1 - x, h = y1 - y; if (w <= 0 || h <= 0) return;
     const T = w <= R.strip.w && h > R.block.h ? R.strip : R.block, nx = Math.ceil(w / T.w), ny = Math.ceil(h / T.h);
-    lightMaps(); bind(3, gl.TEXTURE_2D, glowT ? glowT.t : black); bind(4, gl.TEXTURE_CUBE_MAP, tex.envD || dark); bind(5, gl.TEXTURE_CUBE_MAP, tex.envN || dark); bind(6, gl.TEXTURE_2D, shadow.t); bind(7, gl.TEXTURE_3D, tex.probeD); bind(8, gl.TEXTURE_3D, tex.probeN); bind(12, gl.TEXTURE_2D, R.pic.t); bind(13, gl.TEXTURE_2D, tex.share); bind(14, gl.TEXTURE_2D, shadowWood.t); bind(15, gl.TEXTURE_2D, shadowGlow.t);
+    lightMaps(); bind(3, gl.TEXTURE_2D, glowT ? glowT.t : black); bind(4, gl.TEXTURE_CUBE_MAP, tex['env_' + now_()]); bind(5, gl.TEXTURE_2D, tex['leaves_' + now_()]); bind(6, gl.TEXTURE_2D, shadow.t); bind(7, gl.TEXTURE_3D, tex['probe_' + now_()]); bind(12, gl.TEXTURE_2D, R.pic.t); bind(13, gl.TEXTURE_2D, tex.share); bind(14, gl.TEXTURE_2D, shadowWood.t); bind(15, gl.TEXTURE_2D, shadowGlow.t);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const a = x + Math.round(w * i / nx), b = y + Math.round(h * j / ny), a1 = x + Math.round(w * (i + 1) / nx), b1 = y + Math.round(h * (j + 1) / ny), tile = [a, b, a1, b1], here = pieces.filter(p => !p.r || meet(p.r, tile)), first = here.filter(p => p.first?.length);
       gl.bindFramebuffer(gl.FRAMEBUFFER, T.f); gl.disable(gl.SCISSOR_TEST); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.viewport(-a, -b, R.w, R.h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, a1 - a, b1 - b); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); corner = [a, b];
       if (first.length) {                                      // finely shaped things: first only how far away they are, so that nothing hidden is worked out
-        gl.colorMask(false, false, false, false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); gl.useProgram(P.shadow.p); G.set(P.shadow, { uPress: [0, 0, 0, 1] });
+        gl.colorMask(false, false, false, false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); gl.useProgram(P.shadow.p); G.set(P.shadow, { uPress: [0, 0, 0] });
         for (const p of first) { G.set(P.shadow, { uVP: same(p).uVP, uM: p.first[1] }); p.first[0].draw(); } gl.disable(gl.POLYGON_OFFSET_FILL); gl.colorMask(true, true, true, true);
       }
       for (const p of here) { now = same(p); p.draw(); }
@@ -403,13 +415,14 @@ async function open() {
       bind(0, gl.TEXTURE_2D, t.t); pass(P._blur, a[0], { uT: 0, uD: [1 / t.w, 0], uS: q }); bind(0, gl.TEXTURE_2D, a[0].t); pass(P._blur, a[1], { uT: 0, uD: [0, 1 / t.h], uS: q }); R.halo[i] = a[1].t;
     });
   }
+  const edge = target => { const [cx, cz, w, h] = L.picture, k = R.w / W, u = unit * k, f = L.fade; return target ? { uMask: [0, 0, 1e6, 1e6], uEdge: [1, 1] } : { uMask: [(ox + cx * unit) * k, (H - oy + (cz - EYE[2]) * unit) * k, (w / 2 - f) * u, (h / 2 - f) * u], uEdge: [L.corner * u, f * u] }; };       // the soft edge of the live part
   function drawFilm(target = null) {
     flat2D(); bind(0, gl.TEXTURE_2D, R.flat.t); [0, 1, 2, 3].forEach(i => bind(1 + i, gl.TEXTURE_2D, night && R.halo[i] || black)); bind(5, gl.TEXTURE_3D, tex.film); bind(6, gl.TEXTURE_2D, before && !target ? before.t : black);
-    pass(P._film, target, { uT: 0, uB0: 1, uB1: 2, uB2: 3, uB3: 4, uFilm: 5, uNight: night, uSeed: 0, uHalo: [.34, .30, .22, .14], uBefore: 6, uFade: before && !target ? smooth(0, 1, fade) : 1 });
+    pass(P._film, target, { uT: 0, uB0: 1, uB1: 2, uB2: 3, uB3: 4, uFilm: 5, uNight: night, uSeed: 0, uHalo: [.34, .30, .22, .14], uBefore: 6, uFade: before && !target ? smooth(0, 1, fade) : 1, ...edge(target) });
   }
   function resize() {
     const k = measure() * quality, w = Math.round(W * k), h = Math.round(H * k); look();
-    const px = woodFor(L); if (px > woodSize) { woodSize = px; woodwork(['sun', ...(loaded.day ? ['day'] : []), ...(loaded.night ? ['night', 'paint'] : [])]).then(() => { if (!gone) refresh(1); }).catch(() => 0); }        // the window has grown: finer pictures
+    const px = woodFor(L); if (px > woodSize) { woodSize = px; woodwork([...(loaded.day ? WOOD.day : []), ...(loaded.night ? WOOD.night : [])]).then(() => { if (!gone) refresh(1); }).catch(() => 0); }        // the window has grown: finer pictures
     if (R && R.w === w && R.h === h) return; if (R) { [R.block, R.strip, R.raw, R.flat, R.pic, ...R.down, ...R.soft.flatMap(o => Object.values(o)).flat()].forEach(t => t.free()); }
     const tile = (w, h) => { const a = G.smoothTarget(w, h, 4), even = G.target(w, h); return { ...a, even, free() { a.free(); even.free(); } }; };
     R = { w, h, block: tile(Math.min(640, w), Math.min(640, h)), strip: tile(Math.min(160, w), h), raw: G.target(w, h), flat: G.target(w, h), pic: G.target(Math.max(2, w >> 2) * 2, Math.max(1, h >> 2), true), down: [], soft: [{}, {}, {}, {}], halo: [] };
@@ -423,7 +436,7 @@ async function open() {
      polish: how many more times the resting things are to be drawn and averaged | todo: those that are left in this round
      quiet: this sweep is only for the light of the running sand on the wood. The things hardly get any of it, so they stay as they are and do not shimmer */
   const dirty = { shadow: true, glow: true }, HOLD = 2, PATIENCE = window.libraryPatience || 1500;
-  let running = false, last = 0, lastSand = 0, lastSweep = 0, frames = 0, sweeps = 3, sweep = null, hold = HOLD, spent = 0, full = 80, pace = 16, tired = 0, stirred = false, middle = 0, haloAge = 9, before = null, fade = 1, began = null, polish = 0, todo = [], poured = false, quiet = false;
+  let running = false, last = 0, lastSand = 0, lastSweep = 0, frames = 0, sweeps = 3, sweep = null, hold = HOLD, spent = 0, full = 80, pace = 16, tired = 0, stirred = false, middle = 0, haloAge = 9, before = null, fade = 1, began = null, polish = 0, todo = [], poured = false, quiet = false, relit = false;
   globe.spot = {}; glass.spot = {};
   for (const t of all) { const q = POINTS[t.name]; let m = q ? 0 : t.hi[0] ** 2; if (q) for (let i = 0; i < q.length; i += 3) m = Math.max(m, q[i] ** 2 + q[i + 1] ** 2); t.r = Math.sqrt(m); }
   const wake = () => { if (!running && !gone) { running = true; last = 0; requestAnimationFrame(tick); } }, refresh = n => { quiet = false; polish = EVEN; sweeps = Math.max(sweeps, n); wake(); };
@@ -432,7 +445,7 @@ async function open() {
     if (m === globe.spot) return [region(boxOf(place(apply(X.ball, [0, 0, 0]), STILL4), [-BALL, -BALL, -BALL], [BALL, BALL, BALL]), .002)];
     if (m === glass.spot) return [region(boxOf(X.glass, [-.034, -.034, -hb], [.034, .034, hb]), .001)];
     if (m.mesh) { const b = boxOf(bookMatrix(m), [-m.w / 2, 0, 0], [m.w / 2, m.d, m.h]); return [region(b, .004), region(b, .008, night ? .02 : .07, night ? .02 : .05, .008)]; }
-    const b = round(m, X), far = .285 - m.p[1], out = m.p[1] < 0; return [region(b, .004), night ? region(b, .06) : region(b, .02, .02 + far * .445, out ? .02 + far * .466 : .02, .02)];
+    const b = round(m, X), far = .285 - m.p[1], out = m.p[1] < 0; return [region(b, .004), night ? region(b, .06) : region(b, .02, .02 + far * .47, out ? .02 + far * .37 : .02, .02)];
   }
   const settled = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, R.flat.f); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, new Float32Array(4)); return performance.now(); };       // waits until everything is really drawn
   function tick(t) {
@@ -448,7 +461,7 @@ async function open() {
     else if (s === 1 && t - lastSand > (moved.size ? 100 : 31)) { moved.add(glass.spot); lastSand = t; if (!sweeps && t - lastSweep > (night ? 2500 : 9000)) { sweeps = 1; quiet = true; } }       // running sand: only its own small corner, and now and then its light on the wood
     const want = isLight() ? 0 : 1;
     if (night !== want && loaded[want ? 'night' : 'day'] && !hold) {      // day <-> night: keep the old picture, draw the new one behind it, let one run into the other
-      if (began && !calm) { before = before || G.target(R.w, R.h); drawFilm(before); fade = 0; } night = want; hold = HOLD; for (const o of all) o.even = 0; spent = 0; sweep = null; refresh(HOLD); dirty.shadow = dirty.glow = true;
+      if (began && !calm) { before = before || G.target(R.w, R.h); drawFilm(before); fade = 0; } night = want; relit = true; hold = HOLD; for (const o of all) o.even = 0; spent = 0; sweep = null; refresh(HOLD); dirty.shadow = dirty.glow = true;
     }
     const light = [...moved].some(m => m !== globe.spot && m !== glass.spot), wide = light && frames % 2 === 0;
     if (light) { dirty.shadow = dirty.glow = true; sweeps = Math.max(sweeps, 2); } else if (stirred) { sweep = null; sweeps = Math.max(sweeps, 2); } else if (moved.has(globe.spot) && !globe.turning && !len(globe.w)) sweeps = Math.max(sweeps, 1);       // (come to rest: once more from there)
@@ -460,8 +473,10 @@ async function open() {
         const [near, far] = reach(m, X); let all = join(m.drawn, near); m.drawn = near; if (far && wide) { all = join(join(m.cast, far), all); m.cast = far; }
         for (let i = 0; i < hot.length; i++) if (meet(hot[i], all)) { all = join(hot[i], all); hot.splice(i, 1); i = -1; } hot.push(all); if (m !== glass.spot) middle = clamp((all[0] + all[2]) / 2, 0, R.w);
       }
-      for (const o of all) if (moved.has(o) || moved.has(o.spot) || hot.some(h => meet(h, o.box))) o.even = 0; else if (light) o.even = Math.min(o.even, 1);       // what rests follows the changing light, so it is averaged over less
+      const pour = !light && moved.size === 1 && moved.has(glass.spot), fine = glass.even;        // only the sand runs: each picture of it goes over the last ones like a thin coat, so that glass and wood stay smooth
+      for (const o of all) if (pour && o === glass) o.even = Math.min(fine, EVEN - 1); else if (moved.has(o) || moved.has(o.spot) || hot.some(h => meet(h, o.box))) o.even = 0; else if (light) o.even = Math.min(o.even, 1);       // what rests follows the changing light, so it is averaged over less
       if (!hold) for (const h of hot) drawRegion(h, wide ? .012 * px : light ? 5 : 2);
+      if (pour) { glass.even = fine; turnNo++; }
       if (sweeps > 0 && !wide) {                               // the next strip, from the thing that moves outwards
         const w = Math.max(32, Math.ceil(R.w * (hold ? .25 : light ? clamp(3 / full, .02, .5) : clamp(13 / full, .05, 1)))), q = sweep = sweep || (w >= R.w ? { a: 0, b: 0, c: 0 } : { a: middle, b: middle, c: middle }), left = q.a > 0 && (q.b >= R.w || q.c - q.a <= q.b - q.c), x0 = left ? Math.max(0, q.a - w) : q.b, x1 = left ? q.a : Math.min(R.w, q.b + w);
         const t0 = hold && settled(); drawRegion([x0, 0, x1, R.h], light ? .012 * px : 2); if (hold) spent += settled() - t0; if (left) q.a = x0; else q.b = x1;
@@ -471,13 +486,14 @@ async function open() {
         }
       }
       if (finer) {
-        let ms = 0; if (!todo.length) { todo = all.filter(o => o.even < EVEN && (o !== glass || !s)); if (!todo.length) polish = 1; } while (todo.length && ms < 13) { const o = todo.shift(), b = o.box; drawRegion(b, 0); o.even = Math.min(o.even + 1, EVEN); ms += 2 * full * (b[2] - b[0]) * (b[3] - b[1]) / (R.w * R.h); }
+        let ms = 0; if (!todo.length) { todo = all.filter(o => o.even < EVEN); if (!todo.length) polish = 1; } while (todo.length && ms < 13) { const o = todo.shift(), b = o.box; drawRegion(b, 0); o.even = Math.min(o.even + 1, EVEN); ms += 2 * full * (b[2] - b[0]) * (b[3] - b[1]) / (R.w * R.h); }
         if (!todo.length) { turnNo++; polish--; }
       }
       if (began && !began.done && !hold && (light || polish <= EVEN / 2)) { began.done = true; began.ready(); }
       if (night && !hold && (++haloAge > 3 || (!moved.size && !sweeps && !polish))) { flat2D(); drawHalo(); haloAge = 0; }
       if (moved.size) follow();
     }
+    if (relit && !hold) { relit = false; library.classList.toggle('lit', !night); }       // the picture around the hollow changes its light together with it (library.css)
     if (show || (!hold && fade < 1)) { drawFilm(); if (fade < 1) { fade = Math.min(1, fade + Math.min(gap, 60) / 750); if (fade === 1 && before) { before.free(); before = null; drawFilm(); } } }
     if (light && gap < 250) { pace = mix(pace, gap, .1); if (pace > 42) tired++; } else pace = 16;       // too slow to follow the hand: from now on a little less sharp
     if (tired > 40 && !light && !hold && quality > .5) { tired = 0; quality = Math.max(.5, quality * .8); resize(); }
@@ -501,15 +517,16 @@ async function open() {
 
   /* ── POINTER ── */
   const card = window.libraryCard, REST = .21, FULLY = .40; let hover = {}, act = null, usingTouch = false, swallow = 0, opened = null;
-  const at = e => { const b = library.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const at = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const rectOf = o => o.book ? boxOf(bookMatrix(o.book), [-o.book.w / 2, 0, 0], [o.book.w / 2, .02, o.book.h]) : boxOf(place(o.thing.p, STILL4), o.thing.lo, o.thing.hi);
-  function openBook(b) { if (opened === b) return; if (opened) { opened.want = 0; opened.el.classList.remove('open'); } opened = b; if (b) { b.want = Math.max(b.want, REST); hintFor = null; clearTimeout(hintTimer); card.show(b.el, () => rectOf({ book: b })); } else card.hide(); wake(); }
+  const inWindow = o => { const r = rectOf(o), [x, y] = shift; return { left: r.left + x, top: r.top + y, right: r.right + x, bottom: r.bottom + y, width: r.width, height: r.height }; };
+  function openBook(b) { if (opened === b) return; if (opened) { opened.want = 0; opened.el.classList.remove('open'); } opened = b; if (b) { b.want = Math.max(b.want, REST); hintFor = null; clearTimeout(hintTimer); card.show(b.el, () => inWindow({ book: b })); } else card.hide(); wake(); }
   const TURN = ['Click to turn it.', 'Drag to move it.'];
   const HINT = { globe: ['The globe', 'Drag it and it spins, any way you like.', 'Hold the wooden block to move it.'], hourglass: ['The hourglass', 'Click to turn it over: one minute of sand.', 'Drag to move it.'], dove: ['The dove', ...TURN], figurine: ['The figurine', ...TURN] };
   let hintFor = null, hintTimer = 0;
   function tell(t, soon) {
     clearTimeout(hintTimer); if (!t || t.used) { if (hintFor) { hintFor = null; if (!opened) card.hide(); } return; } if (hintFor === t) return;
-    hintTimer = setTimeout(() => { if (opened || act || gone) return; hintFor = t; const [a, ...b] = HINT[t.name]; card.say(a, usingTouch ? b.map(x => x.replace('Click', 'Tap')) : b, () => rectOf({ thing: t })); }, soon ? 0 : 320);
+    hintTimer = setTimeout(() => { if (opened || act || gone) return; hintFor = t; const [a, ...b] = HINT[t.name]; card.say(a, usingTouch ? b.map(x => x.replace('Click', 'Tap')) : b, () => inWindow({ thing: t })); }, soon ? 0 : 320);
   }
   const cursor = c => { library.style.cursor = c; };
 
@@ -546,9 +563,9 @@ async function open() {
     else if (act.book && act.moved) { const b = act.book; if (opened !== b) openBook(b); b.want = clamp((usingTouch ? .05 : REST) + Math.hypot(Math.max(0, y - act.y0), (x - act.x0) * .5) / (b.h * unit) * .75, 0, FULLY); act.pull = b.want; wake(); }
   });
   function carry(t, x, y) {
-    const d = ray(x, y), h = onPlane(d, t.to ? (t.to.y < -.05 ? FRONT : t.to.y) : t.p[1]), px = clamp(h[0] + act.off[0], -hw - .1, hw + .1), pz = h[2] + act.off[2], s = cellAt(pz + .06);
+    const d = ray(x, y), h = onPlane(d, t.to ? (t.to.y < -.05 ? FRONT : t.to.y) : t.p[1]), px = clamp(h[0] + act.off[0], -L.edge.x - t.lo[0] + .03, L.edge.x - t.hi[0] - .03), pz = h[2] + act.off[2], s = cellAt(pz + .06);
     t.held = true; t.used = true; t.wish = px; t.shelfWish = s; const stand = gapsFor(t, s).find(([a, b]) => px > a - .02 && px < b + .02), low = pz < floors[s] + .085;
-    if (stand && low) { t.shelf = s; t.x = clamp(px, stand[0], stand[1]); t.to = { x: t.x, y: depth(t), z: floors[s] + .0035, shelf: s }; } else t.to = { x: px, y: FRONT, z: clamp(pz, floors[cells - 1] - .03, floors[0] + L.H * .55), shelf: s };
+    if (stand && low) { t.shelf = s; t.x = clamp(px, stand[0], stand[1]); t.to = { x: t.x, y: depth(t), z: floors[s] + .0035, shelf: s }; } else t.to = { x: px, y: FRONT, z: clamp(pz, floors[cells - 1] + .002, Math.max(floors[0] + .012, L.edge.top + .02 - t.hi[2])), shelf: s };
     wake();
   }
   const touched = t => { if (t === glass) turnOver(); else if (POINTS[t.name]) { tell(null); turnBy(t, rad(45)); } else if (usingTouch) tell(t, true); };
@@ -596,7 +613,7 @@ async function open() {
 
   /* links, buttons and the card follow what is seen */
   function follow() {
-    const put = (el, r) => { el.style.transform = `translate(${(r.left - W / 2).toFixed(1)}px,${(r.top - H / 2).toFixed(1)}px)`; el.style.width = r.width.toFixed(1) + 'px'; el.style.height = r.height.toFixed(1) + 'px'; };
+    const put = (el, r) => { el.style.transform = `translate(${(r.left + atX).toFixed(1)}px,${(r.top + atY).toFixed(1)}px)`; el.style.width = r.width.toFixed(1) + 'px'; el.style.height = r.height.toFixed(1) + 'px'; };
     for (const b of books) put(b.el, boxOf(bookMatrix(b), [-b.w / 2, 0, 0], [b.w / 2, .015, b.h])); for (const t of Object.values(things)) put(t.el, rectOf({ thing: t })); card.follow();
   }
 
@@ -606,7 +623,7 @@ async function open() {
   off.signal.addEventListener('abort', () => { themeEye.disconnect(); sizeEye.disconnect(); });
   on(canvas, 'webglcontextlost', giveUp);
   on(window, 'pageshow', e => { if (e.persisted) { for (const b of books) { b.want = 0; b.tilt = 0; b.v = 0; } opened = null; hover = {}; act = null; card.hide(); dirty.shadow = true; refresh(2); } });
-  scene.querySelector('.shot.day').after(canvas); drawShadow(null, shadowWood); resize();
+  scene.querySelector('.shot.day').after(canvas); resize();
   await new Promise(ready => { began = { ready, done: false }; wake(); }); if (gone) return;       // the first two sweeps, still behind the picture
   if (full > PATIENCE) { leave(); throw new Error(`too slow here: ${Math.round(full)} ms for one picture`); }
   const other = first === 'day' ? 'night' : 'day';
@@ -616,8 +633,8 @@ async function open() {
   }
   if (layoutNow() !== lay) { leave(); return begin(); }        // and so for a phone that was turned meanwhile
   drawFilm(); follow(); gl.finish(); themeEye.observe(html, { attributes: true, attributeFilter: ['data-theme'] }); sizeEye.observe(library);
-  requestAnimationFrame(() => { if (gone) return; library.classList.add('live'); card.hide(); });
-  window.libraryRoom = { gl, P, get frame() { return R; }, WATTS, dirty, refresh, things, books, sand, wake, turnOver, turnBy, goTo, settle, matrices, project, order, get quality() { return quality; }, get running() { return running; }, get night() { return night; }, get full() { return full; }, get sweeps() { return sweeps; }, step(ms) { flow(ms / 1000); dirty.shadow = dirty.glow = true; refresh(2); } };        // for the checks in library_source/room3d
+  requestAnimationFrame(() => { if (gone) return; library.classList.toggle('lit', !night); library.classList.add('live'); card.hide(); });
+  window.libraryRoom = { gl, P, get frame() { return R; }, get place() { return { unit, ox, oy, W, H }; }, WATTS, dirty, refresh, things, books, sand, wake, turnOver, turnBy, goTo, settle, matrices, project, screen(p) { const b = canvas.getBoundingClientRect(), q = project(p); return [q[0] + b.left, q[1] + b.top]; }, order, get quality() { return quality; }, get running() { return running; }, get night() { return night; }, get full() { return full; }, get sweeps() { return sweeps; }, step(ms) { flow(ms / 1000); dirty.shadow = dirty.glow = true; refresh(2); } };        // for the checks in library_source/room3d
   const rest = () => { if (!gone && !loaded[other]) themed[other]().then(() => { loaded[other] = true; if (!gone) wake(); }).catch(() => { missing = other; if (theme() === other) giveUp(); }); }; 'requestIdleCallback' in window ? requestIdleCallback(rest, { timeout: 2500 }) : setTimeout(rest, 800);
 }
 const begin = () => open().catch(e => { console.warn('3D library: staying with the picture.', e); clearAway?.(); library.classList.remove('live'); dispatchEvent(new Event('library-stays-a-picture')); });

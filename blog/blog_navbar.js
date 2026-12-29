@@ -5,7 +5,7 @@
 // which finds the parts by these names, so keep them: site-nav, nav-brand, nav-mobile-links,
 // navHamburger, navMobileMenu, theme-toggle-cb, theme-track
 {
-  // the pages, in this order. Every one has its own loop in the shape
+  // the pages, in this order. Every one has its own oval in the drawing
   const PAGES = {
     'Resources':            '/resources/',
     'Projects':             '/projects/',
@@ -15,47 +15,44 @@
     'Blog':                 '/blog/',
   };
 
-  // The loops of my drawing, inspiration_for_navbar.png. box: where a loop lies in it [x, y, width, height],
-  // inside: what is inside of it, both in px of that picture.
-  // lit: which part of the picture of the lit leaves belongs to it [row, from, to], in percent of its width
-  // LOOPS: BEGIN (made by navbar_source/to_site.py)
-  const LOOPS = {
-    'Resources': { box: [37.8, 294.4, 282.8, 128.5], lit: [0, 0, 28.2],
-      inside: 'M172.4 294.6c-9.4 0.4-18.8 1.4-28.1 2.8-9.3 1.3-18.6 3.2-27.7 5.3-9.2 2.1-18.4 4.2-27.3 7.2-8.9 3-18.5 5.7-26.1 10.8-7.6 5.1-15.4 12-19.5 19.9-4.2 7.8-6.8 18.6-5.4 27.2 1.3 8.5 7.3 17.6 13.4 24.2 6.2 6.5 15.2 11.2 23.7 15.2 8.4 3.9 17.8 6.1 26.9 8.3 9.1 2.2 18.5 3.6 27.8 4.8 9.4 1.2 18.8 2.1 28.2 2.4 9.4 0.3 18.8 0.1 28.2-0.6 9.4-0.7 18.7-2.1 28-3.7 9.2-1.7 18.4-4 27.5-6.4 9.1-2.4 18.2-4.9 27-8.1 8.8-3.3 18.2-6.2 25.8-11.4 7.5-5.3 15.3-12.2 19.5-20 4.3-7.9 7-18.4 5.9-27.1-1-8.7-6.1-18.3-12.1-25-5.9-6.7-15-11.6-23.6-15-8.5-3.4-18.3-4.1-27.6-5.5-9.3-1.4-18.7-2-28.1-2.9-9.4-0.9-18.8-1.8-28.2-2.2-9.4-0.4-18.8-0.6-28.2-0.2z' },
-    'Projects': { box: [403.3, 281.5, 238.6, 115.2], lit: [1, 0, 37.2],
-      inside: 'M520.4 281.6c-8 0.2-16.1 0.8-24.1 1.7-8 0.9-16 2.2-23.9 3.8-7.9 1.6-15.8 3.3-23.5 5.8-7.6 2.5-15.7 4.9-22.3 9.3-6.5 4.3-13.3 10-17.2 16.6-3.9 6.6-6.4 15.5-6 23 0.4 7.6 4.1 16 8.5 22.3 4.5 6.3 11.5 11.6 18.2 15.7 6.8 4.1 14.8 6.6 22.5 8.9 7.6 2.3 15.7 3.7 23.6 5 8 1.2 16 2 24.1 2.5 8 0.5 16.1 0.6 24.2 0.4 8-0.2 16.1-0.7 24.1-1.5 8-0.8 16.1-1.9 24-3.4 7.9-1.5 15.9-3 23.5-5.4 7.7-2.4 15.8-4.7 22.5-9 6.6-4.2 13.5-9.8 17.4-16.4 3.8-6.6 6.2-15.6 5.7-23.1-0.6-7.5-4.6-15.8-9.1-22-4.6-6.3-11.5-11.6-18.2-15.8-6.7-4.2-14.6-6.9-22.2-9.4-7.6-2.6-15.6-4.3-23.5-5.7-8-1.4-16-2.3-24.1-2.8-8-0.6-16.1-0.7-24.1-0.5z' },
-    'Curriculum Vitae': { box: [835.8, 154.3, 448.4, 139.7], lit: [0, 28.2, 61.9],
-      inside: 'M1071.4 154.5c-8.4 0.2-16.8 0.4-25.2 0.8-8.4 0.3-16.8 0.8-25.2 1.3-8.3 0.5-16.7 1.1-25.1 1.8-8.4 0.8-16.8 1.6-25.1 2.5-8.4 0.9-16.7 1.8-25.1 2.9-8.3 1.2-16.7 2.3-24.9 3.9-8.2 1.6-16.5 3.4-24.5 5.9-8.1 2.4-16.2 5-23.7 8.7-7.4 3.8-15.3 7.9-21.1 13.6-5.9 5.7-11.5 13.1-13.8 20.7-2.3 7.6-2.4 17.3-0.1 24.9 2.2 7.6 7.8 15.1 13.7 20.7 5.9 5.6 14 9.5 21.7 12.8 7.6 3.3 15.9 5.3 24.1 7 8.2 1.8 16.7 2.6 25 3.6 8.4 0.9 16.8 1.6 25.1 2.3 8.4 0.7 16.8 1.4 25.2 1.9 8.4 0.6 16.8 1.2 25.2 1.7 8.4 0.5 16.8 0.9 25.2 1.2 8.4 0.4 16.8 0.7 25.2 0.9 8.4 0.2 16.8 0.4 25.2 0.4 8.4 0 16.8 0 25.2-0.2 8.4-0.1 16.8-0.4 25.2-0.8 8.4-0.5 16.8-1.1 25.2-1.9 8.4-0.8 16.7-1.7 25-3 8.3-1.2 16.7-2.6 24.9-4.4 8.2-1.7 16.4-3.7 24.4-6.1 8.1-2.4 16.3-4.7 23.9-8.2 7.6-3.4 15.9-6.9 21.9-12.4 5.9-5.4 11.9-12.9 14-20.4 2-7.6 1.1-17.3-1.6-24.8-2.7-7.5-8.7-14.5-14.8-20.1-6-5.5-14-9.4-21.5-13-7.5-3.7-15.5-6.5-23.5-9-8-2.5-16.3-4.4-24.5-6.1-8.2-1.8-16.5-3.1-24.9-4.3-8.3-1.1-16.7-2-25-2.8-8.4-0.7-16.8-1.2-25.2-1.5-8.4-0.4-16.8-0.6-25.2-0.7-8.4-0-16.8 0.1-25.3 0.2z' },
-    'Home': { box: [915.7, 388, 240.7, 110.6], lit: [1, 37.2, 69.1],
-      inside: 'M990.5 388.3c-8.1 0.5-16.3 1.1-24.1 3-7.8 1.9-16 4.2-22.8 8.1-6.8 4-13.7 9.5-18.2 15.8-4.6 6.3-8.4 14.6-9.3 22.2-0.8 7.7 0.5 16.8 3.9 23.6 3.4 6.9 10.1 12.9 16.4 17.6 6.4 4.7 14.2 8 21.8 10.7 7.5 2.7 15.6 4.2 23.6 5.5 8 1.3 16.1 1.8 24.2 2.4 8.1 0.6 16.2 0.9 24.3 1.1 8.1 0.3 16.2 0.4 24.3 0.3 8.1-0.1 16.2-0.3 24.3-0.9 8.1-0.6 16.2-1 24.1-2.6 8-1.5 16.2-3.2 23.4-6.6 7.1-3.5 14.7-8 19.6-14 5-5.9 9.4-14.2 10.1-21.7 0.8-7.4-1.8-16.5-5.7-23-3.9-6.6-11.2-11.9-17.8-16.3-6.6-4.4-14.4-7.5-22-10.3-7.5-2.7-15.5-4.6-23.4-6.3-7.9-1.7-16-2.7-24-3.9-8-1.1-16.1-2.1-24.2-2.9-8-0.8-16.1-1.6-24.2-1.9-8.1-0.3-16.2-0.4-24.3 0.1z' },
-    'Things to do in life': { box: [1435.6, 259.2, 389, 116.6], lit: [0, 61.9, 100],
-      inside: 'M1539.3 259.6c-9.2 0.4-18.4 1-27.4 2.4-9.1 1.3-18.2 3.1-26.9 5.9-8.6 2.8-17.8 5.9-25.2 10.9-7.4 5-15.4 11.5-19.3 19.1-3.9 7.6-5.8 18.4-4 26.6 1.8 8.2 8.3 16.6 14.8 22.6 6.5 5.9 15.6 9.8 24.1 13 8.5 3.2 17.7 4.7 26.7 6.4 9 1.7 18.2 2.6 27.3 3.7 9.1 1.1 18.3 2 27.4 2.7 9.1 0.8 18.3 1.4 27.5 1.9 9.1 0.4 18.3 0.7 27.5 0.9 9.2 0.2 18.3 0.2 27.5 0.1 9.2-0.1 18.4-0.4 27.5-0.7 9.2-0.4 18.4-0.8 27.5-1.4 9.2-0.6 18.3-1.3 27.5-2.1 9.1-0.9 18.3-1.7 27.3-3.1 9.1-1.3 18.3-2.7 27.1-5.2 8.7-2.5 18.1-4.9 25.6-9.8 7.4-4.8 15.5-11.6 19-19.3 3.6-7.6 4.2-18.4 2.3-26.8-1.9-8.4-7.5-17.2-13.6-23.5-6.2-6.4-14.8-11.1-23.2-14.5-8.3-3.3-17.8-4.3-26.9-5.5-9-1.2-18.3-1.4-27.4-1.8-9.2-0.3-18.4-0.3-27.6-0.4-9.1-0-18.3 0.1-27.5 0.1-9.2 0.1-18.3 0.1-27.5 0-9.2-0.1-18.4-0.4-27.5-0.7-9.2-0.3-18.4-0.8-27.6-1.1-9.1-0.3-18.3-0.7-27.5-0.7-9.1-0.1-18.3-0.2-27.5 0.3z' },
-    'Blog': { box: [1921.3, 270.4, 196, 117.7], lit: [1, 69.1, 100],
-      inside: 'M1994.9 270.6c-7.1 0.4-14.2 0.8-21.1 2-6.9 1.2-14 2.7-20.4 5.4-6.3 2.7-12.9 6.4-17.8 11.1-4.9 4.8-9.3 11.1-11.6 17.4-2.3 6.4-3.1 14.1-2.1 20.8 0.9 6.7 4 13.8 7.9 19.5 3.8 5.6 9.4 10.5 15.1 14.5 5.6 4.1 12.3 6.9 18.8 9.6 6.5 2.7 13.3 4.7 20 6.7 6.8 2 13.6 3.9 20.5 5.4 6.8 1.6 13.8 3 20.7 3.8 7 0.9 14.1 1.4 21.1 1.2 7.1-0.2 14.2-0.9 21-2.4 6.8-1.5 13.8-3.5 20-6.8 6.1-3.2 12.3-7.4 16.9-12.5 4.6-5.1 8.5-11.5 10.7-18 2.2-6.5 3.2-14 2.5-20.8-0.7-6.8-3-14.1-6.4-20-3.4-5.9-8.6-11.3-14.1-15.6-5.4-4.3-12-7.4-18.5-10-6.4-2.7-13.4-4.5-20.2-6.1-6.9-1.6-13.9-2.7-20.8-3.6-7-0.9-14.1-1.4-21.1-1.7-7-0.2-14.1-0.2-21.1 0.1z' },
+  // The ovals of the drawing of the homepage, inspiration_for_navbar.png, as they lie in the wood. box: [x, y, width, height],
+  // inside: the outline of the oval, both in px of the design (0 is the middle of the page, and its top; --s in blog_navbar.css is how large one px is)
+  // OVALS: BEGIN (made by blog/library_source/tree/bar.py)
+  const OVALS = {
+    'Resources':            { box: [-382.5, 50.6, 105.2, 24.5],
+      inside: 'M-332.4 50.7L-336.8 50.8L-341.2 51.1L-345.6 51.4L-350.0 51.8L-354.4 52.3L-358.9 52.9L-363.3 53.6L-365.6 54.0L-367.9 54.4L-370.1 54.9L-372.2 55.4L-374.2 56.0L-376.0 56.8L-377.7 57.6L-379.1 58.5L-380.3 59.4L-381.2 60.4L-381.9 61.5L-382.4 62.6L-382.5 63.7L-382.3 64.8L-381.7 65.9L-380.8 66.9L-379.6 67.9L-378.1 68.8L-376.4 69.7L-374.6 70.5L-372.6 71.2L-370.6 71.7L-368.6 72.2L-366.5 72.7L-364.3 73.0L-362.2 73.3L-360.0 73.6L-357.8 73.9L-353.4 74.3L-349.1 74.6L-344.7 74.9L-340.4 75.1L-336.0 75.1L-331.7 75.1L-327.4 75.0L-323.0 74.8L-318.7 74.4L-314.3 74.0L-309.9 73.5L-305.5 72.9L-301.1 72.2L-296.7 71.5L-294.5 71.1L-292.2 70.6L-290.1 70.1L-288.0 69.6L-286.0 68.9L-284.1 68.2L-282.4 67.4L-281.0 66.5L-279.8 65.6L-278.8 64.5L-278.0 63.5L-277.5 62.4L-277.3 61.2L-277.4 60.1L-277.9 59.0L-278.7 57.9L-279.8 56.9L-281.1 55.9L-282.7 55.0L-284.5 54.2L-286.4 53.6L-288.4 53.1L-290.4 52.7L-292.5 52.3L-294.7 52.1L-296.9 51.9L-299.1 51.7L-301.4 51.6L-305.9 51.3L-310.4 51.1L-314.8 50.9L-319.2 50.7L-323.6 50.7L-328.0 50.6L-332.4 50.7Z' },
+    'Projects':             { box: [-242.0, 47.0, 88.4, 24.5],
+      inside: 'M-198.4 47.0L-202.1 47.1L-205.9 47.3L-209.7 47.5L-213.5 47.8L-217.3 48.2L-221.1 48.7L-224.9 49.3L-226.9 49.7L-228.8 50.1L-230.7 50.6L-232.5 51.1L-234.2 51.7L-235.8 52.3L-237.3 53.1L-238.5 53.9L-239.6 54.8L-240.5 55.8L-241.2 56.8L-241.7 57.8L-241.9 58.9L-241.9 59.9L-241.6 61.1L-241.0 62.1L-240.2 63.2L-239.2 64.2L-237.9 65.1L-236.5 66.0L-235.0 66.8L-233.4 67.4L-231.8 68.0L-230.1 68.5L-228.3 68.9L-226.5 69.3L-224.7 69.6L-222.8 69.9L-219.1 70.4L-215.4 70.8L-211.8 71.1L-208.1 71.3L-204.4 71.4L-200.7 71.5L-197.0 71.4L-193.3 71.4L-189.5 71.2L-185.7 71.0L-182.0 70.7L-178.2 70.3L-174.4 69.8L-170.5 69.3L-168.6 68.9L-166.6 68.6L-164.7 68.1L-162.8 67.6L-161.1 67.1L-159.4 66.4L-158.0 65.6L-156.8 64.8L-155.7 63.9L-154.9 62.9L-154.2 61.9L-153.8 60.8L-153.6 59.8L-153.6 58.7L-154.4 56.7L-156.1 54.9L-158.6 53.3L-161.6 51.8L-165.1 50.6L-168.8 49.5L-172.7 48.6L-176.4 48.0L-180.1 47.5L-183.8 47.2L-187.4 47.0L-191.1 47.0L-194.7 47.0L-198.4 47.0Z' },
+    'Curriculum Vitae':     { box: [-75.3, 25.4, 169.1, 24.5],
+      inside: 'M13.7 25.4L6.9 25.5L0.1 25.6L-6.7 25.8L-13.5 26.1L-20.2 26.4L-26.9 26.7L-33.6 27.1L-36.9 27.3L-40.2 27.5L-43.5 27.8L-46.8 28.1L-50.1 28.5L-53.4 28.9L-56.7 29.4L-60.1 30.1L-63.4 30.8L-66.5 31.7L-69.2 32.7L-71.6 33.8L-73.5 35.1L-74.7 36.5L-75.1 37.2L-75.3 38.0L-75.3 38.8L-75.1 39.6L-74.7 40.4L-74.1 41.2L-73.4 41.9L-72.5 42.6L-71.5 43.2L-70.3 43.8L-69.1 44.4L-67.8 44.9L-66.4 45.3L-64.9 45.8L-61.8 46.5L-58.7 47.1L-55.4 47.5L-52.0 47.8L-48.6 48.0L-45.2 48.2L-41.8 48.3L-35.0 48.6L-28.4 48.9L-21.8 49.1L-15.2 49.3L-8.5 49.5L-1.9 49.7L4.8 49.8L11.6 49.8L18.4 49.8L25.2 49.8L32.0 49.6L38.8 49.4L45.5 49.1L52.2 48.8L55.5 48.6L58.8 48.3L62.0 48.0L65.3 47.7L68.6 47.3L72.0 46.8L75.3 46.3L78.7 45.6L82.1 44.9L85.3 44.1L88.1 43.2L90.5 42.1L92.3 40.9L93.5 39.6L93.7 38.9L93.8 38.1L93.6 37.3L93.3 36.6L92.8 35.8L92.1 35.0L91.2 34.3L90.2 33.6L89.1 33.0L87.9 32.4L86.6 31.9L85.2 31.4L83.8 30.9L82.4 30.5L79.3 29.7L76.1 29.0L72.9 28.4L69.6 27.9L66.3 27.5L63.0 27.2L59.7 26.9L53.1 26.4L46.6 26.0L40.0 25.7L33.5 25.5L26.9 25.4L20.3 25.3L13.7 25.4Z' },
+    'Home':                 { box: [-44.8, 66.6, 89.5, 24.5],
+      inside: 'M-17.5 66.8L-21.5 66.9L-25.4 67.2L-29.1 67.7L-32.7 68.4L-36.0 69.4L-38.9 70.7L-41.3 72.5L-42.4 73.6L-43.3 74.8L-44.0 76.1L-44.5 77.4L-44.7 78.7L-44.7 80.0L-44.4 81.2L-43.8 82.2L-42.9 83.2L-41.8 84.1L-40.5 85.0L-39.1 85.7L-37.6 86.4L-36.0 87.0L-32.5 88.1L-28.9 89.0L-25.2 89.6L-21.4 90.1L-17.5 90.5L-13.7 90.7L-9.8 90.9L-6.1 91.0L-2.3 91.1L1.4 91.1L5.1 91.1L8.9 91.0L12.7 90.9L16.7 90.8L20.6 90.7L24.6 90.4L28.5 90.0L32.3 89.4L35.7 88.4L38.7 87.2L41.3 85.5L42.5 84.4L43.4 83.3L44.1 82.1L44.6 80.8L44.8 79.6L44.6 78.4L44.2 77.3L43.4 76.4L42.4 75.5L41.1 74.7L39.6 74.0L38.0 73.4L36.3 72.8L34.6 72.2L27.3 70.2L20.1 68.7L12.7 67.7L5.3 67.0L-2.2 66.6L-9.8 66.6L-17.5 66.8Z' },
+    'Things to do in life': { box: [151.5, 43.0, 154.0, 24.5],
+      inside: 'M192.2 43.1L189.1 43.1L186.0 43.2L183.0 43.3L179.9 43.5L176.8 43.7L173.7 44.1L170.7 44.5L167.6 45.1L164.6 45.8L161.8 46.6L159.2 47.6L156.8 48.8L154.8 50.1L153.2 51.6L152.6 52.4L152.1 53.3L151.7 54.2L151.5 55.1L151.6 56.0L151.8 56.9L152.2 57.7L152.9 58.4L153.7 59.1L154.6 59.8L155.7 60.4L156.9 60.9L158.1 61.4L159.4 61.9L162.2 62.8L165.1 63.5L168.0 64.1L170.9 64.5L173.9 64.9L177.0 65.3L180.0 65.5L192.2 66.5L204.5 67.1L216.8 67.4L229.1 67.5L241.4 67.3L253.7 67.0L265.7 66.5L268.8 66.3L271.8 66.2L274.8 66.0L277.8 65.7L280.9 65.4L284.0 65.1L287.2 64.6L290.4 64.1L293.6 63.5L296.6 62.7L299.3 61.8L301.7 60.7L303.6 59.5L304.9 58.1L305.5 56.5L305.5 54.8L304.9 53.1L303.7 51.3L302.2 49.7L300.3 48.2L298.0 46.9L295.6 45.9L292.9 45.2L290.1 44.7L287.1 44.3L284.0 44.1L280.9 44.0L277.7 43.9L265.3 43.6L253.0 43.4L240.8 43.2L228.6 43.0L216.5 43.0L204.4 43.0L192.2 43.1Z' },
+    'Blog':                 { box: [342.6, 45.1, 71.6, 24.5],
+      inside: 'M369.3 45.2L365.8 45.3L362.4 45.5L359.0 45.9L355.6 46.4L352.5 47.0L349.7 48.0L347.3 49.1L346.2 49.8L345.2 50.5L344.4 51.3L343.8 52.2L343.2 53.1L342.9 54.0L342.7 54.9L342.7 55.8L342.8 56.7L343.1 57.6L343.6 58.5L344.2 59.4L344.9 60.2L345.8 61.0L347.9 62.3L350.4 63.5L353.3 64.5L356.3 65.4L359.6 66.2L362.9 66.8L366.2 67.4L369.4 67.9L372.5 68.4L375.6 68.8L378.8 69.2L381.9 69.4L385.1 69.5L388.4 69.6L391.9 69.5L395.4 69.2L398.9 68.8L402.2 68.1L405.3 67.3L408.0 66.2L410.3 64.8L412.0 63.2L413.3 61.5L414.0 59.6L414.2 57.7L413.9 55.8L413.1 54.0L411.7 52.3L409.7 50.9L407.3 49.7L404.5 48.7L401.4 47.8L398.2 47.1L394.8 46.6L391.5 46.1L388.3 45.8L385.1 45.5L382.0 45.3L378.9 45.1L375.7 45.1L372.6 45.1L369.3 45.2Z' },
   };
-  // LOOPS: END
+  // OVALS: END
 
   // day or night, as it was chosen last time: known before the first picture is fetched
   try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
 
   const link = name => {
-    const { box: [x, y, w, h], inside, lit: [row, from, to] } = LOOPS[name];
+    const { box: [x, y, w, h], inside } = OVALS[name];
     return `
-        <li style="--x:${x};--y:${y};--w:${w};--h:${h};--row:${row};--from:${from}%;--to:${to}%">
+        <li style="--x:${x};--y:${y};--w:${w};--h:${h}">
           <a href="${PAGES[name]}">${name}</a>
-          <svg class="nav-glass" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${inside}"/></svg>
-          <i class="nav-lit"></i>
+          <svg class="nav-oval" viewBox="${x} ${y} ${w} ${h}" aria-hidden="true"><path d="${inside}"/></svg>
         </li>`;
   };
 
   document.body.insertAdjacentHTML('afterbegin', `
   <nav class="site-nav">
-    <div class="nav-behind" aria-hidden="true"><i class="nav-night"></i><i class="nav-day"></i></div>
-    <a class="nav-brand" href="/index.html"><i class="nav-night"></i><i class="nav-day"></i><i class="nav-name-lit"></i><span>Adelina Mazilu</span></a>
+    <div class="nav-bark"><i class="nav-night"></i><i class="nav-day"></i></div>
+    <a class="nav-brand" href="/index.html">Adelina Mazilu</a>
     <div class="nav-shape">
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><radialGradient id="nav-open"><stop class="nav-open-in" offset="0"/><stop class="nav-open-out" offset="1"/></radialGradient></svg>
-      <div class="nav-picture nav-night"></div>
-      <div class="nav-picture nav-day"></div>
+      <div class="nav-carved nav-night"></div>
+      <div class="nav-carved nav-day"></div>
       <ul>${Object.keys(PAGES).map(link).join('')}
       </ul>
     </div>
@@ -63,7 +60,6 @@
       <span></span><span></span><span></span>
     </button>
     <label class="theme-toggle" title="Toggle light/dark mode">
-      <i class="nav-night"></i><i class="nav-day"></i>
       <input type="checkbox" id="theme-toggle-cb" aria-label="Light mode">
       <div class="theme-toggle-track" id="theme-track">
         <div class="theme-toggle-thumb"></div>
@@ -76,69 +72,14 @@
       <a href="${page}">${name}</a>`).join('')}
     </div>
   </div>
-
-  <!-- THE CHISEL: turns the flat letters of the phone menu into carved ones, whatever they say -->
-  <svg class="nav-chisel" width="0" height="0" aria-hidden="true" focusable="false">
-
-    <!-- by day -->
-    <filter id="nav-cut-day" x="-.7" y="-.1" width="2.4" height="1.2" color-interpolation-filters="sRGB">
-      <feOffset in="SourceAlpha" dx=".6"  dy=".9"  result="lower"/>
-      <feOffset in="SourceAlpha" dx="-.6" dy="-.9" result="upper"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation=".6"/><feOffset dx="1" dy="1.6" result="light"/>
-      <!-- the floor: the wood, stained dark -->
-      <feFlood flood-color="#1c0a02" flood-opacity=".8"/><feComposite in2="SourceAlpha" operator="in" result="floor"/>
-      <!-- lower right wall: turned to the window -->
-      <feFlood flood-color="#c98a5c" flood-opacity=".46"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="upper" operator="out" result="wall"/>
-      <!-- shadow of the upper left walls on the floor -->
-      <feFlood flood-color="#0a0200" flood-opacity=".95"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="light" operator="out" result="shadow"/>
-      <!-- the lower right edge catches the light, the upper left one is a little darker -->
-      <feFlood flood-color="#ffdcb8" flood-opacity=".62"/><feComposite in2="lower" operator="in"/><feComposite in2="SourceAlpha" operator="out" result="rim"/>
-      <feFlood flood-color="#1c0a02" flood-opacity=".3"/><feComposite in2="upper" operator="in"/><feComposite in2="SourceAlpha" operator="out" result="edge"/>
-      <feMerge><feMergeNode in="edge"/><feMergeNode in="rim"/><feMergeNode in="floor"/><feMergeNode in="wall"/><feMergeNode in="shadow"/></feMerge>
-    </filter>
-
-    <!-- by night, in moonlight -->
-    <filter id="nav-cut-night" x="-.7" y="-.1" width="2.4" height="1.2" color-interpolation-filters="sRGB">
-      <feOffset in="SourceAlpha" dx=".6"  dy=".9"  result="lower"/>
-      <feOffset in="SourceAlpha" dx="-.6" dy="-.9" result="upper"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation=".6"/><feOffset dx="1" dy="1.6" result="light"/>
-      <!-- the floor: the wood, stained dark -->
-      <feFlood flood-color="#050202" flood-opacity=".75"/><feComposite in2="SourceAlpha" operator="in" result="floor"/>
-      <!-- lower right wall: turned to the window -->
-      <feFlood flood-color="#8f6a52" flood-opacity=".4"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="upper" operator="out" result="wall"/>
-      <!-- shadow of the upper left walls on the floor -->
-      <feFlood flood-color="#000" flood-opacity=".8"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="light" operator="out" result="shadow"/>
-      <!-- the lower right edge catches the light, the upper left one is a little darker -->
-      <feFlood flood-color="#c9a184" flood-opacity=".42"/><feComposite in2="lower" operator="in"/><feComposite in2="SourceAlpha" operator="out" result="rim"/>
-      <feFlood flood-color="#000" flood-opacity=".4"/><feComposite in2="upper" operator="in"/><feComposite in2="SourceAlpha" operator="out" result="edge"/>
-      <feMerge><feMergeNode in="edge"/><feMergeNode in="rim"/><feMergeNode in="floor"/><feMergeNode in="wall"/><feMergeNode in="shadow"/></feMerge>
-    </filter>
-
-    <!-- by night the letters glow like the globe and the figurine: a small, a middle and a wide halo on the wood,
-         and the upper left walls a little deeper in color, so that they still look carved -->
-    <filter id="nav-glow" x="-1.1" y="-.85" width="3.2" height="2.7" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="1"   result="a"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation="3.5" result="b"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation="11"  result="c"/>
-      <feColorMatrix in="a" values="0 0 0 0 1  0 0 0 0 .68  0 0 0 0 .34  0 0 0 .62 0" result="a"/>
-      <feColorMatrix in="b" values="0 0 0 0 1  0 0 0 0 .55  0 0 0 0 .20  0 0 0 .62 0" result="b"/>
-      <feColorMatrix in="c" values="0 0 0 0 1  0 0 0 0 .45  0 0 0 0 .12  0 0 0 .85 0" result="c"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation=".5"/><feOffset dx=".6" dy="1" result="light"/>
-      <feFlood flood-color="#ee9a45" flood-opacity=".6"/><feComposite in2="SourceAlpha" operator="in"/><feComposite in2="light" operator="out" result="wall"/>
-      <feMerge><feMergeNode in="c"/><feMergeNode in="b"/><feMergeNode in="a"/><feMergeNode in="SourceGraphic"/><feMergeNode in="wall"/></feMerge>
-    </filter>
-  </svg>
 `);
 
-  // the phone menu: every word is there twice, carved into the wood (.cut), and glowing (.lit), which shows in dark mode
-  document.querySelectorAll('.nav-mobile-links a').forEach(a => {
-    const [word, cut, lit] = ['word', 'cut', 'lit'].map(name => Object.assign(document.createElement('span'), { className: name }));
-    cut.textContent = lit.textContent = a.textContent;
-    lit.setAttribute('aria-hidden', 'true');
-    word.append(cut, lit);
-    a.replaceChildren(word);
-  });
-
-  // once the page is there, the other pictures are fetched, too: the ones for the other light, and the lit leaves
-  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('.site-nav').classList.add('ready'))));
+  // once the page is there, the other pictures are fetched, too: the ones for the other light, and on phones the planks of the menu, so that they are there at the first tap
+  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.querySelector('.site-nav').classList.add('ready');
+    if (!matchMedia('(max-width: 680px), (max-height: 530px)').matches) return;
+    const first = document.querySelector('.nav-mobile-links a');
+    const file = getComputedStyle(first, '::before').backgroundImage.match(/url\("([^"]+)"/);
+    if (file) new Image().src = file[1];
+  })));
 }

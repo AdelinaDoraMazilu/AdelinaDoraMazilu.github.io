@@ -1,6 +1,6 @@
 /* ============================================================
    INSIDE THE BOOKS: style of the blog posts
-   (the bookcase itself, /blog/, has its own file: library.css)
+   (the hollow tree itself, /blog/, has its own file: library.css)
 
    A post is a page of a book, with the library out of focus
    behind it. Each series has its own lettering and colours;
@@ -47,13 +47,13 @@ html { scroll-behavior: smooth; }
 /* ------------------------------------------------------------------
    THE LIBRARY, OUT OF FOCUS
    ------------------------------------------------------------------ */
-.post { margin: 0; background: #150c08; }
+.post { margin: 0; background: #0b0f0c; }
 .post::before {
   content: ''; position: fixed; inset: 0; z-index: -1;
-  background: url('/blog/library/behind-night.webp?v=9') center / cover no-repeat;
+  background: url('/blog/library/behind-night.webp?v=11') center / cover no-repeat;
 }
-[data-theme="light"] .post { background: #7a4a2e; }
-[data-theme="light"] .post::before { background-image: url('/blog/library/behind-day.webp?v=9'); }
+[data-theme="light"] .post { background: #6d6638; }
+[data-theme="light"] .post::before { background-image: url('/blog/library/behind-day.webp?v=11'); }
 
 .post .site-nav { z-index: 60; }
 .post .footer { z-index: 0; color: #e9d3b48c; text-shadow: 0 1px 2px #000a; pointer-events: none; }
