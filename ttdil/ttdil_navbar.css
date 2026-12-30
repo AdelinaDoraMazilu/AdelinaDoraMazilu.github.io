@@ -37,7 +37,6 @@
   --toggle-track-bg:           #06170d;
   --toggle-track-checked:      #16a34a;
   --toggle-track-shadow:       inset 0 1px 3px #000a, 0 0 0 1px #b6e88a55;
-  --toggle-thumb-bg:           #eaf7dc;
 
   /* phone menu */
   --hamburger-span-bg:         #fff;
@@ -62,7 +61,6 @@
   --toggle-track-bg:           #1b4a30;
   --toggle-track-checked:      #2c6e2f;
   --toggle-track-shadow:       inset 0 1px 3px #0007, 0 0 0 1px #e4f7b888;
-  --toggle-thumb-bg:           #fff;
 
   /* phone menu */
   --hamburger-span-bg:         #0a1520;
@@ -240,7 +238,7 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
   height: 24px;
   background: var(--toggle-track-bg);
   border-radius: 999px;
-  transition: background 0.3s;
+  transition: background 0.3s, opacity 0.3s;
   box-shadow: var(--toggle-track-shadow);
 }
 .theme-toggle-track.checked { background: var(--toggle-track-checked); }
@@ -251,12 +249,45 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
   left: 3px;
   width: 18px;
   height: 18px;
-  background: var(--toggle-thumb-bg);
   border-radius: 50%;
-  transition: transform 0.3s cubic-bezier(.4, 0, .2, 1);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  transition: transform 0.3s cubic-bezier(.4, 0, .2, 1), opacity 0.3s, box-shadow 0.3s;
+  box-shadow: 0 0 6px #dfe8ff99, 0 1px 3px #0006;
 }
 .theme-toggle-track.checked .theme-toggle-thumb { transform: translateX(20px); }
+
+/* moon and sun: the knob is what there is now (the moon by night, the sun by day). The small one on the free side is what a click brings */
+.theme-toggle-thumb {          /* the moon with its craters */
+  background:
+    radial-gradient(circle at 34% 36%, #b3b8bd 13%, #b3b8bd00 17%),
+    radial-gradient(circle at 63% 62%, #bcc1c5 17%, #bcc1c500 21%),
+    radial-gradient(circle at 66% 27%, #c3c7ca 8%, #c3c7ca00 12%),
+    radial-gradient(circle at 34% 72%, #c3c7ca 7%, #c3c7ca00 11%),
+    radial-gradient(circle at 40% 35%, #fdfcf4, #dfe1df 70%, #b9bfc6);
+}
+.theme-toggle-thumb::after {   /* the sun, over the moon */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #fff6c4, #ffd84a 45%, #f9a81c);
+  opacity: 0;
+  transition: inherit;
+}
+.theme-toggle-track.checked .theme-toggle-thumb { box-shadow: 0 0 7px #ffd34acc, 0 1px 3px #0005; }
+.theme-toggle-track.checked .theme-toggle-thumb::after { opacity: 1; }
+.theme-toggle-track::before,
+.theme-toggle-track::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6.5px);
+  width: 13px;
+  height: 13px;
+  transition: inherit;
+}
+.theme-toggle-track::before { right: 5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5' fill='%23ffe08a'/%3E%3Cpath d='M20 12L23 12M17.7 17.7L19.8 19.8M12 20L12 23M6.3 17.7L4.2 19.8M4 12L1 12M6.3 6.3L4.2 4.2M12 4L12 1M17.7 6.3L19.8 4.2' stroke='%23ffe08a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.theme-toggle-track::after  { left: 5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z' fill='%23fff'/%3E%3C/svg%3E"); opacity: 0; }
+.theme-toggle-track.checked::before { opacity: 0; }
+.theme-toggle-track.checked::after  { opacity: 1; }
 
 /* ── PICTURES ── the first line of each is for old browsers, the second one, with the smaller files, for all others */
 .nav-picture.nav-night {
