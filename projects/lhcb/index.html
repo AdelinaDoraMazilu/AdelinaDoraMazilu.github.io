@@ -5,14 +5,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LHCb Tau Decay - Adelina Mazilu</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch (e) {}</script>
   <link rel="stylesheet" href="/style.css?v=2">
   <link rel="stylesheet" href="/projects/projects_navbar.css?v=7">
   <link rel="stylesheet" href="/resources/green_theme.css?v=2">
-  <link rel="stylesheet" href="/projects/projects_style.css?v=6">
+  <link rel="stylesheet" href="/projects/projects_style.css?v=7">
+  <link rel="stylesheet" href="/projects/growth/growth.css?v=5">
   <script src="/projects/projects_navbar.js?v=5" defer></script>
+  <script src="/projects/growth/growth.js?v=2" defer></script>
   <script src="/scripts.js?v=1" defer></script>
 </head>
-<body class="green-theme">
+<!-- the ginkgo in the background: 0 = the project has just begun (the nut), 1 = it is completed (the little tree), .5 = halfway -->
+<body class="green-theme" style="--grown: 0">
 
 <div class="post-content-overlay">
 
@@ -20,7 +24,7 @@
 
   <h1 class="project-detail-title">
     Machine learning methods for improving &tau; &rarr; &pi;<sup>+</sup> &pi;<sup>-</sup> &pi;<sup>+</sup>
-    <span class="antinu">&nu;</span><sub>&tau;</sub> decay detection at LHCb
+    <span style="white-space: nowrap"><span class="antinu">&nu;</span><sub>&tau;</sub></span> decay detection at LHCb
   </h1>
 
   <div class="project-status-badge">February 2026 - Ongoing</div>
@@ -32,12 +36,12 @@
   <hr class="post-divider">
 
   <p class="project-detail-text">
-    This work is currenly in progress. An update will follow after its completion, which is expected to be around the end of 2026.
+    This work is currently in progress. An update will follow after its completion, which is expected to be around the end of 2026.
   </p>
 
   <div class="project-detail-image-wrap">
     <div class="project-detail-image-inner">
-      <img src="/projects/lhcb/tau_decay.jpg" alt="Hadronic tau decays">
+      <img src="/projects/lhcb/tau_decay.webp" width="2000" height="870" alt="Hadronic tau decays">
     </div>
     <p class="project-detail-caption">
       These are hadronic tau decays
@@ -49,7 +53,7 @@
 
   <div class="project-detail-image-wrap">
     <div class="project-detail-image-inner project-detail-image-inner--dark">
-      <img src="/projects/lhcb/detector.jpg" alt="LHCb detector collecting data">
+      <img src="/projects/lhcb/detector.webp" width="574" height="363" alt="LHCb detector collecting data" loading="lazy">
     </div>
     <p class="project-detail-caption">
       This is an illustration of the detector collecting data

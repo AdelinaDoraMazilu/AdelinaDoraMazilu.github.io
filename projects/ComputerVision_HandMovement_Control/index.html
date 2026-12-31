@@ -5,14 +5,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Computer Vision based control with hand gestures - Adelina Mazilu</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch (e) {}</script>
   <link rel="stylesheet" href="/style.css?v=2">
   <link rel="stylesheet" href="/projects/projects_navbar.css?v=7">
   <link rel="stylesheet" href="/resources/green_theme.css?v=2">
-  <link rel="stylesheet" href="/projects/projects_style.css?v=6">
+  <link rel="stylesheet" href="/projects/projects_style.css?v=7">
+  <link rel="stylesheet" href="/projects/growth/growth.css?v=5">
   <script src="/projects/projects_navbar.js?v=5" defer></script>
+  <script src="/projects/growth/growth.js?v=2" defer></script>
   <script src="/scripts.js?v=1" defer></script>
 </head>
-<body class="green-theme">
+<!-- the ginkgo in the background: 0 = the project has just begun (the nut), 1 = it is completed (the little tree), .5 = halfway -->
+<body class="green-theme" style="--grown: 0">
 
   <div class="post-content-overlay">
 
@@ -26,21 +30,21 @@
 
   <p class="project-detail-text">
     This project is focused on developing a computer vision based hand gesture recognition system for interacting with 3D artwork in a virtual environment.
-    The goal is to create an system that allows users to manipulate 3D art using their hand movements.
+    The goal is to create a system that allows users to manipulate 3D art using their hand movements.
   </p>
 
   <hr class="post-divider">
 
   <p class="project-detail-text">
-    This work is currenly in progress. An update will follow after its completion, which is expected to be around the end of 2026.
+    This work is currently in progress. An update will follow after its completion, which is expected to be around the end of 2026.
   </p>
 
   <div class="project-detail-image-wrap">
     <div class="project-detail-image-inner">
-      <img src="/projects/ComputerVision_HandMovement_Control/ComputerVision_Hand.png" alt="Computer vision based hand gesture recognition for interacting with 3D artwork">
+      <img src="/projects/ComputerVision_HandMovement_Control/ComputerVision_Hand.webp" width="1486" height="780" alt="Computer vision based hand gesture recognition for interacting with 3D artwork">
     </div>
     <p class="project-detail-caption">
-      This is a ilustarion of a hand gesture recognition system.
+      This is an illustration of a hand gesture recognition system.
     </p>
     <p class="project-detail-source">
       Image taken from <a href="https://www.radiantvisionsystems.com/blog/wave-your-hand-3d-gesture-recognition-systems" target="_blank">With a Wave of Your Hand: 3D Gesture Recognition Systems</a>

@@ -1,0 +1,210 @@
+/* ── FROM THE NUT TO THE LITTLE GINKGO ── the background of /projects/ and of the pages of the projects
+
+   Two pictures, both longer than the window: far away the forest, near it the cut earth with the seven steps.
+
+   /projects/            Both glide to the left while the page scrolls down, the forest more slowly (growth.js in this folder).
+                         At the top of the page the nut lies on the ground, at its end the little tree stands on the right.
+   the project pages     The same place, but it stands still, because people read there. How far the ginkgo has grown
+                         is a number in the page itself:   <body class="green-theme" style="--grown: 0">
+                         0 the nut, 1 the little tree, .5 halfway.
+
+   How the pictures were made: projects/seed_source/README.md, on the computer they were made on.
+   One of them changed? Raise the number after its name (?v=1), or browsers keep showing the old one for hours.
+── */
+
+/* ── SIZES ── */
+body {
+  --strip-high:   max(100vh, 37.4vw);                          /* the strip is as high as the window, and always longer than it */
+  --strip-long:   calc(var(--strip-high) * 3.21505);           /* 2990 : 930 */
+  --strip-way:    calc(var(--strip-long) - 100vw);             /* so far it can glide: from the nut to the little tree */
+  --forest-low:   calc(var(--strip-high) * .78);               /* down to here the forest reaches; below is only earth */
+  --forest-high:  max(var(--forest-low), calc((100vw + var(--strip-way) * .2) / 2.5));       /* it is 2.5 times as long as high, and glides a fifth of the way */
+}
+@supports (height: 100lvh) { body { --strip-high: max(100lvh, 37.4vw); } }                   /* phones: nothing jumps when the address bar hides */
+
+/* ── THE PICTURES ── first night, then day; a browser only fetches those it shows.
+   The strip comes in two pieces: "one" is seen first, "two" is fetched when the page is there.
+   Both exist in three sizes: s for ordinary screens, m, and l for large sharp ones */
+html {
+  --strip-one:    url("strip-night-m1.webp?v=1");
+  --strip-two:    url("strip-night-m2.webp?v=1");
+  --forest:       url("forest-night.webp?v=1");
+}
+[data-theme="light"] {
+  --strip-one:    url("strip-day-m1.webp?v=1");
+  --strip-two:    url("strip-day-m2.webp?v=1");
+  --forest:       url("forest-day.webp?v=1");
+}
+@supports (background-image: image-set(url("a.avif") type("image/avif"), url("a.webp") type("image/webp"))) {
+  html {
+    --strip-one:  image-set(url("strip-night-m1.avif?v=1") type("image/avif"), url("strip-night-m1.webp?v=1") type("image/webp"));
+    --strip-two:  image-set(url("strip-night-m2.avif?v=1") type("image/avif"), url("strip-night-m2.webp?v=1") type("image/webp"));
+    --forest:     image-set(url("forest-night.avif?v=1") type("image/avif"), url("forest-night.webp?v=1") type("image/webp"));
+  }
+  [data-theme="light"] {
+    --strip-one:  image-set(url("strip-day-m1.avif?v=1") type("image/avif"), url("strip-day-m1.webp?v=1") type("image/webp"));
+    --strip-two:  image-set(url("strip-day-m2.avif?v=1") type("image/avif"), url("strip-day-m2.webp?v=1") type("image/webp"));
+    --forest:     image-set(url("forest-day.avif?v=1") type("image/avif"), url("forest-day.webp?v=1") type("image/webp"));
+  }
+  @media (max-width: 2800px) and (max-height: 1050px) and (max-resolution: 1.1dppx), (max-width: 2100px) and (max-height: 800px) and (max-resolution: 1.3dppx) {
+    html {
+      --strip-one:  image-set(url("strip-night-s1.avif?v=1") type("image/avif"), url("strip-night-m1.webp?v=1") type("image/webp"));
+      --strip-two:  image-set(url("strip-night-s2.avif?v=1") type("image/avif"), url("strip-night-m2.webp?v=1") type("image/webp"));
+    }
+    [data-theme="light"] {
+      --strip-one:  image-set(url("strip-day-s1.avif?v=1") type("image/avif"), url("strip-day-m1.webp?v=1") type("image/webp"));
+      --strip-two:  image-set(url("strip-day-s2.avif?v=1") type("image/avif"), url("strip-day-m2.webp?v=1") type("image/webp"));
+    }
+  }
+  @media (min-width: 700px) and (min-height: 860px) and (min-resolution: 1.9dppx), (min-width: 700px) and (min-height: 1100px) and (min-resolution: 1.4dppx), (min-width: 700px) and (min-height: 1650px), (min-width: 4400px) {
+    html {
+      --strip-one:  image-set(url("strip-night-l1.avif?v=1") type("image/avif"), url("strip-night-m1.webp?v=1") type("image/webp"));
+      --strip-two:  image-set(url("strip-night-l2.avif?v=1") type("image/avif"), url("strip-night-m2.webp?v=1") type("image/webp"));
+    }
+    [data-theme="light"] {
+      --strip-one:  image-set(url("strip-day-l1.avif?v=1") type("image/avif"), url("strip-day-m1.webp?v=1") type("image/webp"));
+      --strip-two:  image-set(url("strip-day-l2.avif?v=1") type("image/avif"), url("strip-day-m2.webp?v=1") type("image/webp"));
+    }
+  }
+}
+
+/* until they are there: the same view in tiny and out of focus, so that the colors are there at once */
+html {
+  --first:        url(data:image/webp;base64,UklGRqgDAABXRUJQVlA4IJwDAACwJACdASrmAEgAPtFaokwwNyOqsloMOuAaCWcAz+HY9kVGYhX+QZxCfuv+BN8762G8jZ4gxoupFa/ZhgissrtB/2JdGHaQc3n4rVdBR7nFzJ8l36GMOLYFmSP86N0duvrJo9IPhTs8MePniIUFwdv0QSNJeLt5PVlL0NBvl8uUVZkGOiMQgEQ66CH+mTzfq1eHtEELhw/AwjUFY+aHd5fGaQ9XV7m0O/KGygZO4zMgSyJ813lYsHsiByDqxcVfwoe5kOcGAcseRcYsgZLvD+58BVlp7PAi1PvR0jH81MdDli6scppeo96wYai/HIpshdO2i1ZRKV7hdVyyhnZHkZASvPRAaX6oSlZxg5wnS1nyuF47xSL2IEQaLxPluqGCidMksQe0m0HN3Pla85XawAD+8Q5VjsGxmyd/dVqpDxLK9EuGRaX9pgaAlcn4RFkqI4r6IReNNL2Ew+Jx90avfPukukCDKrkhUH2B7UO0gQ0twNak5+zZeifvKhgy7Effp/nW63agJFutxSnlCO4waur2LXOmfdpDI1lzwJlL70B7suPCoUNFKj9Rtv4uGcfTKejyc+TGcUZx1Il8WOeYeGoGmo2g5PJxTAxHXWM2NKmsC4xiThK/5OKDXI7cVTHOmZIYFcmoMQnWKrvZz7xK6QLpwTxc/Eg0BYT4CqZmLH4Hi4YJAhUwZGkYSGgkmw6xbxbYx3O0oI1Y6lQkSC9Giz190YXDeWCqwPq+4nbMEnonYy5/KWBzY+zuVZP+ptwr32Y4QJzJUkw0p05tqt2XMKPGSNKB7x0o9ApzCQPTc8n5y37JM4dJKLANl1koauL4uY7vL8FReh4LO8t7nz/rgj8KjPti8qsyiu/hLJf6LHEHMYdfsVa8hl0RPJWlJ+FQTzQqnLYAuFcsb2Ei0Mstf23dR+R4luGVdnRmf7RMSu6PUdFZBFNFZ2refrQnMtR1fJnBGGpPSh43UwJBAnts4LYnOfxkxonhFwKXzDpJvfJtMTtF/8zPWuzFu/aeiBrrxgKv/YcKC4X6PwzEQdRj38ks9NQEhAum7nX27lWfrV2MpK1NTgy0gZXXJsYvTigAgsZOR1eqXYSaQTzZeShxcu4hFw+8znryfDjnSacIjNdYiS+SOq9+ZlV7jnPkGsB0UW3G1CugJNjGxwjR3s6iFiXeqCMXHqJxtWSTcvF2yEuvEIDpKXszyAxdYwN40ysLV5Ie9o6w6KUq+ziAAAA=);
+}
+[data-theme="light"] {
+  --first:        url(data:image/webp;base64,UklGRmAEAABXRUJQVlA4IFQEAABQKQCdASrmAEgAPtFYokwoJSMitVZseQAaCWUAz1zoEfZ1Nc3mG/+PRmnEHJ3CwUK/mZFzyehWuKPffxTD0Rf4ln2Ab2OfXidZZfQ+8wFeBDlZX3Z+GUUl7O1Hqp3jBlANPN3ITyAvw34SVnrQStZsY1x6s74YzCZsit4uchUUdRwQDGuh3EP1tqajVihwXJbpvIZHGj+ICp2jGAneiC6fgy9F/LalV+dqf1nRWOIG60Up+AxtpR3ttCEn75Ccxf5bW/e/VO6FV4yOOeOmlUrJqKcVpCaVhs3Ly4A3EVB8zD91zoan7PDTVF+zvBwHA0sZZTr4nXYrytTRS9n4bXtLc0bc7azaV6LuoqkanIhE8PIs/5PUyq/Anjk8fcTMRcG+e2MKlta+xdCM5/1UEqNGs82+9+e6bxkrlqSBcw4N6SMt4cRrwzj8o5pGGyoNninmcQAA/GbsT5qbt2OhNj/XGRs2QWK0Ftoflt6O7DBnVkA/yD/vpx1CVu0w1XU5DtZ3VtfEwJUA2FbijKKqlDf7qWLVMofVwb96REC3ozb6SLnK98dGHa7daixeQZ71Y0BOpcRxkNXVqcXPl0J7eR6FZvMt/NcZP1RzxSiEfIJPVRly/aI/4MivSr3sgfV1XxXksWQLEjBVGe0DZS4X1UXyqXvHCfYu+xVxWbWi0fI5Lr+NgFfmvlMFcPT0AiD4w25v366Dx+2R+OLSWBVBgGCtEQWeYx2dCYQO/+MGFvZCBN9nL57ucpBgDiD7k2vNp6ZsHZhQ55Sb+Jdtgya16ILd3SGcsdkcFG/Iw9Q9ZDPp/Sm6zJGW30inS4rqT60A4y94/76LaUQtAsvX45LfDqJhqLGFbzODf9dQbPp+d7KOhjRdaBpcoA/fGyAyuRsjE/PHNX1Ki04Vz9+eI36gE2E0LGMx17TioiW7E3Iz2vmnRpUaXK5J9ARitTMpTqJnMCEI136lt5xm79SQ38I7+WE35aiJs8G5SIMVXXWASCIbUN6O758qSXmhcjBUFMbqYG2RolK7GauIQGfVhhTxcJ74uBMpVDe8q4mxNUbR81LRMbXGMpJmK4CKrRR2Iqh9BIcVqvGwWv/+Qnhof0NDOeOUYRc4DJCUhOomZlWr9poufm3bLUNdYkapjuh9OL6uD/vCj4Ceb6Ec05R0r5bwMEdD2DIPqQJq/9PDylOud4p8DCOvvj5oOWE2EmRTYc+GiKXcXcNt+Jw7Km1lt6mg7tlPSBhY4+M7Bq7tkOwhTF2O9x48JlojKXTAiR2ApY4FmmX7VA8ZJUrD89cTJVDEdxv0JQb+Z3kEV2y9xhYFABGt0dWxjQWVqlPvCFu0HOqHS3BZPHEiLnh2m90XCtYBMCqghTnrWkhhBzhioMWayxaLkWzraf35vinragOEQEJMViWVDHhKZin2cmFrTM9iN2JK/Oqi4Q9zSvPlsii2UKU+j5Fe4d7D2MGck9uHcL9eZIzgAAAA);
+}
+.green-theme { --bg: #070c17; }
+[data-theme="light"] .green-theme { --bg: #22150d; }
+.green-theme,
+.growth,
+.nav-behind { background: var(--bg) var(--first) calc(var(--grown, 0) * -1 * var(--strip-way)) 0 / var(--strip-long) var(--strip-high) no-repeat; }
+
+/* ── THE LAYERS ── */
+.growth {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nav-behind { overflow: hidden; }                              /* behind the navbar lies the same picture once more: what scrolls up disappears behind it */
+.growth i,
+.nav-behind i {
+  position: absolute;
+  left: 0;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+.growth .growth-near,
+.nav-behind .growth-near {
+  top: 0;
+  width: var(--strip-long);
+  height: var(--strip-high);
+  background-image: var(--strip-one);
+  background-size: 64% 100%;                                   /* the first piece. Together they are a little longer than the strip, because they overlap */
+  transform: translate3d(calc(var(--grown, 0) * -1 * var(--strip-way)), 0, 0);
+}
+.growth-all .growth-near {
+  background-image: var(--strip-one), var(--strip-two);
+  background-size: 64% 100%, 36.4% 100%;
+  background-position: 0 0, 100% 0;
+}
+.growth-far {
+  top: calc(var(--forest-low) - var(--forest-high));
+  width: calc(var(--forest-high) * 2.5);
+  height: var(--forest-high);
+  background-image: var(--forest);
+  background-size: 100% 100%;
+  transform: translate3d(calc(var(--grown, 0) * -.2 * var(--strip-way)), 0, 0);
+}
+
+/* the phone menu opens in the forest */
+.nav-mobile-menu { background: #070c17 var(--forest) 70% 0 / auto 128% no-repeat; }
+[data-theme="light"] .nav-mobile-menu { background: #7d8f4a var(--forest) 30% 0 / cover no-repeat; }
+
+/* ── THE CARDS ── by day their glass is a little denser and greener than on Resources: behind it lies dark earth, not a bright leaf */
+[data-theme="light"] {
+  --card-bg:      linear-gradient(160deg, #fbfff3e8, #e6f4d2e2);
+  --card-blur:    blur(10px) brightness(1.25) saturate(1.2);
+}
+
+/* the two titles and the copyright line stand on small plates of the same glass */
+.projects-section-title {
+  align-self: flex-start;
+  padding: .45rem 1.3rem .5rem;
+}
+.projects-section-title,
+.green-theme .footer {
+  color: var(--card-title-color);
+  background: var(--card-bg);
+  -webkit-backdrop-filter: var(--card-blur);
+  backdrop-filter: var(--card-blur);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+}
+.green-theme .footer {
+  left: auto;
+  right: 10px;
+  bottom: 8px;
+  width: auto;
+  padding: .2rem .8rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* ── THE PAGES OF THE PROJECTS ── frosted glass behind the text, so that no plant disturbs the reading. It fades out softly on all four sides */
+.green-theme .post-content-overlay {
+  --paper:        rgba(3, 7, 13, .90);
+  --clear:        rgba(3, 7, 13, 0);                           /* the same color, but nothing of it to see */
+  background: linear-gradient(to right, var(--clear), var(--paper) 5% 95%, var(--clear));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to right, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 40px calc(100% - 40px), #0000);
+  mask-image: linear-gradient(to right, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 40px calc(100% - 40px), #0000);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+[data-theme="light"] .green-theme .post-content-overlay {
+  --paper:        rgba(253, 255, 248, .92);
+  --clear:        rgba(253, 255, 248, 0);
+}
+
+/* ── NARROW WINDOWS, TABLETS, PHONES ── beside the text is no room for the plants. They get free space at the end of the page, and there they stand in full:
+   the last card has just gone behind the navbar, however high it is. The copyright line comes last */
+@media (max-width: 1300px), (max-width: 1500px) and (max-aspect-ratio: 8/5) {
+  .projects-list { padding-bottom: calc(100vh - var(--nav-height)); }
+  .green-theme .post-content-overlay {
+    min-height: 0;
+    margin-bottom: calc(54vh + var(--grown, 0) * (46vh - var(--nav-height)));      /* the nut needs less of it than the little tree */
+  }
+  .green-theme .footer {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: fit-content;
+    margin: -36px 10px 0 auto;
+  }
+}
+
+@media (max-width: 768px) { .projects-section-title { padding: .4rem 1.1rem .45rem; } }          /* the narrow cards for phones are in projects_style.css */
+
+/* ── PHONES ── the text goes from edge to edge. Its ground is so dense that it needs no frosted glass, and so the page scrolls easily */
+@media (max-width: 680px) {
+  .projects-list { padding-bottom: 78vh; }
+  .green-theme .post-content-overlay {
+    --paper:      rgba(3, 7, 13, .95);
+    margin: 0 -8px calc(54vh + var(--grown, 0) * 24vh);
+    padding: 2.6rem 1.4rem 3rem;
+    background: linear-gradient(var(--clear), var(--paper) 40px calc(100% - 60px), var(--clear));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow-wrap: break-word;
+  }
+  [data-theme="light"] .green-theme .post-content-overlay { --paper: rgba(253, 255, 248, .96); }
+  .project-detail-title { font-size: 1.8rem; }
+}

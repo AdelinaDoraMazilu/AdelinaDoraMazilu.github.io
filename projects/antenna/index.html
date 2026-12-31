@@ -5,15 +5,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ANTENNA - Adelina Mazilu</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch (e) {}</script>
   <link rel="stylesheet" href="/style.css?v=2">
   <link rel="stylesheet" href="/projects/projects_navbar.css?v=7">
   <link rel="stylesheet" href="/resources/green_theme.css?v=2">
-  <link rel="stylesheet" href="/projects/projects_style.css?v=6">
+  <link rel="stylesheet" href="/projects/projects_style.css?v=7">
+  <link rel="stylesheet" href="/projects/growth/growth.css?v=5">
   <script src="/projects/projects_navbar.js?v=5" defer></script>
+  <script src="/projects/growth/growth.js?v=2" defer></script>
   <script src="/scripts.js?v=1" defer></script>
 </head>
 
-<body class="green-theme">
+<!-- the ginkgo in the background: 0 = the project has just begun (the nut), 1 = it is completed (the little tree), .5 = halfway -->
+<body class="green-theme" style="--grown: 1">
 
 <div class="post-content-overlay">
 
@@ -116,7 +120,7 @@
 
   <div class="project-detail-image-wrap">
     <div class="project-detail-image-inner">
-      <img src="/projects/antenna/petctscans.jpg" alt="PET/CT scans">
+      <img src="/projects/antenna/petctscans.webp" width="1343" height="896" alt="PET/CT scans" loading="lazy">
     </div>
     <p class="project-detail-caption">
       This is an <sup>18</sup>F-FDG PET/CT scan of a patient suffering from lung cancer.
