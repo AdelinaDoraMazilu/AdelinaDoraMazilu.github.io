@@ -1,23 +1,64 @@
 body.green-theme { margin: 0; }
 
 /* ── THE LEAF BEHIND EVERYTHING (overview and all resource pages) ──
-   a leaf under the microscope; it fills the window and stays still while the page scrolls.
+   one large ginkgo leaf against the light. It fills the window and stays still while the page scrolls.
+   Its stalk stands at the lower right. On the overview the sap flows from there through all veins: leaf/sap.js counts on this place of the picture (right bottom / cover).
    The second one lies behind the navbar, in exactly the same place: there the text that scrolls up disappears behind it
 ── */
 .green-theme::before,
 .nav-behind::before {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;               /* phones: as high as without the address bar, so that the leaf does not jump when the bar hides */
   z-index: -1;
-  background: #0a1610 url("leaf/leaf-night.webp?v=1") center / cover no-repeat;
-  background-image: image-set(url("leaf/leaf-night.avif?v=1") type("image/avif"), url("leaf/leaf-night.webp?v=1") type("image/webp"));
+  background: #0b2417 url("leaf/ginkgo-night.webp?v=1") right bottom / cover no-repeat;
+  background-image: image-set(url("leaf/ginkgo-night.avif?v=1") type("image/avif"), url("leaf/ginkgo-night.webp?v=1") type("image/webp"));
 }
 [data-theme="light"] .green-theme::before,
 [data-theme="light"] .nav-behind::before {
-  background: #9cc65e url("leaf/leaf-day.webp?v=1") center / cover no-repeat;
-  background-image: image-set(url("leaf/leaf-day.avif?v=1") type("image/avif"), url("leaf/leaf-day.webp?v=1") type("image/webp"));
+  background: #3f8322 url("leaf/ginkgo-day.webp?v=1") right bottom / cover no-repeat;
+  background-image: image-set(url("leaf/ginkgo-day.avif?v=1") type("image/avif"), url("leaf/ginkgo-day.webp?v=1") type("image/webp"));
 }
+
+/* the same leaf for other screens (made by leaf_source/fan/sizes.py). All pictures end at the lower right corner, so the leaf lies in the same place in each.
+   Very large and very fine screens: a sharper picture */
+@media (min-width: 2300px), (min-width: 1800px) and (min-resolution: 1.5dppx), (min-width: 1500px) and (min-resolution: 2dppx), (min-width: 1300px) and (min-height: 1000px) and (min-resolution: 2dppx) {
+  .green-theme::before,
+  .nav-behind::before { background-image: image-set(url("leaf/ginkgo-night-large.avif?v=1") type("image/avif"), url("leaf/ginkgo-night.webp?v=1") type("image/webp")); }
+  [data-theme="light"] .green-theme::before,
+  [data-theme="light"] .nav-behind::before { background-image: image-set(url("leaf/ginkgo-day-large.avif?v=1") type("image/avif"), url("leaf/ginkgo-day.webp?v=1") type("image/webp")); }
+}
+/* tablets and phones held upright: only the right part of the leaf, which is all they show. No window may be wider than its picture (800 and 640 to 1000) */
+@media (max-aspect-ratio: 4/5) {
+  .green-theme::before,
+  .nav-behind::before { background-image: image-set(url("leaf/ginkgo-night-tall.avif?v=1") type("image/avif"), url("leaf/ginkgo-night.webp?v=1") type("image/webp")); }
+  [data-theme="light"] .green-theme::before,
+  [data-theme="light"] .nav-behind::before { background-image: image-set(url("leaf/ginkgo-day-tall.avif?v=1") type("image/avif"), url("leaf/ginkgo-day.webp?v=1") type("image/webp")); }
+}
+@media (max-aspect-ratio: 16/25) and (max-width: 640px) {
+  .green-theme::before,
+  .nav-behind::before { background-image: url("leaf/ginkgo-night-phone.webp?v=1"); background-image: image-set(url("leaf/ginkgo-night-phone.avif?v=1") type("image/avif"), url("leaf/ginkgo-night-phone.webp?v=1") type("image/webp")); }
+  [data-theme="light"] .green-theme::before,
+  [data-theme="light"] .nav-behind::before { background-image: url("leaf/ginkgo-day-phone.webp?v=1"); background-image: image-set(url("leaf/ginkgo-day-phone.avif?v=1") type("image/avif"), url("leaf/ginkgo-day-phone.webp?v=1") type("image/webp")); }
+}
+/* very wide screens show only the lower part of the leaf, which is darker by day: the sun falls on it behind the navbar, too, so that name and lines stay clear. At night a soft shade */
+@media (min-aspect-ratio: 2/1) and (min-width: 1600px) {
+  .green-theme::before,
+  .nav-behind::before { --light: #020e0a80; --light-end: #020e0a00; background-image: linear-gradient(var(--light) var(--nav-height), var(--light-end) calc(var(--nav-height) * 3)), image-set(url("leaf/ginkgo-night-large.avif?v=1") type("image/avif"), url("leaf/ginkgo-night.webp?v=1") type("image/webp")); }
+  [data-theme="light"] .green-theme::before,
+  [data-theme="light"] .nav-behind::before { --light: #c4e64a59; --light-end: #c4e64a00; background-image: linear-gradient(var(--light) var(--nav-height), var(--light-end) calc(var(--nav-height) * 3)), image-set(url("leaf/ginkgo-day-large.avif?v=1") type("image/avif"), url("leaf/ginkgo-day.webp?v=1") type("image/webp")); }
+}
+@media (min-aspect-ratio: 3/1) and (min-width: 1600px) {
+  .green-theme::before,
+  .nav-behind::before { --light: #020e0ab8; }
+  [data-theme="light"] .green-theme::before,
+  [data-theme="light"] .nav-behind::before { --light: #c4e64a99; }
+}
+
+/* the navbar comes a moment after the text (its script puts it in). Until then its place stays free, so that the text does not jump down */
+.green-theme:not(:has(> .site-nav)) { padding-top: var(--nav-height); }
 
 /* the overview: nothing scrolls under its navbar (every column scrolls by itself), so there the sap can be seen up to the top */
 @media (min-width: 961px) {
@@ -27,17 +68,18 @@ body.green-theme { margin: 0; }
 /* the moving sap, exactly on top of the picture (leaf/sap.js, only on the overview: behind a text nothing moves) */
 .sap {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: -1;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.8s;
 }
 .sap.flows { opacity: 1; }
 
-/* ── GLASS ── titles and cards are pieces of clear glass, like the slide under a microscope */
+/* ── GLASS ── titles and cards are pieces of clear glass on the leaf */
 .resources-page,
 .green-theme .footer {
   --glass:       linear-gradient(160deg, #0b1f16cc, #06140ecc);
@@ -92,7 +134,7 @@ body.green-theme { margin: 0; }
   grid-template-columns: repeat(4, 1fr);
   flex: 1;
   overflow: hidden;
-  padding: 10px 10px 0;
+  padding: 10px calc(10px - var(--scroll-bar, 0px) / 2) 0;          /* (--scroll-bar: see resources_navbar.css) */
 }
 .resources-column {
   container-type: inline-size;  /* 100cqw = the width of the column: cards and titles line up with or without a scrollbar */
@@ -135,9 +177,10 @@ body.green-theme { margin: 0; }
   overflow-x: hidden;
   padding: 10px 0 46px 6px;
   scrollbar-width: thin;
-  scrollbar-color: #3f8f3a88 transparent;
+  scrollbar-color: #a9e8b8a6 transparent;
   box-sizing: border-box;      /* no mask or opacity here: the glass inside could not blur the leaf any more */
 }
+[data-theme="light"] .resources-col-scroll { scrollbar-color: #f8ffe8f2 #10280c2e; }     /* light, so that it can be seen on the green of the leaf */
 
 /* ── CARDS ── the same glass as the titles (see GLASS above).
    The numbers #1, #2, ... count by themselves and start again in every grid, so under every title
@@ -196,10 +239,6 @@ body.green-theme { margin: 0; }
 
 /* ── POST / ARTICLE CONTENT OVERLAY ── */
 .post-content-overlay {
-  background: rgba(0, 0, 0, 0.80);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-
   /* Fade into background on all edges */
     -webkit-mask-image: linear-gradient(
       to right,
@@ -222,11 +261,24 @@ body.green-theme { margin: 0; }
   min-height: 100vh;
   box-sizing: border-box;
 }
-[data-theme="light"] .post-content-overlay {
-  background: rgba(255, 255, 255, 0.80);
+
+/* frosted glass behind the text, as on the pages of the projects: no vein can be seen between the lines.
+   "body" makes this rule stronger than the panel by day in projects_style.css, which comes after this file */
+body.green-theme .post-content-overlay {
+  --paper: rgba(4, 12, 8, .90);
+  --clear: rgba(4, 12, 8, 0);     /* the same color, but nothing of it to see */
+  background: linear-gradient(to right, var(--clear), var(--paper) 5% 95%, var(--clear));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+[data-theme="light"] body.green-theme .post-content-overlay {
+  --paper: rgba(253, 255, 248, .92);
+  --clear: rgba(253, 255, 248, 0);
+  --back-link-color: #157436;     /* links: one shade darker than in green_theme.css, so that they read well where the leaf behind the glass is dark */
+  --detail-link-color: #157436;
 }
 
-/* the panel starts behind the leaves of the navbar, so that its upper edge is never seen */
+/* the panel starts behind the navbar, so that its upper edge is never seen */
 .green-theme .post-content-overlay {
   overflow-wrap: anywhere;      /* long addresses do not make the page wider than a phone */
   margin-top: calc(-1 * var(--nav-height));
@@ -277,8 +329,16 @@ body.green-theme { margin: 0; }
   .resources-col-subtitle { width: calc(100cqw - 40px); margin-left: 14px; padding: 0.4rem 0.4rem; font-size: 0.92rem; }
   .resources-grid { width: calc(100cqw - 24px); margin-left: 6px; }
 }
-/* no room beside the text of a resource page: the footer stands below it */
+/* no room beside the text of a resource page: so the leaf gets free space below it, and there it stands in full. The footer comes last */
 @media (max-width: 1180px) {
+  body.green-theme .post-content-overlay {
+    min-height: 0;
+    margin-bottom: 45vh;
+    -webkit-mask-image: linear-gradient(to right, #0000, #000 5% 95%, #0000), linear-gradient(#000 calc(100% - 40px), #0000);
+    mask-image: linear-gradient(to right, #0000, #000 5% 95%, #0000), linear-gradient(#000 calc(100% - 40px), #0000);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
   .green-theme .post-content-overlay ~ .footer { position: static; width: fit-content; margin: 4px auto 16px; }
 }
 /* tablets: two columns, phones: one. The whole page scrolls instead of every column */
@@ -288,11 +348,37 @@ body.green-theme { margin: 0; }
   .resources-column { overflow: visible; }
   .resources-col-scroll { overflow: visible; padding-bottom: 0; }
   .green-theme .footer { position: static; width: fit-content; margin: 4px auto 16px; }
+  .resources-page { padding-bottom: 45vh; }     /* below the last card the leaf is free */
+
+  /* the ground of the text is so dense here that no vein shows through without frosted glass, and so the page scrolls easily */
+  body.green-theme .post-content-overlay {
+    --paper: rgba(4, 12, 8, .985);
+    position: relative;
+    z-index: 0;
+    max-width: 760px;
+    width: calc(100% - 40px);
+    padding-left: 44px;
+    padding-right: 44px;
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  [data-theme="light"] body.green-theme .post-content-overlay { --paper: rgba(253, 255, 248, .985); }
+  /* its soft edges: a shadow of the same color. It begins 2px inside, so that there is never a line between the two */
+  body.green-theme .post-content-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    z-index: -1;
+    box-shadow: 0 0 10px 12px var(--paper);
+  }
 }
-/* phones: the leaves of the navbar hang down further than its bar */
+/* phones: a little more room below the bar */
 @media (max-width: 680px) { .resources-columns { padding-top: 26px; } }
 @media (max-width: 600px) {
   .resources-columns { grid-template-columns: 1fr; padding-top: 40px; }
-  .green-theme .post-content-overlay { padding-left: 2rem; padding-right: 2rem; }
+  body.green-theme .post-content-overlay { padding-left: 12px; padding-right: 12px; }
   .green-theme .project-detail-title { font-size: clamp(1.5rem, 7.6vw, 2.4rem); }      /* so that long words fit */
 }

@@ -34,7 +34,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }          /* pho
 }
 
 /* phones lying on their side: the smaller one is fine enough */
-@media (max-height: 480px) and (max-width: 960px) {
+@media (max-height: 480px) and (max-width: 1024px) {
   :root {
     --forest-day:          url("/homepage_forest/day-1920.webp");
     --forest-night:        url("/homepage_forest/night-1920.webp");
@@ -370,7 +370,7 @@ body { margin: 0; }
 }
 
 /* phones lying on their side: the whole photo fits below the navbar */
-@media (max-height: 480px) and (max-width: 960px) {
+@media (max-height: 480px) and (max-width: 1024px) {
   :root { --photo: max(200px, min(300px, 100vh - var(--nav-height) - 2.5rem)); }
 }
 

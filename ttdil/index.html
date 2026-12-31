@@ -11,7 +11,7 @@
     try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
   </script>
   <link rel="stylesheet" href="/style.css?v=2">
-  <link rel="stylesheet" href="/ttdil/ttdil_navbar.css?v=7">
+  <link rel="stylesheet" href="/ttdil/ttdil_navbar.css?v=10">
   <!-- What is ?v=3 for? Browsers keep these files for hours, so a change to one would not show, or the
        tree not at all, with some of its files old and some new. A new number makes them fetch it afresh:
        ttdil_style.css changed: raise the number after its name, here below.
@@ -34,9 +34,9 @@
   <link rel="modulepreload" href="/ttdil/ginkgo/geom.js?v=3">
   <link rel="modulepreload" href="/ttdil/ginkgo/ink.js?v=3">
   <link rel="modulepreload" href="/ttdil/ginkgo/worker.js?v=3">
-  <link rel="modulepreload" href="/ttdil/sky/sky.js?v=3">
+  <link rel="modulepreload" href="/ttdil/sky/sky.js?v=4">
   <link rel="modulepreload" href="/ttdil/sky/stars.js?v=1">
-  <script src="/ttdil/ttdil_navbar.js?v=3" defer></script>
+  <script src="/ttdil/ttdil_navbar.js?v=7" defer></script>
   <script src="/scripts.js?v=1" defer></script>
 </head>
 <body style="padding-bottom: 0;">
@@ -189,6 +189,6 @@
     growGarden(document.getElementById('stemStack'), sections);
   </script>
   <!-- the sky (after the ginkgo, which has the most to do) -->
-  <script type="module" src="/ttdil/sky/sky.js?v=3"></script>
+  <script type="module" src="/ttdil/sky/sky.js?v=4"></script>
 </body>
 </html>

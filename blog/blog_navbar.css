@@ -9,19 +9,22 @@
    One of them changed? Raise the number after its name (?v=1), or browsers keep showing the old one for hours.
 ── */
 
-/* ── SIZE ── */
+/* ── SIZE ── the drawing, the name and the switch lie in exactly the same place in the navbars of all sections. Change these numbers only together with the others */
 :root {
-  /* how large the drawing is: at 1px it is 820px wide, the bar is 121px high and the words are 14px.
-     It grows with the height of the window, and never gets wider than the window */
-  --s:                         min(clamp(.90px, .42px + .076vh, 1.30px), calc((100vw - 16px) / 826));
+  /* how large the drawing is: at 1px it is 805px wide and 104px high, and the words are 14px. It grows with the height of the window, and never gets wider than the window */
+  --s:                         min(clamp(.90px, .42px + .076vh, 1.30px), calc((100vw - 44px) / 826));
+  --nav-top:                   22px;                /* the drawing begins here */
 
   /* the page below the bar makes room for this height */
-  --nav-top:                   0px;                 /* room above the drawing, for name and switch on narrow windows */
-  --nav-height:                calc(121 * var(--s) + var(--nav-top));
+  --nav-height:                calc(var(--s) * 115 + var(--nav-top));
 
-  --bark:                      var(--s);            /* size of the bark under the bar (posts) */
-  --nav-text-size:             calc(14 * var(--s));
-  --nav-name-size:             calc(21.5 * var(--s));
+  /* text size of the links */
+  --nav-text-size:             calc(var(--s) * 14);
+
+  --bark:                      max(var(--s), calc(var(--nav-height) / 146));          /* size of the bark under the bar (posts): it always reaches up to the edge of the window */
+
+  /* pages that do not scroll have no scroll bar. The room that it takes on the others stays free there, so that the navbar lies in the same place (this number: /blog/blog_navbar.js) */
+  --scroll-bar:                0px;
 }
 
 /* ── COLORS ── by night: words and lines glow like the titles of the books */
@@ -69,6 +72,7 @@
   top: 0;
   z-index: 100;
   height: var(--nav-height);
+  margin-right: calc(-1 * var(--scroll-bar));          /* (the bar reaches the edge of the window) */
   overflow-x: clip;            /* what sticks out at the sides does not make the page wider */
   font-family: system-ui, sans-serif;
   color: var(--nav-word);
@@ -82,54 +86,61 @@
   outline: none;
 }
 
-/* a jump to a place in the page stops below the bar, not behind it */
-html { scroll-padding-top: calc(var(--nav-height) + 12px); }
+html {
+  scroll-padding-top: calc(var(--nav-height) + 12px);          /* a jump to a place in the page stops below the bar, not behind it */
+  padding-right: var(--scroll-bar);
+}
 
-/* ── THE DRAWING ── "Home" is exactly in the middle of the page. All numbers are px of the design, times --s;
-   0 is the middle of the page, and its top */
+/* ── THE DRAWING ── the middle of the oval of Home (386.5 * --s from its left end) is exactly in the middle of the page */
 .nav-shape {
   position: absolute;
-  left: 50%;
+  left: calc(50% - var(--scroll-bar) / 2 - var(--s) * 386.5);
   top: var(--nav-top);
+  width: calc(var(--s) * 805);
+  height: calc(var(--s) * 104);
+  pointer-events: none;          /* (only its links can be clicked: in small windows its box reaches over the name) */
 }
 .nav-carved {                  /* the picture is larger than the drawing: a ragged rim of bark round it melts into the trunk */
   position: absolute;
   z-index: 1;
-  left: calc(-438 * var(--s));
-  top: calc(-24 * var(--s));
-  width: calc(910 * var(--s));
-  height: calc(174 * var(--s));
+  left: calc(var(--s) * -51.5);
+  top: calc(var(--s) * -30);
+  width: calc(var(--s) * 910);
+  height: calc(var(--s) * 174);
   background: 0 0 / 100% 100% no-repeat;
-  pointer-events: none;
 }
 
 /* ── LINKS ── every link fills its oval (its place comes from the drawing: --x, --y, --w, --h) */
 .nav-shape ul { list-style: none; margin: 0; padding: 0; }
-.nav-shape li a,
-.nav-oval {
+.nav-shape li {
   position: absolute;
-  left: calc(var(--x) * var(--s));
-  top: calc(var(--y) * var(--s));
+  left: calc((var(--x) + 386.5) * var(--s));
+  top: calc((var(--y) - 6) * var(--s));
   width: calc(var(--w) * var(--s));
   height: calc(var(--h) * var(--s));
 }
 .nav-shape li a {
+  position: relative;
   z-index: 3;
   display: grid;
   place-items: center;
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   font-size: var(--nav-text-size);
-  line-height: 1;
-  padding-bottom: .12em;       /* letters like g and j hang down: this way the words look centred */
-  box-sizing: border-box;
+  line-height: normal;
   text-shadow: var(--nav-word-halo);
+  pointer-events: auto;
 }
 
 /* the wood in an oval: stained by day, lit from inside by night */
 .nav-oval {
+  position: absolute;
   z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: visible;
-  pointer-events: none;
 }
 .nav-oval path { fill: var(--nav-oval); fill-opacity: 0; transition: fill-opacity .2s; }
 .nav-shape a:hover ~ .nav-oval path,
@@ -141,11 +152,10 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
 .site-nav .nav-brand {
   position: absolute;
   z-index: 3;
-  left: 24px;
-  top: calc(52 * var(--s));
-  transform: translateY(-52%);
-  font-size: var(--nav-name-size);
-  line-height: 1.2;
+  left: 3.4rem;
+  top: calc(var(--s) * 50 - .675em);
+  font-size: calc(var(--s) * 21.5);
+  line-height: 1.35;
   letter-spacing: .01em;
   color: var(--nav-name-color);
   text-shadow: var(--nav-name-halo);
@@ -156,8 +166,8 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
 .theme-toggle {
   position: absolute;
   z-index: 3;
-  right: 44px;
-  top: calc(52 * var(--s) - 13px);
+  right: calc(3.6rem + var(--scroll-bar));
+  top: calc(var(--s) * 50 - 12px);
   cursor: pointer;
 }
 .theme-toggle input {
@@ -172,8 +182,8 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
 }
 .theme-toggle-track {
   position: relative;
-  width: 46px;
-  height: 26px;
+  width: 44px;
+  height: 24px;
   background: var(--toggle-track-bg);
   border-radius: 999px;
   transition: background 0.3s, opacity 0.3s;
@@ -185,8 +195,8 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   transition: transform 0.3s cubic-bezier(.4, 0, .2, 1), opacity 0.3s, box-shadow 0.3s;
   box-shadow: 0 0 6px #dfe8ff99, 0 1px 3px #0006;
@@ -367,42 +377,35 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── THE BAR ON SMALL SCREENS ── */
-/* no room beside the drawing: name and switch get smaller and move into the corners, above its round ends */
-@media (max-width: 1200px) {
-  :root { --nav-name-size: 17px; }
-  .site-nav .nav-brand { left: 14px; top: 17px; }
-  .theme-toggle        { right: 14px; top: 6px; }
-  .theme-toggle-track  { width: 40px; height: 22px; }
-  .theme-toggle-thumb  { width: 17px; height: 17px; top: 2.5px; }
-  .theme-toggle-track.checked .theme-toggle-thumb { transform: translateX(17px); }
+/* ── THE BAR ON SMALL SCREENS ── the same rules and numbers in all sections */
+/* name and switch move into the corners, next to the round ends of the drawing. In high windows the drawing is larger, so there it happens earlier */
+@media (max-width: 1200px), (max-width: 1350px) and (min-height: 850px), (max-width: 1490px) and (min-height: 980px) {
+  .site-nav .nav-brand { left: 2.4rem; top: 1.6rem; font-size: 18px; }
+  .theme-toggle        { right: calc(2.4rem + var(--scroll-bar)); top: 1.55rem; }
 }
-/* narrower still: the drawing begins a little lower */
+/* narrower still: the drawing begins a little lower, so that its lines do not touch them */
 @media (max-width: 960px) {
-  :root { --nav-top: 20px; }
+  :root { --nav-top: 30px; }
+  .site-nav .nav-brand { left: 2rem; top: 1.2rem; font-size: 17px; }
+  .theme-toggle        { right: calc(2rem + var(--scroll-bar)); top: 1.15rem; }
 }
 
-/* phones, also held sideways, and windows that are very low: menu button, name and switch on the bark */
-@media (max-width: 680px), (max-height: 530px) {
+/* phones, upright and held sideways: menu button, name and switch on the bark */
+@media (max-width: 680px), (max-height: 480px) and (max-width: 1024px) {
   :root {
-    --nav-top: 0px;
-    --bark: 1px;
-    --nav-height: 64px;
-    --nav-name-size: 22px;
-    --nav-line: 24px;                                /* how far down the name, the menu button and the switch stand */
+    --row:        48px;                              /* how far down the menu button, the name and the switch stand */
+    --nav-height: 88px;
+    --bark:       1px;
   }
   .nav-shape { display: none; }
 
-  .site-nav .nav-brand { left: 50%; top: calc(var(--nav-line) - .6em); transform: translateX(-50%); }
-  .theme-toggle { right: 16px; top: calc(var(--nav-line) - 13px); }
-  .theme-toggle-track { width: 46px; height: 26px; }
-  .theme-toggle-thumb { width: 20px; height: 20px; top: 3px; }
-  .theme-toggle-track.checked .theme-toggle-thumb { transform: translateX(20px); }
+  .site-nav .nav-brand { left: calc(50% - var(--scroll-bar) / 2); top: var(--row); transform: translate(-50%, -50%); font-size: min(24px, 6.2vw); }
+  .theme-toggle { right: calc(2rem + var(--scroll-bar)); top: calc(var(--row) - 12px); }
 
   .nav-hamburger {
     position: absolute;
-    left: 14px;
-    top: calc(var(--nav-line) - 16px);
+    left: calc(2rem - 4px);
+    top: calc(var(--row) - 16px);
     z-index: 3;
     display: flex;
     flex-direction: column;
@@ -424,9 +427,11 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }
   .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
   .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 }
-
-/* low and wide: the planks stand in two columns */
-@media (max-height: 530px) and (min-width: 560px) {
+/* held sideways, phones are very low: a lower bar, and the planks stand in two columns */
+@media (max-height: 480px) and (max-width: 1024px) {
+  :root { --row: 36px; --nav-height: 72px; }
+}
+@media (max-height: 480px) and (min-width: 560px) {
   .nav-mobile-menu { --p: calc(min((100vw - 100px) / 2, 380px) / 350); }
   .nav-mobile-links { grid-template-columns: repeat(2, calc(350 * var(--p))); gap: calc(18 * var(--p)) 34px; }
 }

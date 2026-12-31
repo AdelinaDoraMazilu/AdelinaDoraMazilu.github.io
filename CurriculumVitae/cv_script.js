@@ -13,7 +13,7 @@ import { leaves } from './river/leaves.js?v=3';
 
 const HERE = '/CurriculumVitae/river/', nav = document.querySelector('.site-nav'), basin = nav.querySelector('.nav-pool'), drawing = nav.querySelector('.nav-lines'), card = document.querySelector('.cv-card'), place = document.querySelector('.cv-scene');
 const BELOW = 40;                                                                    // CSS pixels: how much river is needed under the strip with the pool, for the bent view
-const LEAF = 88;                                                                     // how large a leaf is, with its stem
+const LEAF = 66;                                                                     // how large a leaf is, with its stem
 const picture = src => fetch(src).then(r => { if (!r.ok) throw Error(src); return r.blob(); }).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
 
 // ── day and night ──
@@ -32,18 +32,18 @@ const boxOf = e => (r => [r.left, r.top, r.right, r.bottom])((typeof e === 'stri
 // where the leaves should lie at first: in the open water on both sides of the drawing, or, in a narrow window, on the drawing under its links.
 // leaves.js moves them to the nearest place that is free
 function leaves3(W, [left, , right], low) {
-  const a = left - 12, b = W - 12 - right, wide = right - left, name = boxOf('.nav-brand'), size = LEAF * Math.min(1, Math.max(.7, wide / 931)), at = (x, y, turned, k) => [x, y, turned, size * k];
-  return [a > 190 ? left - name[2] > 90 ? at((name[2] + left) / 2, 98, 1.95, 1) : at((name[0] + name[2]) / 2 + 20, 112, 1.95, 1) : at(left + wide * .28, low - 46, 1.95, 1), b > 190 ? at(right + b * (b > 250 ? .27 : .42), b > 250 ? 86 : 110, -.85, .97) : at(left + wide * .70, low - 46, -.85, .97), b > 250 ? at(right + b * .64, 112, 2.6, .97) : [-500, 0, 0, 1]];
+  const a = left - 12, b = W - 12 - right, wide = right - left, name = boxOf('.nav-brand'), size = LEAF * Math.min(1, Math.max(.7, wide / 805)), at = (x, y, turned, k) => [x, y, turned, size * k];
+  return [a > 190 ? left - name[2] > 70 ? at((name[2] + left) / 2, 62, 1.95, 1) : at((name[0] + name[2]) / 2 + 20, 80, 1.95, 1) : at(left + wide * .28, low - 36, 1.95, 1), b > 190 ? at(right + b * (b > 250 ? .24 : .42), b > 250 ? 48 : 78, -.85, .97) : at(left + wide * .70, low - 36, -.85, .97), b > 250 ? at(right + b * .56, 68, 2.6, .97) : [-500, 0, 0, 1]];
 }
 // what a leaf must not rest on
 const words = () => [...nav.querySelectorAll('.nav-brand, .nav-drawing a span, .theme-toggle')].map(boxOf).filter(r => r[2] > r[0]);
 
-// The drawing as a picture for the water: red are its lines, green is the inside of its loops
+// The drawing as a picture for the water: red are its lines (a little thicker than drawn, so that the foam is as clear as the lines on the other pages), green is the inside of its loops
 const DRAWN = 3, ROUND = 24;                                                         // pixels of this picture for one CSS pixel; the space around the drawing
 function picture1([left, top, right, bottom]) {
   const c = document.createElement('canvas'), pen = c.getContext('2d', { alpha: false }), v = drawing.viewBox.baseVal, kx = (right - left) / v.width * DRAWN, ky = (bottom - top) / v.height * DRAWN;
   c.width = Math.ceil((right - left + 2 * ROUND) * DRAWN); c.height = Math.ceil((bottom - top + 2 * ROUND) * DRAWN); pen.fillRect(0, 0, c.width, c.height); pen.globalCompositeOperation = 'lighter'; pen.setTransform(kx, 0, 0, ky, ROUND * DRAWN - v.x * kx, ROUND * DRAWN - v.y * ky);
-  pen.fillStyle = '#f00'; pen.fill(new Path2D(drawing.querySelector(':scope > path').getAttribute('d')), 'evenodd'); pen.fillStyle = '#0f0'; for (const p of nav.querySelectorAll('.nav-drawing a path')) pen.fill(new Path2D(p.getAttribute('d'))); return c;
+  pen.fillStyle = '#f00'; { const p = new Path2D(drawing.querySelector(':scope > path').getAttribute('d')); pen.fill(p, 'evenodd'); pen.strokeStyle = '#f00'; pen.lineWidth = .7; pen.stroke(p); } pen.fillStyle = '#0f0'; for (const p of nav.querySelectorAll('.nav-drawing a path')) pen.fill(new Path2D(p.getAttribute('d'))); return c;
 }
 
 async function water() {
@@ -73,7 +73,7 @@ async function water() {
     const lines = boxOf(drawing), [left, top, right, bottom] = lines, wide = right - left, now = [W, STRIP, ...lines].map(v => v.toFixed(1)).join();
     if (now === laid) return; laid = now;                                // the same width: water and leaves just go on
     // the pool: its box comes from cv_navbar.css (.nav-pool). Beside the drawing it is less deep
-    s = { size: [W, STRIP], bar: [basin.offsetLeft, basin.offsetTop, basin.offsetLeft + basin.offsetWidth, basin.offsetTop + basin.offsetHeight], dip: wide ? [(left + right) / 2, wide * .69, wide * .062, 0] : [W / 2, W, 0, 0], night: +(shown === 'night'), time: 0, leaf: [], float: [], lean: [],
+    s = { size: [W, STRIP], bar: [basin.offsetLeft, basin.offsetTop, basin.offsetLeft + basin.offsetWidth, basin.offsetTop + basin.offsetHeight], dip: wide ? [(left + right) / 2, wide * .69, wide * .047, 0] : [W / 2, W, 0, 0], night: +(shown === 'night'), time: 0, leaf: [], float: [], lean: [],
       place: wide ? [left - ROUND, top - ROUND, wide + 2 * ROUND, bottom - top + 2 * ROUND] : [-9, -9, 1, 1], fine: DRAWN };
     const v = drawing.viewBox.baseVal; s.loop = loop.map(([x, y]) => wide ? [left + (x - v.x) * wide / v.width, top + (y - v.y) * (bottom - top) / v.height] : [-999, -999]);
     s.open = [0, 1].map(i => Math.min(...s.loop.map(p => p[i]))).concat([0, 1].map(i => Math.max(...s.loop.map(p => p[i])) + .5));

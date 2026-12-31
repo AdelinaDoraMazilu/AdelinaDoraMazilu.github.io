@@ -21,15 +21,18 @@ body { margin: 0; }
    the outline of the oval of "Things to do in life", with the line and the light of the navbar (their colors are in /AdelinaMazilu/AdelinaMazilu_navbar.css).
    It hangs on the name and grows with it. --beside, --above: how far it goes beyond the name */
 .site-nav .nav-brand {
-  --beside:                min(.95em, 20px);          /* not more than 20px: the name stands 24px from the edge of the window */
+  --beside:                .95em;
   --above:                 .5em;
 }
 /* where the name stands in the corner there is less room (the same windows as in the navbar) */
 @media (max-width: 1200px), (max-width: 1350px) and (min-height: 850px), (max-width: 1490px) and (min-height: 980px) {
+  .site-nav .nav-brand { --beside: .85em; --above: .36em; }
+}
+@media (max-width: 960px) {
   .site-nav .nav-brand { --beside: .65em; --above: .24em; }
 }
-@media (max-width: 680px), (max-height: 530px) {
-  .site-nav .nav-brand { --beside: min(.85em, 4vw); --above: .36em; }
+@media (max-width: 680px), (max-height: 480px) and (max-width: 1024px) {
+  .site-nav .nav-brand { --beside: min(.85em, 12vw - 30px); --above: .36em; }          /* (narrow phones: the switch is near) */
 }
 .nav-brand::before,
 .nav-brand::after {

@@ -4,7 +4,7 @@
 // a file (homepage_forest_source/breeze.py).
 // The wind is described by a stream function F: it is the same all along a line of flow, and the wind blows at right angles to its slope. At the edge F is 0, on the loops of Resources and Blog it is A, on the second line
 // of the drawing it is B. In between the air turns everywhere a little (turn), as in every large whirl: that is what takes it to the far ends.
-// All lengths are px of the drawing at its full size (931 wide), y runs down.
+// All lengths are px of the drawing at its full size (805 wide), y runs down.
 const FULL = .84, WIDE = .60, ROUNDS = 60, OVER = 1.78;          // FULL: how much of the air between edge and drawing goes all the way to the ends (about); WIDE: the lines of flow of the large circuit are taken from this share of it, counted from the edge (those further inside would turn in a sharp point); ROUNDS, OVER: how the sums are done
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 

@@ -4,22 +4,21 @@
    Its links, its structure and the drawing are in /CurriculumVitae/cv_navbar.js. The water: cv_script.js and river/bar.js
 ── */
 
-/* ── SIZE ── as on the homepage: the drawing is 2090.7 px wide and 553.4 px high */
+/* ── SIZE ── the drawing, the name and the switch lie in exactly the same place in the navbars of all sections. Change these numbers only together with the others */
 :root {
-  /* how large it is shown: this many px for one px of the drawing. .4452 makes it 931 px wide.
-     On narrow and on low windows it gets smaller */
-  --k:                         min(.4452px, calc((50vw - 28px) / 1087), max(calc(30vh / 553), .335px));
-  --flat:                      .75;                 /* flatter than the drawing (1: exactly as drawn) */
+  /* how large the drawing is: at 1px it is 805px wide and 104px high. It grows with the height of the window, and never gets wider than the window:
+     the water needs a little room beside it (44px) */
+  --s:                         min(clamp(.90px, .42px + .076vh, 1.30px), calc((100vw - 44px) / 826));
   --nav-top:                   22px;                /* the drawing begins here */
 
   /* the pool begins a little above the drawing and ends a little below it (.nav-pool) */
-  --pool-low:                  calc(var(--k) * 553.4 * var(--flat) + var(--nav-top) + 19px);
+  --pool-low:                  calc(var(--s) * 104 + var(--nav-top) + 19px);
 
   /* the page below the bar makes room for this height */
   --nav-height:                calc(var(--pool-low) + 4px);
 
   /* text size of the links */
-  --nav-text-size:             calc(var(--k) * 22 + 5.2px);          /* 15px at full size */
+  --nav-text-size:             calc(var(--s) * 14);
 }
 
 /* ── COLORS ── */
@@ -129,7 +128,7 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
   width: 240px;          /* same number in leaves.js */
   height: 240px;
   margin: -120px 0 0 -120px;
-  clip-path: circle(38px);
+  clip-path: circle(30px);
   cursor: grab;
   touch-action: none;
   -webkit-user-select: none;
@@ -143,10 +142,11 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
 
 .site-nav .nav-brand {
   position: absolute;
-  left: 3.7rem;
-  top: 2.5rem;
+  left: 3.4rem;
+  top: calc(var(--s) * 50 - .675em);
   z-index: 1;
-  font-size: 24px;
+  line-height: 1.35;
+  font-size: calc(var(--s) * 21.5);
   font-weight: 700;
   color: var(--nav-name-color);
   text-decoration: none;
@@ -154,14 +154,14 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
   letter-spacing: 0.01em;
 }
 
-/* the drawing. The middle of the loop of Home (1003.75 px from its left end) is exactly in the middle of the page */
+/* the drawing. The middle of the loop of Home (386.5 * --s from its left end) is exactly in the middle of the page */
 .nav-drawing {
   position: absolute;
   z-index: 1;
-  left: calc(50% - var(--k) * 1003.75);
+  left: calc(50% - var(--s) * 386.5);
   top: var(--nav-top);
-  width: calc(var(--k) * 2090.7);
-  height: calc(var(--k) * 553.4 * var(--flat));
+  width: calc(var(--s) * 805);
+  height: calc(var(--s) * 104);
   pointer-events: none;
 }
 
@@ -173,6 +173,8 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
   height: 100%;
   overflow: visible;
   fill: var(--nav-line);
+  stroke: var(--nav-line);
+  stroke-width: 1;
   filter: drop-shadow(0 1px 2px #001a2cb0);
 }
 
@@ -180,10 +182,10 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
 .nav-drawing ul { list-style: none; margin: 0; padding: 0; }
 .nav-drawing li {
   position: absolute;
-  left: calc((var(--x) - 32.3) * var(--k));
-  top: calc((var(--y) - 56) * var(--k) * var(--flat));
-  width: calc(var(--w) * var(--k));
-  height: calc(var(--h) * var(--k) * var(--flat));
+  left: calc((var(--x) + 386.5) * var(--s));
+  top: calc((var(--y) - 6) * var(--s));
+  width: calc(var(--w) * var(--s));
+  height: calc(var(--h) * var(--s));
 }
 
 .nav-drawing a {
@@ -211,7 +213,7 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
 
 .nav-drawing a:hover, .nav-drawing a:focus-visible         { color: var(--nav-link-hover); }
 .nav-drawing a:hover svg, .nav-drawing a:focus-visible svg { opacity: 1; }
-.nav-drawing a.active                                      { color: var(--nav-link-active); }
+.nav-drawing a.active                                      { color: var(--nav-link-active); text-shadow: 0 1px 2px #001a2ccc, 0 0 4px #00284ab0, 0 0 10px #001a2c99; }          /* its loop is bright: a closer shadow keeps the word as clear as the others */
 
 /* the open page: the water in its loop is blue. Without the water a blue glow */
 .site-nav:not(.wet) .nav-drawing a.active svg      { opacity: 1; }
@@ -223,8 +225,8 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
 /* ── THEME TOGGLE SWITCH ── */
 .theme-toggle {
   position: absolute;
-  right: 3.9rem;
-  top: 2.7rem;
+  right: 3.6rem;
+  top: calc(var(--s) * 50 - 12px);
   z-index: 1;
   cursor: pointer;
 }
@@ -371,9 +373,12 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
   color: var(--mobile-link-hover-color);
 }
 
-/* ── THE BAR ON SMALL SCREENS ── */
-/* name and switch move into the corners of the pool, next to the round ends of the drawing */
-@media (max-width: 1150px) {
+/* in windows that are so high that nothing is left to scroll, the scroll bar stays: the navbar lies in the same place as on the other pages */
+@media (min-height: 2400px) { html { overflow-y: scroll; } }
+
+/* ── THE BAR ON SMALL SCREENS ── the same rules and numbers in all sections */
+/* name and switch move into the corners of the pool, next to the round ends of the drawing. In high windows the drawing is larger, so there it happens earlier */
+@media (max-width: 1200px), (max-width: 1350px) and (min-height: 850px), (max-width: 1490px) and (min-height: 980px) {
   .site-nav .nav-brand { left: 2.4rem; top: 1.6rem; font-size: 18px; }
   .theme-toggle        { right: 2.4rem; top: 1.55rem; }
 }
@@ -385,8 +390,8 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
   .theme-toggle        { right: 2rem; top: 1.15rem; }
 }
 
-/* phones: a low pool with the menu button, the name and the switch */
-@media (max-width: 680px) {
+/* phones, upright and held sideways: a low pool with the menu button, the name and the switch */
+@media (max-width: 680px), (max-height: 480px) and (max-width: 1024px) {
   :root { --nav-height: 96px; }
   .nav-pool { inset: 10px 12px; border-radius: 38px; }
 
@@ -403,7 +408,7 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    font-size: 24px;
+    font-size: min(24px, 6.2vw);
     color: var(--nav-brand-color-mobile);
   }
 
@@ -441,4 +446,12 @@ html { scroll-padding-top: calc(var(--nav-height) + 12px); }          /* what is
     top: auto;
     margin-left: auto;
   }
+}
+/* held sideways, phones are very low: a lower bar, and the menu in two columns, so that all six links can be seen at once */
+@media (max-height: 480px) and (max-width: 1024px) {
+  :root { --nav-height: 72px; }
+  .nav-pool { inset: 5px 12px; border-radius: 31px; }
+}
+@media (max-height: 480px) and (min-width: 560px) {
+  .nav-mobile-links { display: grid; grid-template-columns: 1fr 1fr; align-content: start; overflow-y: auto; }
 }

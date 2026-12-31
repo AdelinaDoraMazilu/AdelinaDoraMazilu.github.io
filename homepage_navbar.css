@@ -4,23 +4,26 @@
    Its links, its structure and the drawing are in /homepage_navbar.js
 ── */
 
-/* ── SIZE ── the drawing is 2090.7 px wide and 553.4 px high. For phones: see the end of this file */
+/* ── SIZE ── the drawing, the name and the switch lie in exactly the same place in the navbars of all sections. Change these numbers only together with the others. For phones: see the end of this file */
 :root {
-  /* how large the drawing is shown: this many px for one px of the drawing. .4452 makes it 931 px wide.
-     On narrow and on low windows it gets smaller */
-  --k:                         min(.4452px, calc((50vw - 14px) / 1087), max(calc(30vh / 553), .335px));
-  --flat:                      .75;                 /* flatter than the drawing (1: exactly as drawn) */
-  --nav-top:                   5px;                 /* space above it */
+  /* how large the drawing is: at 1px it is 805px wide and 104px high. It grows with the height of the window, and never gets wider than the window:
+     the wind needs a little room beside it (44px) */
+  --s:                         min(clamp(.90px, .42px + .076vh, 1.30px), calc((100vw - 44px) / 826));
+  --nav-top:                   22px;                /* the drawing begins here. The wind blows around it on all sides */
 
   /* the page below the bar makes room for this height */
-  --nav-height:                calc(var(--k) * 553.4 * var(--flat) + var(--nav-top) + 10px);
+  --nav-height:                calc(var(--s) * 115 + var(--nav-top));
 
   /* the wind reaches down to here, as far as the pool on the CV page (homepage_forest/breeze.js, range) */
-  --wind-low:                  calc(var(--k) * 553.4 * var(--flat) + 37px);
+  --wind-low:                  calc(var(--s) * 104 + 37px);
 
   /* text size of the links */
-  --nav-text-size:             calc(var(--k) * 20 + 6.1px);          /* 15px at full size */
+  --nav-text-size:             calc(var(--s) * 14);
+
+  /* pages that do not scroll have no scroll bar. The room that it takes on the others stays free there, so that the navbar lies in the same place (this number: /homepage_navbar.js) */
+  --scroll-bar:                0px;
 }
+html { padding-right: var(--scroll-bar); }
 
 /* ── COLORS ── */
 :root {
@@ -61,6 +64,7 @@
   top: 0;
   z-index: 100;
   height: var(--nav-height);
+  margin-right: calc(-1 * var(--scroll-bar));          /* (the bar reaches the edge of the window) */
   text-shadow: 0 1px 2px #00101ce0, 0 0 9px #00101cb0;
 }
 
@@ -81,10 +85,10 @@
 /* a soft shade behind the drawing, so that lines and words are easy to see */
 .nav-shade {
   position: absolute;
-  left: 50%;
-  top: calc(var(--nav-top) + var(--k) * 276.7 * var(--flat));
-  width: min(100%, calc(var(--k) * 2900));
-  height: calc(var(--k) * 890 * var(--flat));
+  left: calc(50% - var(--scroll-bar) / 2);
+  top: calc(var(--nav-top) + var(--s) * 52);
+  width: min(100%, calc(var(--s) * 1130));
+  height: calc(var(--s) * 172);
   transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, rgba(var(--nav-shade), var(--nav-shade-strength)) 25%, rgba(var(--nav-shade), calc(var(--nav-shade-strength) * .72)) 55%, rgba(var(--nav-shade), calc(var(--nav-shade-strength) * .25)) 80%, rgba(var(--nav-shade), 0));
   pointer-events: none;
@@ -92,9 +96,10 @@
 
 .site-nav .nav-brand {
   position: absolute;
-  left: 2.9rem;
-  top: 1.6rem;
-  font-size: 24px;
+  left: 3.4rem;
+  top: calc(var(--s) * 50 - .675em);
+  line-height: 1.35;
+  font-size: calc(var(--s) * 21.5);
   font-weight: 700;
   color: var(--nav-name-color);
   text-decoration: none;
@@ -102,13 +107,14 @@
   letter-spacing: 0.01em;
 }
 
-/* the drawing. The middle of the loop of Home (1003.75 px from its left end) is exactly in the middle of the page */
+/* the drawing. The middle of the loop of Home (386.5 * --s from its left end) is exactly in the middle of the page */
 .nav-wind {
   position: absolute;
-  left: calc(50% - var(--k) * 1003.75);
+  left: calc(50% - var(--scroll-bar) / 2 - var(--s) * 386.5);
   top: var(--nav-top);
-  width: calc(var(--k) * 2090.7);
-  height: calc(var(--k) * 553.4 * var(--flat));
+  width: calc(var(--s) * 805);
+  height: calc(var(--s) * 104);
+  pointer-events: none;          /* (only its links can be clicked: in small windows its box reaches over the name) */
 }
 
 /* the drawing exists twice: wide, and set upright for the menu on phones (.tall) */
@@ -122,6 +128,9 @@
   height: 100%;
   overflow: visible;
   fill: var(--nav-line);
+  stroke: var(--nav-line);
+  stroke-width: 1;
+  stroke-linejoin: round;
   filter: drop-shadow(0 1px 2px var(--nav-line-shadow));
   pointer-events: none;
 }
@@ -130,10 +139,10 @@
 .nav-wind ul { list-style: none; margin: 0; padding: 0; }
 .nav-wind li {
   position: absolute;
-  left: calc((var(--x) - 32.3) * var(--k));
-  top: calc((var(--y) - 56) * var(--k) * var(--flat));
-  width: calc(var(--w) * var(--k));
-  height: calc(var(--h) * var(--k) * var(--flat));
+  left: calc((var(--x) + 386.5) * var(--s));
+  top: calc((var(--y) - 6) * var(--s));
+  width: calc(var(--w) * var(--s));
+  height: calc(var(--h) * var(--s));
 }
 
 .nav-wind a {
@@ -148,6 +157,7 @@
   white-space: nowrap;
   border-radius: 50% / 50%;
   outline: none;
+  pointer-events: auto;
   transition: color 0.2s;
 }
 .nav-wind a > * { grid-area: 1 / 1; }
@@ -184,8 +194,8 @@
 /* ── THEME TOGGLE SWITCH ── */
 .theme-toggle {
   position: absolute;
-  right: 2.9rem;
-  top: 1.8rem;
+  right: calc(3.6rem + var(--scroll-bar));
+  top: calc(var(--s) * 50 - 12px);
   cursor: pointer;
 }
 
@@ -256,23 +266,23 @@
 .theme-toggle-track.checked::before { opacity: 0; }
 .theme-toggle-track.checked::after  { opacity: 1; }
 
-/* ── THE BAR ON SMALL SCREENS ── */
-/* name and switch move into the corners, next to the round ends of the drawing */
-@media (max-width: 1150px) {
-  .site-nav .nav-brand { left: 1.25rem; top: .8rem; font-size: 18px; }
-  .theme-toggle        { right: 1.25rem; top: .75rem; }
+/* ── THE BAR ON SMALL SCREENS ── the same rules and numbers in all sections */
+/* name and switch move into the corners, next to the round ends of the drawing. In high windows the drawing is larger, so there it happens earlier */
+@media (max-width: 1200px), (max-width: 1350px) and (min-height: 850px), (max-width: 1490px) and (min-height: 980px) {
+  .site-nav .nav-brand { left: 2.4rem; top: 1.6rem; font-size: 18px; }
+  .theme-toggle        { right: calc(2.4rem + var(--scroll-bar)); top: 1.55rem; }
 }
 /* narrower still: the drawing begins a little lower, so that its lines do not touch them */
 @media (max-width: 960px) {
-  :root { --nav-top: 20px; --wind-low: calc(var(--k) * 553.4 * var(--flat) + 45px); }
-  .site-nav .nav-brand { left: 1rem; top: .5rem; font-size: 17px; }
-  .theme-toggle        { right: .8rem; top: .45rem; }
+  :root { --nav-top: 30px; --wind-low: calc(var(--s) * 104 + 45px); }
+  .site-nav .nav-brand { left: 2rem; top: 1.2rem; font-size: 17px; }
+  .theme-toggle        { right: calc(2rem + var(--scroll-bar)); top: 1.15rem; }
 }
 
 /* ── PHONES ── upright, and lying on their side (homepage_forest/breeze.js asks the same: PHONE) ──
    A low bar with the menu button, the name and the switch. The wind blows through all three, with the outline of the pool on the CV page.
    The button opens the menu: the drawing in front of the forest, with the wind and the leaves */
-@media (max-width: 680px), (max-height: 480px) and (max-width: 960px) {
+@media (max-width: 680px), (max-height: 480px) and (max-width: 1024px) {
   :root {
     --side-top:   env(safe-area-inset-top, 0px);           /* phones with a camera in the edge of the screen: this much of it is not free */
     --side-left:  env(safe-area-inset-left, 0px);
@@ -288,7 +298,7 @@
     display: flex;
     align-items: center;
     box-sizing: border-box;
-    padding: var(--side-top) calc(2rem + var(--side-right)) 10px calc(2rem + var(--side-left));
+    padding: var(--side-top) calc(2rem + var(--side-right) + var(--scroll-bar)) 0 calc(2rem + var(--side-left));
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -304,8 +314,8 @@
   .nav-forest { height: calc(var(--side-top) + var(--wind-low) + 20px); }
 
   .site-nav .nav-brand {
-    left: 50%;
-    top: calc(50% - 5px + var(--side-top) / 2);
+    left: calc(50% - var(--scroll-bar) / 2);
+    top: calc(50% + var(--side-top) / 2);
     transform: translate(-50%, -50%);
     font-size: min(24px, 6.2vw);
     color: var(--nav-brand-color-mobile);
@@ -315,7 +325,7 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-    margin: -14px -12px;
+    margin: -14px -8px;
     padding: 14px 12px;          /* (larger than the three lines, for the finger) */
     cursor: pointer;
     background: none;
@@ -379,19 +389,17 @@
 
   /* the drawing in its wide form, in the middle of the room below the bar */
   .nav-wind {
-    --k: min(.4452px, calc((50vw - 14px - max(var(--side-left), var(--side-right))) / 1087), calc((var(--window) - var(--nav-height) - 26px) / 553.4 / var(--flat)));
-    --nav-text-size: max(10px, min(calc(var(--k) * 20 + 6.1px), calc(var(--k) * 36)));
-    top: calc(var(--nav-height) + (var(--window) - var(--nav-height) - var(--k) * 553.4 * var(--flat)) * .42);
+    --s: min(1.3px, calc((100vw - 44px - 2 * max(var(--side-left), var(--side-right))) / 826), calc((var(--window) - var(--nav-height) - 26px) / 104));
+    --nav-text-size: calc(var(--s) * 14);
+    top: calc(var(--nav-height) + (var(--window) - var(--nav-height) - var(--s) * 104) * .42);
   }
   .nav-wind a { position: relative; }
   .nav-wind a::after { content: ''; position: absolute; inset: -9px -4px; }          /* (larger than the loop, for the finger) */
 }
 
 /* on their side, phones are very low: a lower bar */
-@media (max-height: 480px) and (max-width: 960px) {
-  :root { --nav-height: calc(72px + var(--side-top)); --wind-top: 5px; --wind-low: 66px; }
-  .site-nav { padding-bottom: 5px; }
-  .site-nav .nav-brand { top: calc(50% - 2.5px + var(--side-top) / 2); }
+@media (max-height: 480px) and (max-width: 1024px) {
+  :root { --nav-height: calc(72px + var(--side-top)); --wind-top: 5px; --wind-low: 67px; }
 }
 
 /* upright, the drawing stands upright too. Its size: this many px for one px of its full size (345 x 511.3 px). The middle of the words lies exactly in the middle of the page */

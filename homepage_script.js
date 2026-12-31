@@ -38,7 +38,7 @@ function beat(t) {
 const join = p => { parts.add(p); if (!ticking) { ticking = true; seen = last = 0; requestAnimationFrame(beat); } };
 
 // ── the wind ──
-const still = matchMedia('(prefers-reduced-motion: reduce)'), tall = matchMedia('(max-aspect-ratio: 1/1)'), phone = matchMedia('(max-width: 680px), (max-height: 480px) and (max-width: 960px)');          // phone: the same as in homepage_navbar.css
+const still = matchMedia('(prefers-reduced-motion: reduce)'), tall = matchMedia('(max-aspect-ratio: 1/1)'), phone = matchMedia('(max-width: 680px), (max-height: 480px) and (max-width: 1024px)');          // phone: the same as in homepage_navbar.css
 const sparing = () => !!(navigator.connection && navigator.connection.saveData), small = () => phone.matches || sparing();
 async function blow() {
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false }); if (!gl) return;
@@ -102,7 +102,7 @@ async function blow() {
 
 // ── the wind in the navbar ──
 async function navbar() {
-  const { breeze } = await import('/homepage_forest/breeze.js?v=1'), air = await breeze(nav, { dark: now() === 'night' }); if (!air) return; let hold = false, usual = 16, slow = 0, asked = false, soon;
+  const { breeze } = await import('/homepage_forest/breeze.js?v=3'), air = await breeze(nav, { dark: now() === 'night' }); if (!air) return; let hold = false, usual = 16, slow = 0, asked = false, soon;
   function part(d) {
     if (hold || !d || d > 400) return; air.step(Math.min(.034, d / 1000), forestTime ? forestTime() : air.T + 4); air.draw(); usual += (d - usual) * .04; slow = usual > 45 ? slow + d : 0; if (slow > 4000 && !forestTime) { root.dataset.breeze = 'slow'; lay(); }
   }
@@ -112,7 +112,7 @@ async function navbar() {
     clearTimeout(soon); if (phone.matches) soon = setTimeout(() => air.prepare().catch(() => 0), 900);          // (the wind in the menu, for when it is opened)
   }
   air.arrived = lay; air.wake = () => { if (air.still && !asked) { asked = true; requestAnimationFrame(() => { asked = false; air.step(.016, 9); air.draw(); if (air.busy) air.wake(); }); } };
-  breath = () => air.light(now() === 'night'); breath(); lay(); let wait; const again = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(lay); }; addEventListener('resize', again); addEventListener('load', lay); still.addEventListener('change', lay); air.canvas.addEventListener('webglcontextlost', () => { parts.delete(part); air.show(false); });
+  breath = () => air.light(now() === 'night'); breath(); lay(); let wait; const again = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(lay); }; addEventListener('resize', again); new MutationObserver(again).observe(root, { attributeFilter: ['style'] }); addEventListener('load', lay); still.addEventListener('change', lay); air.canvas.addEventListener('webglcontextlost', () => { parts.delete(part); air.show(false); });
   new MutationObserver(lay).observe(document.getElementById('navHamburger'), { attributeFilter: ['class'] });          // the menu on phones is opened or closed
   window.homeBreeze = { air, get ms() { return usual; }, set hold(v) { hold = v; }, at(t, dt = 1 / 60) { hold = true; const n = Math.round(t / dt); for (let i = 0; i < n; i++) air.step(dt, air.T + 4); air.draw(); } };          // for looking into it from the console
 }

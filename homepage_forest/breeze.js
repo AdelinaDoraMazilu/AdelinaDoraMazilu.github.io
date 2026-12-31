@@ -6,27 +6,27 @@
 // Inside the drawing the wind was worked out beforehand (homepage_forest_source/breeze.py). It never blows over the words.
 // There are three kinds of it: 'wide', the drawing as on computers; 'bar', the closed bar on phones, where it blows through menu button, name and switch, without leaves; and 'tall', the open menu on phones, where the
 // drawing stands upright (on phones that lie on their side the menu shows the wide one).
-// x, y: px of the drawing at its full size (wide: 931 x 185, tall: 345 x 511), from its upper left corner; X, Y: px of the window. Times are seconds.
+// x, y: px of the drawing at its full size (wide: 805 x 104, tall: 345 x 511), from its upper left corner; X, Y: px of the window. Times are seconds.
 import { gust } from './wind.js?v=1';
 import { circuit, gently, stand, bar } from './stream.js?v=1';
 
 // phones, upright or on their side; and those that show the upright drawing. The same conditions are in homepage_navbar.css
-export const PHONE = matchMedia('(max-width: 680px), (max-height: 480px) and (max-width: 960px)'), UPRIGHT = matchMedia('(max-width: 680px) and (orientation: portrait)');
+export const PHONE = matchMedia('(max-width: 680px), (max-height: 480px) and (max-width: 1024px)'), UPRIGHT = matchMedia('(max-width: 680px) and (orientation: portrait)');
 
 export const BREEZE = {
-  threads: { wide: 78, tall: 64, bar: 24 },          // so many bundles of threads
+  threads: { wide: 70, tall: 64, bar: 24 },          // so many bundles of threads
   bright: [2.1, 1.35],           // how clearly they are seen, by day and by night
   speed: 78,            // how fast they are when it blows at half strength, px a second
-  leaf: { wide: 25, tall: 21, bar: 21 },             // half the size of a leaf, with its stem
+  leaf: { wide: 21, tall: 21, bar: 21 },             // half the size of a leaf, with its stem
   carry: 1.1,           // how fast the leaves go along (1: as fast as the wind itself)
   float: [6, 4, 1.3],   // how far name and switch float sideways, up and down, and how much they turn (degrees)
 };
 
-const HERE = '/homepage_forest/', V = '?v=1', TAU = Math.PI * 2, POINTS = 30, FINE = 64, EACH = 12, MOTES = { wide: 46, tall: 36, bar: 10 }, BELOW = 46, ROOM = 190;          // POINTS: that are worked out for a thread, FINE: that are drawn; EACH: threads in a bundle (the first is a soft veil); BELOW: how far the wind reaches below the navbar; ROOM: the little canvas of a leaf that is carried over the page
+const HERE = '/homepage_forest/', V = '?v=2', TAU = Math.PI * 2, POINTS = 30, FINE = 64, EACH = 12, MOTES = { wide: 46, tall: 36, bar: 10 }, BELOW = 30, ROOM = 190;          // POINTS: that are worked out for a thread, FINE: that are drawn; EACH: threads in a bundle (the first is a soft veil); BELOW: how far the wind reaches below the navbar; ROOM: the little canvas of a leaf that is carried over the page
 const get = async n => { const r = await fetch(HERE + n + V); if (!r.ok) throw Error(n); return r; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ramp = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const SHARE = { wide: [.58, .19, .14, .045, .045], tall: [.48, .24, .18, .05, .05], bar: [1] };          // how many of the threads blow in each family of lines of flow (see below)
-const NEST = { wide: [[196, 44, 3300], [366, 92, 6500], [690, 162, 3300]], tall: [[36, 190, 3300], [214, 262, 6500], [305, 345, 3300]] };          // where the leaves begin: x, y, and in which part of the wind
+const NEST = { wide: [[168, 24, 3300], [300, 48, 4700], [600, 90, 3300]], tall: [[36, 190, 3300], [214, 262, 6500], [305, 345, 3300]] };          // where the leaves begin: x, y, and in which part of the wind
 const chance = n => { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n = Math.imul(n ^ n >>> 13, 0xc2b2ae35); return ((n ^ n >>> 16) >>> 0) / 4294967296; };       // a number from 0 to 1 for every whole number
 const wander = (t, k) => { const i = Math.floor(t), f = t - i, a = chance(i + k * 7919), b = chance(i + 1 + k * 7919); return (a + (b - a) * f * f * (3 - 2 * f)) * 2 - 1; };       // wavers slowly between -1 and 1
 
@@ -105,13 +105,13 @@ export async function load(kind = 'wide') {
   let [WX, WY] = [0, 1].map(k => { const a = new Float32Array(q); for (let r = 0; r < q; r += cols) for (let i = 0, v = 0; i < cols; i++) a[r + i] = (v += Q[k * q + r + i]) / 16; return a; }), words = { D, w: GW, h: GH, left: LEFT, top: TOP, gx: GX, gy: GY };
   if (kind === 'tall') { const d = new Int8Array(n); for (let j = 0; j < GW; j++) for (let i = 0; i < GH; i++) d[j * GH + i] = D[(GH - 1 - i) * GW + j]; words = { D: d, w: GH, h: GW, left: high - TOP - GH * GY, top: LEFT, gx: GY, gy: GX }; [WX, WY] = [WY.map(v => high - v), WX]; }
   const far = f => { const b = (f * ROWS + (ROWS >> 1)) * cols; let d = 0; for (let i = 0; i < cols; i++) d += Math.hypot(WX[b + (i + 1) % cols] - WX[b + i], WY[b + (i + 1) % cols] - WY[b + i]); return d; };
-  return { GW, GH, LEFT, TOP, GX, GY, ROWS, cols, S, D, E, WX, WY, words, A: L1 * UNIT, B: L2 * UNIT, C: L3 * UNIT, between, beyond, begin, size: [long, high], round: [far(0), far(1), far(2)] };          // round: how long the lines are, once around
+  return { GW, GH, LEFT, TOP, GX, GY, ROWS, cols, S, D, E, WX, WY, words, A: L1 * UNIT, B: L2 * UNIT, C: L3 * UNIT, between, beyond, begin, size: [long, high], round: [far(0), far(1), far(2)], share: kind === 'tall' ? undefined : .58 };          // round: how long the lines are, once around; share: how much of the large circuit has threads, counted from the edge (WIDE in stream.js)
 }
 /** how far the wind reaches: the same place and outline as the pool on the CV page (.nav-pool in cv_navbar.css, edges() in river/bar.js). W: width of the window; ox, oy, s, high: where the drawing begins, how large it is shown, how high it is. The answer in px of the drawing */
 export function range({ W, ox, oy, s, high }) {
-  const side = W > 960 ? 12 : 4, top = 6, low = high + (W > 960 ? 37 : 45), wide = 930.8 * s, mid = ox + wide / 2, sin = Math.sin, at = x => ox + s * x - W / 2;
+  const side = W > 960 ? 12 : 4, top = 6, low = high + (W > 960 ? 37 : 45), wide = 805 * s, mid = ox + wide / 2, sin = Math.sin, at = x => ox + s * x - W / 2;
   return { x0: (side - ox) / s, x1: (W - side - ox) / s, up: x => { const u = at(x); return (top - sin(u * .0121 + 1.3) * 1.5 - sin(u * .0293 + .4) * .8 - sin(u * .0049 + 2) * 1.7 - oy) / s; },
-    low: x => { const u = at(x), t = Math.min(Math.abs(u + W / 2 - mid) / (wide * .69), 1); return (low + sin(u * .0103 + 4) * 1.6 + sin(u * .0247 + 2.2) * .9 + sin(u * .0057) * 1.6 - wide * .062 * (.5 - .5 * Math.cos(Math.PI * t)) - oy) / s; } };
+    low: x => { const u = at(x), t = Math.min(Math.abs(u + W / 2 - mid) / (wide * .69), 1); return (low + sin(u * .0103 + 4) * 1.6 + sin(u * .0247 + 2.2) * .9 + sin(u * .0057) * 1.6 - wide * .047 * (.5 - .5 * Math.cos(Math.PI * t)) - oy) / s; } };
 }
 
 /** the same on phones. The wind fills the bar, with the outline of the pool on phones, or the whole window when the menu is open. x0, y0, x1, y1: its box in the window, round: how round its corners are. The second answer is for the
@@ -155,10 +155,10 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
   const lines = document.createElement('canvas'), pen = lines.getContext('2d', { alpha: false }), signs = document.createElement('canvas'), quill = signs.getContext('2d'), HALO = 14;
   // where one kind of wind lies: r: the box of the drawing in the window, high: how high the canvas is, edge: how far the wind reaches
   function place(now) {
-    const phone = PHONE.matches, r = wind.getBoundingClientRect(), W = document.documentElement.clientWidth, open = phone && now !== 'bar', p = { now, r, W, open, ox: 0, oy: 0, s: 1 }; if (now !== 'bar') { p.ox = r.left; p.oy = r.top - nav.getBoundingClientRect().top; p.s = r.width / (now === 'tall' ? 344.95 : 930.8) || 1; }
-    if (!phone) { p.high = nav.offsetHeight + BELOW; p.edge = range({ ...p, high: r.height }); p.key = [W, p.ox, p.oy, p.s, r.height]; }
-    else {          // it begins 20 px beside the menu button and ends 20 px beside the switch, as the pool on phones
-      const c = getComputedStyle(nav), px = n => parseFloat(c.getPropertyValue(n)) || 0, up = px('--side-top'), box = [sides[2].X - 32, up + px('--wind-top') + 4, sides[1].X + sides[1].w / 2 + 20, open ? innerHeight - 10 : up + px('--wind-low') - 4], [x0, y0, x1, y1] = box; p.high = open ? innerHeight : y1 + 16; [p.edge, p.frame] = reach({ ...p, x0, y0, x1, y1, round: open && 36, wide: 345 }); p.line = y1 - (y1 - y0) * .29; p.key = [W, p.ox, p.oy, p.s, ...box]; }
+    const phone = PHONE.matches, r = wind.getBoundingClientRect(), W = document.documentElement.clientWidth, open = phone && now !== 'bar', p = { now, r, W, open, ox: 0, oy: 0, s: 1 }; if (now !== 'bar') { p.ox = r.left; p.oy = r.top - nav.getBoundingClientRect().top; p.s = r.width / (now === 'tall' ? 344.95 : 805) || 1; }
+    if (!phone) { p.high = nav.offsetHeight + BELOW + (W > 960 ? 0 : 10); p.edge = range({ ...p, W: W - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scroll-bar')) || 0), high: r.height }); p.key = [W, p.ox, p.oy, p.s, r.height]; }
+    else {          // it begins 24 px beside the menu button and ends 20 px beside the switch, as the pool on phones
+      const c = getComputedStyle(nav), px = n => parseFloat(c.getPropertyValue(n)) || 0, up = px('--side-top'), box = [sides[2].X - 36, up + px('--wind-top') + 4, sides[1].X + sides[1].w / 2 + 20, open ? innerHeight - 10 : up + px('--wind-low') - 4], [x0, y0, x1, y1] = box; p.high = open ? innerHeight : y1 + 16; [p.edge, p.frame] = reach({ ...p, x0, y0, x1, y1, round: open && 36, wide: 345 }); p.line = y1 - (y1 - y0) * .25; p.key = [W, p.ox, p.oy, p.s, ...box]; }
     p.key = p.key.map(v => v.toFixed(2)).join(); return p;
   }
   // its lines of flow there. They are kept, so that the menu opens at once
@@ -180,7 +180,7 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
   function stencils(r) {
     // the drawing and its words once more, as a stencil: red where a line is, green where a word is
     const none = kind === 'bar', pad = 8, w = none ? 1 : r.width + pad * 2, h = none ? 1 : r.height + pad * 2; lines.width = Math.ceil(w * k); lines.height = Math.ceil(h * k); pen.setTransform(1, 0, 0, 1, 0, 0); pen.fillStyle = '#000'; pen.fillRect(0, 0, lines.width, lines.height); pen.globalCompositeOperation = 'lighter';
-    if (!none) { const { path, view } = drawing(kind); pen.setTransform(k * r.width / view.width, 0, 0, k * r.height / view.height, pad * k, pad * k); pen.translate(-view.x, -view.y); pen.fillStyle = '#f00'; pen.fill(path, 'evenodd'); pen.setTransform(k, 0, 0, k, (pad - r.left) * k, (pad - r.top) * k); pen.fillStyle = '#0f0'; pen.textAlign = 'center'; pen.textBaseline = 'alphabetic';
+    if (!none) { const { path, view } = drawing(kind); pen.setTransform(k * r.width / view.width, 0, 0, k * r.height / view.height, pad * k, pad * k); pen.translate(-view.x, -view.y); pen.fillStyle = '#f00'; pen.fill(path, 'evenodd'); if (kind === 'wide') { pen.strokeStyle = '#f00'; pen.lineWidth = 1; pen.stroke(path); } pen.setTransform(k, 0, 0, k, (pad - r.left) * k, (pad - r.top) * k); pen.fillStyle = '#0f0'; pen.textAlign = 'center'; pen.textBaseline = 'alphabetic';
     for (const a of wind.querySelectorAll('li a span')) { const c = getComputedStyle(a), b = a.getBoundingClientRect(); pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const m = pen.measureText(a.textContent), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent; pen.fillText(a.textContent, b.left + b.width / 2, b.top + (b.height - up - down) / 2 + up); } }
     pen.globalCompositeOperation = 'source-over'; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, stencil); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, lines); gl.generateMipmap(gl.TEXTURE_2D); box = none ? [-9, -9, 1, 1] : [(ox - pad) * k, (oy - pad) * k, w * k, h * k];
     // name, switch and menu button as a stencil too, one above the other, with a soft halo: the wind blows through between the letters, and they stay easy to read
@@ -227,7 +227,7 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
       for (let j = 0; j < POINTS; j++, i += 8) {
         const u = j / (POINTS - 1), t = b.t - u * b.long, m = (t - .75 * b.way) * b.round / 100 + b.q;          // m: where on the thread, in 100 px. The waves in it move on a little slower than the thread itself
         const v = b.v + b.sway * (Math.sin(m * 1.7) + .4 * Math.sin(m * 3.1 + b.q)); way(b.f, v, t, o); const x = o[0], y = o[1], c = ramp(-1, 5, apart(x, y)), X = ox + s * x, Y = oy + s * y, g = blows(X), e = 1.5 + 2.5 * g;
-        data[i] = X + e * Math.sin(m * 2.3 + b.q * 1.7); data[i + 1] = Y + e * Math.sin(m * 2. + b.q * 2.9); data[i + 2] = power * c * (b.f ? .34 + .90 * Math.min(1.1, g) : (.44 + .82 * Math.min(1.1, g)) * Math.min(1, (o[2] / 64) ** .55)); data[i + 3] = b.wide * Math.min(b.f ? 60 : 90, o[2]) * s * (.35 + .65 * Math.sin(Math.PI * Math.min(1, u * 1.05 + .02) ** .75)); data[i + 4] = m; data[i + 5] = b.n;
+        data[i] = X + e * Math.sin(m * 2.3 + b.q * 1.7); data[i + 1] = Y + e * Math.sin(m * 2. + b.q * 2.9); data[i + 2] = power * c * (b.f ? .34 + .90 * Math.min(1.1, g) : (.44 + .82 * Math.min(1.1, g)) * Math.min(1, (o[2] / (kind === 'wide' ? 42 : 64)) ** .55)); data[i + 3] = b.wide * Math.min(b.f ? 60 : 90, o[2]) * s * (.35 + .65 * Math.sin(Math.PI * Math.min(1, u * 1.05 + .02) ** .75)); data[i + 4] = m; data[i + 5] = b.n;
       }
       for (let j = 1, p = i - POINTS * 8 + 8; j < POINTS - 1; j++, p += 8) { const x = data[p + 8] - data[p - 8], y = data[p + 9] - data[p - 7], l = x * x + y * y; curved[j] = l > .01 ? clamp(4 * ((data[p + 9] + data[p - 7] - 2 * data[p + 1]) * x - (data[p + 8] + data[p - 8] - 2 * data[p]) * y) / (l * Math.sqrt(l)), -.2, .2) : 0; } curved[0] = curved[1]; curved[POINTS - 1] = curved[POINTS - 2];
       for (let n = 0; n < 2; n++) for (let j = 1, c = curved[0]; j < POINTS - 1; j++) { const v = curved[j]; curved[j] = (c + 2 * v + curved[j + 1]) / 4; c = v; } for (let j = 0, p = i - POINTS * 8; j < POINTS; j++, p += 8) data[p + 6] = curved[j];
@@ -253,7 +253,7 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
   }
   function fly(l, h) {
     const a = ask(l.x, l.y), g = blows(ox + s * l.x), v = Math.hypot(a.x, a.y), m = l.m, c = l.i * 31; let ux = 0, uy = 0;
-    const far = 1 - ramp(-.05, .08, a.s / A), pace = BREEZE.carry * (.42 + 1.25 * g) * (1 - .6 * l.calm) * (112 - 46 * ramp(.75, 1.05, a.s / A)) * (Math.max(v, 1) / 60) ** .55; if (v > .5) { ux = a.y / v * pace * (1 - far); uy = -a.x / v * pace * (1 - far); const e = clamp((l.band - a.s) / Math.max(v, 14), -26, 26) * 1.3 * (1 - far); ux += a.x / v * e; uy += a.y / v * e; }
+    const far = 1 - ramp(-.05, .08, a.s / A), pace = BREEZE.carry * (.42 + 1.25 * g) * (1 - .6 * l.calm) * (112 - 46 * ramp(.75, 1.05, a.s / A)) * (Math.max(v, 1) / (kind === 'wide' ? 105 : 60)) ** .55; if (v > .5) { ux = a.y / v * pace * (1 - far); uy = -a.x / v * pace * (1 - far); const e = clamp((l.band - a.s) / Math.max(v, 14), -26, 26) * 1.3 * (1 - far); ux += a.x / v * e; uy += a.y / v * e; }
     if (far > 0) { const x = clamp(l.x, edge.x0 + 70, edge.x1 - 70), gx = x - l.x, gy = (edge.up(x) + edge.low(x)) / 2 - l.y, d = Math.hypot(gx, gy) || 1, b = 150 + 130 * g, curl = .9 * Math.sin(T * 2.1 + c); ux += far * b * (gx / d - gy / d * curl); uy += far * b * (gy / d + gx / d * curl); }          // carried away from the wind: it is blown back in curls
     const n = 10 + 26 * g; ux += n * wander(T * .8, c + 11); uy += n * .7 * wander(T * .9, c + 12);
     const free = 16; if (a.d < free) { const e = (free - a.d) * 9; ux += a.dx * e; uy += a.dy * e; } const roof = (18 - oy) / s; if (l.y < roof) uy += (roof - l.y) * 9;          // never over a word, never out of the window
@@ -262,7 +262,7 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
     const wx = ux - l.vx, wy = uy - l.vy, wz = -l.vz, p = (wx * m[6] - wy * m[7] + wz * m[8]) * 3.4, r = 2.1; l.vx += (p * m[6] + r * wx) * h; l.vy += (-p * m[7] + r * wy) * h; l.vz += (p * m[8] * .5 + r * wz + (13 * wander(T * .33, c + 13) - l.z) * 5) * h; l.x += l.vx * h; l.y += l.vy * h; l.z += l.vz * h; swing(l, wx + ux * .25, -(wy + uy * .25), g, h);
     // now and then it turns over, mostly in a gust; and now and then it changes over into another part of the wind
     l.flip -= h * (.25 + 1.6 * g); if (l.flip < 0) { l.flip = any(5, 13); const b = any(0, TAU), k = any(6, 8.5); l.ax += k * Math.cos(b); l.ay += k * Math.sin(b); }
-    l.dull = v < 20 && a.s > A ? l.dull + h : Math.max(0, l.dull - 3 * h); if (l.dull > 1.6) { l.dull = 0; l.next = any(14, 32); l.band = l.goal = l.goal > C ? A + 900 : l.goal > B ? any(A + 500, B - 500) : any(B + 800, C - 250); }          // it has come into a corner where the air stands still: out of it
+    l.dull = v < 20 && a.s > A ? l.dull + h : Math.max(0, l.dull - 3 * h); if (l.dull > 1.6) { l.dull = 0; l.next = any(14, 32); l.band = l.goal = l.goal > C ? A + 900 : l.goal > B ? any(A + 500, B - 500) : any(B + 800, C - 250); if (kind === 'wide' && a.s > C - 150) l.vx += l.x < 388 ? -95 : 95; }          // it has come into a corner where the air stands still: out of it. From the narrow gap between Curriculum Vitae and Home a breath of wind pushes it out sideways
     l.next -= h; if (l.next < 0) { l.next = any(14, 32); const e = any(); l.goal = e < .12 ? A * .93 : e < .52 ? any(A + 350, B - 350) : e < .84 ? any(B + 700, C - 250) : 6500; } l.band += clamp(l.goal - l.band, -420 * h, 420 * h);
   }
 
