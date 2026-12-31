@@ -3,11 +3,12 @@
    every section sets its own, in
    /homepage_style.css, /CurriculumVitae/cv_style.css,
    /resources/green_theme.css (resources and projects), /ttdil/ttdil_style.css,
-   /blog/library.css (the bookcase) and /blog/blog_style.css (the posts)
+   /blog/library.css (the bookcase) and /blog/blog_style.css (the posts), /AdelinaMazilu/AdelinaMazilu_style.css
 
    The navbar is not here: every section has its own, in
    /homepage_navbar.css, /projects/projects_navbar.css, /CurriculumVitae/cv_navbar.css,
-   /resources/resources_navbar.css, /blog/blog_navbar.css, /ttdil/ttdil_navbar.css
+   /resources/resources_navbar.css, /blog/blog_navbar.css, /ttdil/ttdil_navbar.css,
+   /AdelinaMazilu/AdelinaMazilu_navbar.css
 ── */
 
 /* ── TEXT COLOR ── */

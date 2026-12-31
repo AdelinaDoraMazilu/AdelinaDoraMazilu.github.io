@@ -1,0 +1,71 @@
+/* ── ADELINA MAZILU ── the page behind the name in the navbar.
+   Its navbar has a file of its own: /AdelinaMazilu/AdelinaMazilu_navbar.css */
+
+/* ── COLORS ── by night */
+:root {
+  --bg:                    #0a1610;
+  --footer-color:          #5f8a72;
+  --page-text:             #e3f5ea;
+}
+
+/* by day */
+[data-theme="light"] {
+  --bg:                    #e4f2dc;
+  --footer-color:          #55705f;
+  --page-text:             #143c14;
+}
+
+body { margin: 0; }
+
+/* ── THE OPEN PAGE ── on the other pages the oval of the open page is lit. The name has no oval in the drawing, so here it gets one:
+   the outline of the oval of "Things to do in life", with the line and the light of the navbar (their colors are in /AdelinaMazilu/AdelinaMazilu_navbar.css).
+   It hangs on the name and grows with it. --beside, --above: how far it goes beyond the name */
+.site-nav .nav-brand {
+  --beside:                min(.95em, 20px);          /* not more than 20px: the name stands 24px from the edge of the window */
+  --above:                 .5em;
+}
+/* where the name stands in the corner there is less room (the same windows as in the navbar) */
+@media (max-width: 1200px), (max-width: 1350px) and (min-height: 850px), (max-width: 1490px) and (min-height: 980px) {
+  .site-nav .nav-brand { --beside: .65em; --above: .24em; }
+}
+@media (max-width: 680px), (max-height: 530px) {
+  .site-nav .nav-brand { --beside: min(.85em, 4vw); --above: .36em; }
+}
+.nav-brand::before,
+.nav-brand::after {
+  content: "";
+  position: absolute;
+  z-index: -1;                 /* behind the letters */
+  inset: calc(-1 * var(--above)) calc(-1 * var(--beside));
+  translate: 0 .07em;          /* the letters stand a little low in their line */
+  -webkit-mask: var(--shape) center / 100% 100% no-repeat;
+  mask: var(--shape) center / 100% 100% no-repeat;
+}
+.nav-brand::before {           /* the light inside */
+  background: radial-gradient(closest-side, var(--nav-open-in), var(--nav-open-out));
+  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='150 41.8 157 26.9' preserveAspectRatio='none'%3E%3Cpath  d='M192.22 43.08c-7.2 .1-14.4 .26-21.55 1.42-7.16 1.19-14.23 3.4-17.47 7.09-1.65 1.91-2.3 4.21-.97 6.09 1.22 1.77 4.13 3.16 7.2 4.21 6.39 2.21 13.46 3.02 20.58 3.65 28.25 2.53 57.72 2.3 85.74 .95 7.03-.32 13.99-.72 21.46-1.86 7.48-1.14 15.45-3.02 17.67-6.51 2.22-3.48-1.33-8.6-6.83-11.22-5.5-2.65-12.94-2.84-20.34-3-29.02-.68-57.12-1.19-85.49-.82z'/%3E%3C/svg%3E");
+}
+.nav-brand::after {            /* the line around it */
+  background: var(--nav-line);
+  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='150 41.8 157 26.9' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.6' vector-effect='non-scaling-stroke' d='M192.22 43.08c-7.2 .1-14.4 .26-21.55 1.42-7.16 1.19-14.23 3.4-17.47 7.09-1.65 1.91-2.3 4.21-.97 6.09 1.22 1.77 4.13 3.16 7.2 4.21 6.39 2.21 13.46 3.02 20.58 3.65 28.25 2.53 57.72 2.3 85.74 .95 7.03-.32 13.99-.72 21.46-1.86 7.48-1.14 15.45-3.02 17.67-6.51 2.22-3.48-1.33-8.6-6.83-11.22-5.5-2.65-12.94-2.84-20.34-3-29.02-.68-57.12-1.19-85.49-.82z'/%3E%3C/svg%3E");
+}
+
+/* the text in the middle of what the navbar leaves free */
+.name-page {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--nav-height));
+  min-height: calc(100svh - var(--nav-height));         /* phones: without the part that the address bar covers */
+  padding: 1.5rem 1.5rem 3.5rem;
+  text-align: center;
+}
+.name-page h1 {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: var(--page-text);
+}

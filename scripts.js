@@ -2,6 +2,7 @@
 // Every section has its own navbar (links in a .js file, design in a .css file):
 //   /homepage_navbar   /projects/projects_navbar     /CurriculumVitae/cv_navbar
 //   /blog/blog_navbar  /resources/resources_navbar   /ttdil/ttdil_navbar
+//   /AdelinaMazilu/AdelinaMazilu_navbar (the page behind the name "Adelina Mazilu")
 // This file only has what they all do: highlighting the open page, the phone menu
 // and the light/dark switch. A navbar may leave any of these parts out.
 
