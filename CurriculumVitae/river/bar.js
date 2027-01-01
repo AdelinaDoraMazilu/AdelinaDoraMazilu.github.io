@@ -14,12 +14,13 @@ const SWELL = (() => { let n = 42; const dice = () => (n = (n * 16807) % 2147483
 
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform vec2 uSize; uniform vec4 uBar, uDip; uniform vec3 uBead[9]; uniform vec4 uLeaf[3]; uniform vec3 uFloat[3], uLean[3]; uniform vec3 uPool; uniform float uTime, uNight;           // uNight: 0 in the light of the sun, 1 in the light of the moon
+uniform vec2 uSize; uniform vec4 uBar, uDip; uniform float uRound; uniform vec3 uBead[9]; uniform vec4 uLeaf[3]; uniform vec3 uFloat[3], uLean[3]; uniform vec3 uPool; uniform float uTime, uNight;           // uNight: 0 in the light of the sun, 1 in the light of the moon
 // where the water begins and ends above and below x. Both edges are a little uneven, as water lies on glass; in the middle it reaches further down than at the sides
 vec2 edges(float x) { float u = x - uSize.x * .5, t = min(abs(x - uDip.x) / uDip.y, 1.);
   return vec2(uBar.y + 4. - sin(u * .0121 + 1.3) * 1.5 - sin(u * .0293 + .4) * .8 - sin(u * .0049 + 2.) * 1.7, uBar.w - 4. + sin(u * .0103 + 4.) * 1.6 + sin(u * .0247 + 2.2) * .9 + sin(u * .0057) * 1.6 - uDip.z * (.5 - .5 * cos(3.1416 * t))); }
-// how far inside the water (minus: outside). Its ends are round
-float inside(vec2 p) { vec2 e = edges(p.x); float r = (e.y - e.x) * .5; vec2 q = vec2(max(abs(p.x - (uBar.x + uBar.z) * .5) - (uBar.z - uBar.x) * .5 + r, 0.), p.y - (e.x + e.y) * .5); return r - length(q); }
+// how far inside the water (minus: outside). The ends of a low pool are round; a high one (the menu on phones) has round corners (uRound), and its long sides are a little uneven, too
+float inside(vec2 p) { vec2 e = edges(p.x), mid = vec2(uBar.x + uBar.z, e.x + e.y) * .5; float hh = (e.y - e.x) * .5, r = min(hh, uRound), w = p.x < mid.x ? 1.3 : 4.1;
+  w = smoothstep(0., 80., hh - uRound) * (sin(p.y * .0127 + w) * 1.5 + sin(p.y * .0271 + w * 2.) * .9); vec2 q = abs(p - mid) - vec2((uBar.z - uBar.x) * .5 + w, hh) + r; return r - length(max(q, 0.)) - min(max(q.x, q.y), 0.); }
 `;
 const QUAD = `#version 300 es
 in vec2 a; void main() { gl_Position = vec4(a * 2. - 1., 0., 1.); }`;
@@ -27,7 +28,8 @@ in vec2 a; void main() { gl_Position = vec4(a * 2. - 1., 0., 1.); }`;
 /** the same as edges() and inside() above, for the scripts */
 export function edges({ size, bar: [, y0, , y1], dip: [mid, wide, lift] }, x) { const u = x - size[0] / 2, s = Math.sin, t = Math.min(Math.abs(x - mid) / wide, 1);
   return [y0 + 4 - s(u * .0121 + 1.3) * 1.5 - s(u * .0293 + .4) * .8 - s(u * .0049 + 2) * 1.7, y1 - 4 + s(u * .0103 + 4) * 1.6 + s(u * .0247 + 2.2) * .9 + s(u * .0057) * 1.6 - lift * (.5 - .5 * Math.cos(Math.PI * t))]; }
-export function inside(s, x, y) { const [up, low] = edges(s, x), r = (low - up) / 2, [x0, , x1] = s.bar; return r - Math.hypot(Math.max(Math.abs(x - (x0 + x1) / 2) - (x1 - x0) / 2 + r, 0), y - (up + low) / 2); }
+export function inside(s, x, y) { const [up, low] = edges(s, x), hh = (low - up) / 2, r = Math.min(hh, s.round), [x0, , x1] = s.bar, mid = (x0 + x1) / 2, t = Math.min(1, Math.max(0, (hh - s.round) / 80)), c = x < mid ? 1.3 : 4.1, w = t * t * (3 - 2 * t) * (Math.sin(y * .0127 + c) * 1.5 + Math.sin(y * .0271 + c * 2) * .9);
+  const a = Math.abs(x - mid) - (x1 - x0) / 2 - w + r, b = Math.abs(y - (up + low) / 2) - hh + r; return r - Math.hypot(Math.max(a, 0), Math.max(b, 0)) - Math.min(Math.max(a, b), 0); }
 
 // ── the surface ──
 // Every set of rings is a formula: they start at the rim of the leaf and run outwards, the first ones are the finest,
@@ -147,7 +149,7 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, uSize.y * uDpr - gl_FragCoord.y) / uDpr; small = max(log2(float(textureSize(uScene, 0).x) / (uMap.z * uDpr)), 0.);
   // the outline moves with the water: it swells where a wave arrives and sinks back behind it
   vec4 s2 = read(uShape2, vec2(p.x, uSize.y - p.y) / uSize), move = surface(p); float b0 = s2.x; vec2 q0 = p;
-  if (b0 < 30. && b0 > -20.) { vec2 e = edges(p.x); float hh = (e.y - e.x) * .5; vec2 to = p - vec2(clamp(p.x, uBar.x + hh, uBar.z - hh), (e.x + e.y) * .5); to /= max(length(to), 1e-3);
+  if (b0 < 30. && b0 > -20.) { vec2 e = edges(p.x); float hh = min((e.y - e.x) * .5, uRound); vec2 to = p - clamp(p, vec2(uBar.x, e.x) + hh, vec2(uBar.z, e.y) - hh); to /= max(length(to), 1e-3);
     q0 -= to * clamp(surface(p + to * (b0 - 11.)).z * .34, -2.2, 2.2) * (1. - smoothstep(8., 30., b0)) * (1. - smoothstep(6., 20., -b0)); }
   vec2 uv = vec2(q0.x, uSize.y - q0.y) / uSize; if (b0 < 30.) s2 = read(uShape2, uv);
   vec4 s1 = b0 > 32. && s2.w < -2. ? vec4(0., 0., 17., b0) : read(uShape, uv);          // far from every edge the pool is flat
@@ -164,7 +166,7 @@ void main() {
     w = scene(p + k); if (leaf || length(s1.xy) > .02) { w.r = scene(p + t0.xy / -t0.z * deep).r; w.b = scene(p + t2.xy / -t2.z * deep).b; }
     // light that the waves and the rounded edge gather on the ground: bright lines, brightest away from the sun
     float lens = surface(p + k + uSun.xy * 15.).w * 9., rim = dot(normalize(s1.xy + 1e-5), uSun.xy);
-    float gather = min(1. / max(1. + lens * LENS, .27) - 1., 1.5) * bay, glow = max(s2.y, smoothstep(1., 7., b) * (1. - smoothstep(8., 30., b)) * smoothstep(-.1, .9, rim));
+    float gather = min(1. / max(1. + lens * LENS, .27) - 1., 1.5) * bay, glow = max(s2.y, smoothstep(1., 7., b) * (1. - smoothstep(8., uRound < 999. ? 20. : 30., b)) * smoothstep(-.1, .9, rim));          // (on the long sides of a high pool it has to end before the water is flat)
     float l = dot(w, vec3(.25, .65, .10)); w = w / (1. + uCalm * l) * (1. + gather * .55); w = mix(w, w * vec3(.62, 1.02, 1.08) + mix(vec3(.002, .040, .054), vec3(.0006, .0075, .024), uNight) * (1. + gather * .8), .72); w += glow * mix(vec3(.30, .56, .58), vec3(.045, .20, .44), uNight) * (.42 + w * 1.6);
     float on; // the drop under the open page: a clear, bright blue. At night it glows, and lights the water around it
     float q = s2.w; on = smoothstep(-1., 2., q) * step(0., b); w += uNight * vec3(.004, .070, .23) * exp(min(q, 0.) / 13.) * (1. - on) * smoothstep(0., 8., b); if (on > 0.) { float low = smoothstep(uOpen.y, uOpen.w, p.y); vec3 blue = mix(mix(vec3(.012, .175, .52), vec3(.020, .42, .80), low * low), mix(vec3(.004, .085, .40), vec3(.010, .32, .92), low * low), uNight); blue += mix(vec3(.12, .46, .50), vec3(.05, .40, .75), uNight) * smoothstep(1., 7., q) * (1. - smoothstep(5., 21., q)) * smoothstep(-.1, .8, rim); w = mix(w, blue + w * .45 + max(gather, 0.) * vec3(.03, .10, .12), on * .84); }
@@ -213,8 +215,8 @@ export function bar(gl, leaves, form) {
   const empty = texture(gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, 1, 1), skies = []; let picture = empty;
   const grains = target(256, 256); gl.viewport(0, 0, 256, 256); paint(P.grains, {}, {}); for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) { gl.bindTexture(gl.TEXTURE_2D, grains.t[0]); gl.texParameteri(gl.TEXTURE_2D, side, gl.REPEAT); }
   const sky = night => { if (skies[night]) return skies[night]; const k = target(256, 256); gl.viewport(0, 0, 256, 256); paint(P.sky, {}, { uNight: night }); return skies[night] = k.t[0]; };
-  // state s: size [w,h] of the strip, bar [x0,y0,x1,y1] around the pool, dip [middle, how wide, how much less deep at its sides], open [x0,y0,x1,y1] and loop [[x,y]...] of the open page, place [x,y,w,h] and fine of the picture of the drawing, beads [[x,y,r]...], time, and for each leaf: leaf [x,y,turned,size], float [1 on the water..0 in the air, height, 1 if it is drawn here], lean [slope x, slope y, which leaf]; night: 0 or 1
-  const num = (s, more) => ({ uSize: s.size, uBar: s.bar, uDip: s.dip, uOpen: s.open, uBead: s.beads, uLeaf: s.leaf, uFloat: s.float, uLean: s.lean, uTime: s.time, uSun: LAMP[s.night], uNight: s.night, ...more }); let shape = null, top = null;
+  // state s: size [w,h] of the strip, bar [x0,y0,x1,y1] around the pool, dip [middle, how wide, how much less deep at its sides], round: the largest radius of its corners, open [x0,y0,x1,y1] and loop [[x,y]...] of the open page, place [x,y,w,h] and fine of the picture of the drawing, beads [[x,y,r]...], time, and for each leaf: leaf [x,y,turned,size], float [1 on the water..0 in the air, height, 1 if it is drawn here], lean [slope x, slope y, which leaf]; night: 0 or 1
+  const num = (s, more) => ({ uSize: s.size, uBar: s.bar, uDip: s.dip, uRound: s.round, uOpen: s.open, uBead: s.beads, uLeaf: s.leaf, uFloat: s.float, uLean: s.lean, uTime: s.time, uSun: LAMP[s.night], uNight: s.night, ...more }); let shape = null, top = null;
   return {
     texture, LOOP,
     /** a new picture of the drawing (a canvas; see cv_script.js), or nothing */

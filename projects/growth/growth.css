@@ -79,7 +79,8 @@ html {
 [data-theme="light"] .green-theme { --bg: #22150d; }
 .green-theme,
 .growth,
-.nav-behind { background: var(--bg) var(--first) calc(var(--grown, 0) * -1 * var(--strip-way)) 0 / var(--strip-long) var(--strip-high) no-repeat; }
+.nav-behind,
+.nav-mobile-menu { background: var(--bg) var(--first) calc(var(--grown, 0) * -1 * var(--strip-way)) 0 / var(--strip-long) var(--strip-high) no-repeat; }
 
 /* ── THE LAYERS ── */
 .growth {
@@ -91,14 +92,16 @@ html {
 }
 .nav-behind { overflow: hidden; }                              /* behind the navbar lies the same picture once more: what scrolls up disappears behind it */
 .growth i,
-.nav-behind i {
+.nav-behind i,
+.nav-mobile-menu i {
   position: absolute;
   left: 0;
   background-repeat: no-repeat;
   will-change: transform;
 }
 .growth .growth-near,
-.nav-behind .growth-near {
+.nav-behind .growth-near,
+.nav-mobile-menu .growth-near {
   top: 0;
   width: var(--strip-long);
   height: var(--strip-high);
@@ -120,9 +123,24 @@ html {
   transform: translate3d(calc(var(--grown, 0) * -.2 * var(--strip-way)), 0, 0);
 }
 
-/* the phone menu opens in the forest */
-.nav-mobile-menu { background: #070c17 var(--forest) 70% 0 / auto 128% no-repeat; }
-[data-theme="light"] .nav-mobile-menu { background: #7d8f4a var(--forest) 30% 0 / cover no-repeat; }
+/* the phone menu opens in the forest. There the ground lies deeper than on the page: it begins where the drawing ends (--menu-from, --menu-high: projects_navbar.css),
+   and so does the dark undergrowth of the forest, so that all lines of the drawing stand in front of the bright part.
+   On the strip the ground lies half way down beside the nut, and the further the strip has glided, the lower it lies at the left edge of the window (.062) */
+.nav-mobile-menu {
+  --ground:       calc(var(--menu-from) + var(--menu-high) + 4px);
+  --forest-low:   calc(var(--ground) * 1.7);
+  --forest-high:  max(var(--forest-low), calc((100vw + var(--strip-way) * .2) / 2.5));
+}
+.nav-mobile-menu .growth-near { top: max(0px, calc(var(--ground) - var(--strip-high) * .50 - var(--strip-way) * .062 * var(--grown, 0))); }
+/* some mist between the plants and the drawing: the larger the plant, the more of it. By day it is bright */
+.nav-mobile-menu::after {
+  --mist: 4, 10, 22;
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(var(--mist), calc(.5 * var(--grown, 0))) calc(var(--ground) - 50px), rgba(var(--mist), 0) calc(var(--ground) + 4px));
+}
+[data-theme="light"] .nav-mobile-menu::after { --mist: 226, 238, 180; }
 
 /* ── THE CARDS ── by day their glass is a little denser and greener than on Resources: behind it lies dark earth, not a bright leaf */
 [data-theme="light"] {

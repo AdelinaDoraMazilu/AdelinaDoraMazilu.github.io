@@ -2,7 +2,7 @@
 // Only for the library and all blog posts.
 // Its design is in /blog/blog_navbar.css
 // What it does (highlighting the open page, phone menu, light/dark switch) is in /scripts.js,
-// which finds the parts by these names, so keep them: site-nav, nav-brand, nav-mobile-links,
+// which finds the parts by these names, so keep them: site-nav, nav-brand,
 // navHamburger, navMobileMenu, theme-toggle-cb, theme-track
 {
   // the pages, in this order. Every one has its own oval in the drawing
@@ -34,15 +34,30 @@
   };
   // OVALS: END
 
+  // The same for the menu on phones: there the drawing is turned by a quarter, as I drew it, and Home and Curriculum Vitae stand side by side. TALL_BOX: where the whole drawing lies
+  // UPRIGHT: BEGIN (made by homepage_forest_source/navbar_page.py)
+  const TALL_BOX = [68, 32, 1392, 2040], TALL = {
+    'Resources':            { box: [515.7, 48, 499.6, 208], inside: 'M745 49c-49 2-96 12-146 26-25 7-51 15-66 33-16 18-21 46-15 68 12 44 69 61 120 71 51 9 97 11 144 7 49-5 99-16 148-31 23-8 47-17 63-35 17-18 26-44 21-66-6-24-28-43-51-53-23-10-47-11-72-13-48-4-98-10-146-7z' },
+    'Projects':             { box: [546.7, 444.3, 435.1, 191.5], inside: 'M748 445c-43 2-87 7-130 21-22 7-44 15-57 32-13 17-17 41-12 61 10 39 59 59 104 68 44 10 85 10 127 8 43-2 87-6 131-19 22-7 43-16 57-32 6-9 11-19 13-30 2-10 1-21-2-30-13-40-60-60-105-70-43-10-84-11-126-9z' },
+    'Curriculum Vitae':     { box: [662.2, 959.4, 671, 193.4], inside: 'M998 960c-63 2-125 9-186 16-31 3-62 6-91 20-30 15-59 41-59 67 0 26 29 52 58 65 30 13 61 13 93 14 61 3 122 9 184 11 63 1 126-3 187-12 30-4 60-10 91-21 15-6 31-13 42-25 10-11 17-25 16-39-1-27-30-50-60-64-30-14-60-19-90-23-61-7-124-11-185-9z' },
+    'Home':                 { box: [197.4, 962.6, 341, 186.8], inside: 'M302 963c-37 4-78 18-95 48-17 30-11 75 13 100 24 26 66 31 103 34 37 4 69 6 106 3 37-4 79-14 98-42 10-14 14-34 10-51-3-18-14-34-27-45-28-24-67-30-104-37-35-6-68-13-104-10z' },
+    'Things to do in life': { box: [405.4, 1475.6, 716.5, 194.2], inside: 'M594 1476c-33 1-67 1-101 11-33 9-67 27-81 55-7 15-9 33-3 48 5 14 18 27 32 36 28 19 61 25 94 29 133 18 269 18 401 8 33-3 66-6 101-15 34-8 70-22 81-50 11-28-4-70-29-91-25-21-59-23-93-24-136-6-269-9-402-7z' },
+    'Blog':                 { box: [589.9, 1861.2, 347.9, 197.2], inside: 'M715 1862c-38 2-82 9-106 34-12 13-19 31-19 49 0 17 7 35 19 49 23 28 64 39 101 48 36 10 70 18 108 16 38-1 82-13 103-41 22-28 22-73 2-101-21-29-64-40-101-47-37-7-70-9-107-7z' },
+  };
+  // UPRIGHT: END
+
   // day or night, as it was chosen last time: known before the first picture is fetched
   try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
 
+  // a link, and behind it its oval. Its place in the wide drawing: --x, --y, --w, --h; in the upright one: --left, --top, --wide, --high. blog_navbar.css shows one of the two
+  const oval = (kind, { box: [x, y, w, h], inside }) => `<svg class="nav-oval ${kind}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${inside}"/></svg>`;
   const link = name => {
-    const { box: [x, y, w, h], inside } = OVALS[name];
+    const [x, y, w, h] = OVALS[name].box, [X, Y, W, H] = TALL[name].box, [x0, y0, wide, high] = TALL_BOX, part = v => (v * 100).toFixed(2) + '%';
     return `
-        <li style="--x:${x};--y:${y};--w:${w};--h:${h}">
+        <li style="--x:${x};--y:${y};--w:${w};--h:${h};--left:${part((X - x0) / wide)};--top:${part((Y - y0) / high)};--wide:${part(W / wide)};--high:${part(H / high)}">
           <a href="${PAGES[name]}">${name}</a>
-          <svg class="nav-oval" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${inside}"/></svg>
+          ${oval('wide', OVALS[name])}
+          ${oval('tall', TALL[name])}
         </li>`;
   };
 
@@ -56,7 +71,7 @@
       <ul>${Object.keys(PAGES).map(link).join('')}
       </ul>
     </div>
-    <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+    <button class="nav-hamburger" id="navHamburger" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
     <label class="theme-toggle" title="Toggle light/dark mode">
@@ -67,11 +82,7 @@
     </label>
   </nav>
 
-  <div class="nav-mobile-menu" id="navMobileMenu">
-    <div class="nav-mobile-links">${Object.entries(PAGES).map(([name, page]) => `
-      <a href="${page}">${name}</a>`).join('')}
-    </div>
-  </div>
+  <div class="nav-mobile-menu" id="navMobileMenu" aria-hidden="true"><i class="nav-night"></i><i class="nav-day"></i></div>
 `);
 
   // Pages that are too short to scroll have no scroll bar. The room that it takes on all others stays free there too (--scroll-bar), so that the navbar lies in exactly the same place on every page.
@@ -82,12 +93,13 @@
   const room = () => page.style.setProperty('--scroll-bar', innerWidth - page.clientWidth > 2 ? '0px' : 100 - probe.firstChild.firstChild.getBoundingClientRect().width + 'px');
   document.querySelector('.site-nav').append(probe); room(); new ResizeObserver(room).observe(probe);
 
-  // once the page is there, the other pictures are fetched, too: the ones for the other light, and on phones the planks of the menu, so that they are there at the first tap
-  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => {
-    document.querySelector('.site-nav').classList.add('ready');
-    if (!matchMedia('(max-width: 680px), (max-height: 480px) and (max-width: 1024px)').matches) return;
-    const first = document.querySelector('.nav-mobile-links a');
-    const file = getComputedStyle(first, '::before').backgroundImage.match(/url\("([^"]+)"/);
-    if (file) new Image().src = file[1];
-  })));
+  // The menu on phones: the button (/scripts.js) opens it, and then the drawing stands on the trunk, in front of the page. Meanwhile the page behind it does not scroll.
+  // The Esc key closes it too, and it is closed again when somebody comes back to this page
+  const button = document.getElementById('navHamburger'), isOpen = () => button.classList.contains('open'), close = () => { if (isOpen()) button.click(); };
+  new MutationObserver(() => { button.setAttribute('aria-expanded', isOpen()); page.classList.add('menu-used'); page.classList.toggle('menu-open', isOpen()); }).observe(button, { attributeFilter: ['class'] });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('pageshow', e => { if (e.persisted) close(); });
+
+  // once the page is there, the other pictures are fetched, too: the ones for the other light, and on phones the trunk of the menu, so that it is there at the first tap (ready: blog_navbar.css)
+  addEventListener('load', () => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('.site-nav').classList.add('ready'))));
 }

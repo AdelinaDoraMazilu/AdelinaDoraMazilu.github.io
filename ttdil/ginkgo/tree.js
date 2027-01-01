@@ -42,9 +42,9 @@
  * every load and in every worker, for the same labels.
  */
 
-import { rng, fbm1 } from './ink.js?v=3';
-import { RAD, lerp, clamp01, smoothstep, pchip, tube, along } from './geom.js?v=3';
-import { growRoots } from './roots.js?v=3';
+import { rng, fbm1 } from './ink.js?v=4';
+import { RAD, lerp, clamp01, smoothstep, pchip, tube, along } from './geom.js?v=4';
+import { growRoots } from './roots.js?v=4';
 
 const SEED = 0x91c0b;                        // the tree (any number: another, equally fixed, one)
 

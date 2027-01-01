@@ -6,7 +6,7 @@
 // Inside the drawing the wind was worked out beforehand (homepage_forest_source/breeze.py). It never blows over the words.
 // There are three kinds of it: 'wide', the drawing as on computers; 'bar', the closed bar on phones, where it blows through menu button, name and switch, without leaves; and 'tall', the open menu on phones, where the
 // drawing stands upright (on phones that lie on their side the menu shows the wide one).
-// x, y: px of the drawing at its full size (wide: 805 x 104, tall: 345 x 511), from its upper left corner; X, Y: px of the window. Times are seconds.
+// x, y: px of the drawing at its full size (wide: 805 x 104, tall: 348 x 510), from its upper left corner; X, Y: px of the window. Times are seconds.
 import { gust } from './wind.js?v=1';
 import { circuit, gently, stand, bar } from './stream.js?v=1';
 
@@ -22,11 +22,11 @@ export const BREEZE = {
   float: [6, 4, 1.3],   // how far name and switch float sideways, up and down, and how much they turn (degrees)
 };
 
-const HERE = '/homepage_forest/', V = '?v=2', TAU = Math.PI * 2, POINTS = 30, FINE = 64, EACH = 12, MOTES = { wide: 46, tall: 36, bar: 10 }, BELOW = 30, ROOM = 190;          // POINTS: that are worked out for a thread, FINE: that are drawn; EACH: threads in a bundle (the first is a soft veil); BELOW: how far the wind reaches below the navbar; ROOM: the little canvas of a leaf that is carried over the page
+const HERE = '/homepage_forest/', V = '?v=3', UP = 348, TAU = Math.PI * 2, POINTS = 30, FINE = 64, EACH = 12, MOTES = { wide: 46, tall: 36, bar: 10 }, BELOW = 30, ROOM = 190;          // POINTS: that are worked out for a thread, FINE: that are drawn; EACH: threads in a bundle (the first is a soft veil); BELOW: how far the wind reaches below the navbar; ROOM: the little canvas of a leaf that is carried over the page; UP: how wide the upright drawing is
 const get = async n => { const r = await fetch(HERE + n + V); if (!r.ok) throw Error(n); return r; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ramp = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const SHARE = { wide: [.58, .19, .14, .045, .045], tall: [.48, .24, .18, .05, .05], bar: [1] };          // how many of the threads blow in each family of lines of flow (see below)
-const NEST = { wide: [[168, 24, 3300], [300, 48, 4700], [600, 90, 3300]], tall: [[36, 190, 3300], [214, 262, 6500], [305, 345, 3300]] };          // where the leaves begin: x, y, and in which part of the wind
+const NEST = { wide: [[168, 24, 3300], [300, 48, 4700], [600, 90, 3300]], tall: [[78, 122, 3300], [165, 205, 6900], [292, 332, 4700]] };          // where the leaves begin: x, y, and in which part of the wind
 const chance = n => { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n = Math.imul(n ^ n >>> 13, 0xc2b2ae35); return ((n ^ n >>> 16) >>> 0) / 4294967296; };       // a number from 0 to 1 for every whole number
 const wander = (t, k) => { const i = Math.floor(t), f = t - i, a = chance(i + k * 7919), b = chance(i + 1 + k * 7919); return (a + (b - a) * f * f * (3 - 2 * f)) * 2 - 1; };       // wavers slowly between -1 and 1
 
@@ -155,14 +155,14 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
   const lines = document.createElement('canvas'), pen = lines.getContext('2d', { alpha: false }), signs = document.createElement('canvas'), quill = signs.getContext('2d'), HALO = 14;
   // where one kind of wind lies: r: the box of the drawing in the window, high: how high the canvas is, edge: how far the wind reaches
   function place(now) {
-    const phone = PHONE.matches, r = wind.getBoundingClientRect(), W = document.documentElement.clientWidth, open = phone && now !== 'bar', p = { now, r, W, open, ox: 0, oy: 0, s: 1 }; if (now !== 'bar') { p.ox = r.left; p.oy = r.top - nav.getBoundingClientRect().top; p.s = r.width / (now === 'tall' ? 344.95 : 805) || 1; }
+    const phone = PHONE.matches, r = wind.getBoundingClientRect(), W = document.documentElement.clientWidth, open = phone && now !== 'bar', p = { now, r, W, open, ox: 0, oy: 0, s: 1 }; if (now !== 'bar') { p.ox = r.left; p.oy = r.top - nav.getBoundingClientRect().top; p.s = r.width / (now === 'tall' ? UP : 805) || 1; }
     if (!phone) { p.high = nav.offsetHeight + BELOW + (W > 960 ? 0 : 10); p.edge = range({ ...p, W: W - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scroll-bar')) || 0), high: r.height }); p.key = [W, p.ox, p.oy, p.s, r.height]; }
     else {          // it begins 24 px beside the menu button and ends 20 px beside the switch, as the pool on phones
-      const c = getComputedStyle(nav), px = n => parseFloat(c.getPropertyValue(n)) || 0, up = px('--side-top'), box = [sides[2].X - 36, up + px('--wind-top') + 4, sides[1].X + sides[1].w / 2 + 20, open ? innerHeight - 10 : up + px('--wind-low') - 4], [x0, y0, x1, y1] = box; p.high = open ? innerHeight : y1 + 16; [p.edge, p.frame] = reach({ ...p, x0, y0, x1, y1, round: open && 36, wide: 345 }); p.line = y1 - (y1 - y0) * .25; p.key = [W, p.ox, p.oy, p.s, ...box]; }
+      const c = getComputedStyle(nav), px = n => parseFloat(c.getPropertyValue(n)) || 0, up = px('--side-top'), box = [sides[2].X - 36, up + px('--wind-top') + 4, sides[1].X + sides[1].w / 2 + 20, open ? innerHeight - 10 : up + px('--wind-low') - 4], [x0, y0, x1, y1] = box; p.high = open ? innerHeight : y1 + 16; [p.edge, p.frame] = reach({ ...p, x0, y0, x1, y1, round: open && 36, wide: UP }); p.line = y1 - (y1 - y0) * .25; p.key = [W, p.ox, p.oy, p.s, ...box]; }
     p.key = p.key.map(v => v.toFixed(2)).join(); return p;
   }
   // its lines of flow there. They are kept, so that the menu opens at once
-  const flows = {}, stream = p => { const { now, key, edge, frame, line } = p, old = flows[now]; if (old && old.key === key) return old.flow; const file = files[now], flow = now === 'bar' ? circuit(bar(edge, line, A), edge, ROWS) : now === 'tall' ? stand(circuit(file, frame, ROWS), 345) : circuit(file, edge, ROWS); flows[now] = { key, flow }; return flow; };
+  const flows = {}, stream = p => { const { now, key, edge, frame, line } = p, old = flows[now]; if (old && old.key === key) return old.flow; const file = files[now], flow = now === 'bar' ? circuit(bar(edge, line, A), edge, ROWS) : now === 'tall' ? stand(circuit(file, frame, ROWS), UP) : circuit(file, edge, ROWS); flows[now] = { key, flow }; return flow; };
   /** the answer: is it another kind of wind than before? */
   function lay() {
     const now = which(), wait = ready(now); if (wait) { wait.then(() => arrived()).catch(e => console.warn('No wind in the menu:', e.message)); return false; }          // (its file is still on the way: until then the old wind goes on)
@@ -175,7 +175,7 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
   /** on phones: works out the wind in the menu while it is still closed */
   async function prepare() {
     if (!PHONE.matches || kind !== 'bar') return; const now = UPRIGHT.matches ? 'tall' : 'wide'; await ready(now); const { key, edge, frame } = place(now); if (kind !== 'bar' || !PHONE.matches || flows[now]?.key === key) return;
-    const flow = await gently(files[now], now === 'tall' ? frame : edge, ROWS); flows[now] = { key, flow: now === 'tall' ? stand(flow, 345) : flow };
+    const flow = await gently(files[now], now === 'tall' ? frame : edge, ROWS); flows[now] = { key, flow: now === 'tall' ? stand(flow, UP) : flow };
   }
   function stencils(r) {
     // the drawing and its words once more, as a stencil: red where a line is, green where a word is
@@ -215,8 +215,8 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
     if (NEST[kind]) for (const l of leaves) { [l.x, l.y, l.band] = NEST[kind][l.kind]; l.goal = l.band; l.vx = l.vy = l.vz = l.z = l.hold = l.dull = 0; }
   }
   function born(b, first) {
-    const large = b.f === 0, small = b.f > 2, round = LONG[b.f], e = any(); b.t = any(); b.v = large ? (e < .24 ? any(0, .14) : e < .44 ? any(.10, .42) : any(.40, .95)) : e < .42 ? any(0, .16) : e < .72 ? any(.84, 1) : any(.1, .9);          // many of them keep close to the edge and to the lines of the drawing; half of the large circuit blows at the height of name and switch
-    b.round = round; b.long = (large ? kind === 'bar' ? any(110, 300) : kind === 'tall' ? any(240, 620) : any(360, 900) : small ? any(60, 130) : any(130, 330)) / round; b.quick = large ? any(1.1, 1.8) : any(.75, 1.3); b.life = any(4, 9) * (small ? .8 : large ? 1.15 : 1); b.age = first ? any(0, b.life) : 0; b.wide = small ? any(.05, .16) : large ? any(.06, .24) : any(.05, .20); b.clear = any(.45, 1); b.sway = large ? any(.015, .05) : any(.02, .09); b.q = any(0, 100); b.way = 0;
+    const large = b.f === 0, small = b.f > 2, round = LONG[b.f], e = any(); b.t = any(); b.v = large ? (e < .24 ? any(0, .14) : e < .44 ? any(.10, .42) : any(.40, .95)) : small ? any(.05, .90) : e < .42 ? any(0, .16) : e < .72 ? any(.84, 1) : any(.1, .9);          // many of them keep close to the edge and to the lines of the drawing; half of the large circuit blows at the height of name and switch. In the two cells there is little room: a few fine threads on round lines, which hardly waver (they lay in knots there)
+    b.round = round; b.long = (large ? kind === 'bar' ? any(110, 300) : kind === 'tall' ? any(240, 620) : any(360, 900) : small ? any(.30, .58) * round : any(130, 330)) / round; b.quick = large ? any(1.1, 1.8) : any(.75, 1.3); b.life = any(4, 9) * (small ? .8 : large ? 1.15 : 1); b.age = first ? any(0, b.life) : 0; b.wide = small ? any(.05, .14) : large ? any(.06, .24) : any(.05, .20); b.clear = any(.45, 1); b.sway = large ? any(.015, .05) : small ? any(.01, .05) : any(.02, .09); b.q = any(0, 100); b.way = 0;
   }
   const curved = new Float32Array(POINTS);
   function spin(dt) {
@@ -226,7 +226,7 @@ export async function breeze(nav, { dark = false, seed = Date.now() & 0xffffff }
       const power = dawn * (BREEZE.bright[0] + (BREEZE.bright[1] - BREEZE.bright[0]) * night) * b.clear * ramp(0, 1.1, b.age) * ramp(0, 1.5, b.life - b.age);
       for (let j = 0; j < POINTS; j++, i += 8) {
         const u = j / (POINTS - 1), t = b.t - u * b.long, m = (t - .75 * b.way) * b.round / 100 + b.q;          // m: where on the thread, in 100 px. The waves in it move on a little slower than the thread itself
-        const v = b.v + b.sway * (Math.sin(m * 1.7) + .4 * Math.sin(m * 3.1 + b.q)); way(b.f, v, t, o); const x = o[0], y = o[1], c = ramp(-1, 5, apart(x, y)), X = ox + s * x, Y = oy + s * y, g = blows(X), e = 1.5 + 2.5 * g;
+        const v = b.v + b.sway * (Math.sin(m * 1.7) + .4 * Math.sin(m * 3.1 + b.q)); way(b.f, v, t, o); const x = o[0], y = o[1], c = ramp(-1, 5, apart(x, y)), X = ox + s * x, Y = oy + s * y, g = blows(X), e = (1.5 + 2.5 * g) * (b.f > 2 ? .35 : 1);
         data[i] = X + e * Math.sin(m * 2.3 + b.q * 1.7); data[i + 1] = Y + e * Math.sin(m * 2. + b.q * 2.9); data[i + 2] = power * c * (b.f ? .34 + .90 * Math.min(1.1, g) : (.44 + .82 * Math.min(1.1, g)) * Math.min(1, (o[2] / (kind === 'wide' ? 42 : 64)) ** .55)); data[i + 3] = b.wide * Math.min(b.f ? 60 : 90, o[2]) * s * (.35 + .65 * Math.sin(Math.PI * Math.min(1, u * 1.05 + .02) ** .75)); data[i + 4] = m; data[i + 5] = b.n;
       }
       for (let j = 1, p = i - POINTS * 8 + 8; j < POINTS - 1; j++, p += 8) { const x = data[p + 8] - data[p - 8], y = data[p + 9] - data[p - 7], l = x * x + y * y; curved[j] = l > .01 ? clamp(4 * ((data[p + 9] + data[p - 7] - 2 * data[p + 1]) * x - (data[p + 8] + data[p - 8] - 2 * data[p]) * y) / (l * Math.sqrt(l)), -.2, .2) : 0; } curved[0] = curved[1]; curved[POINTS - 1] = curved[POINTS - 2];

@@ -7,7 +7,7 @@
    ============================================================ */
 
 
-/* ── PAGE COLORS: page background (under the sky, and behind the phone menu), footer, text ── */
+/* ── PAGE COLORS: page background (under the sky), footer, text ── */
 :root {
   --bg:                    #0a1520;
   --footer-color:          #416082;
@@ -59,9 +59,15 @@
   position: sticky;
 }
 
-/* its upper part once more, behind the navbar (sky.js): exactly where the sky is */
-.nav-behind .sky-view {
+/* its upper part once more, behind the navbar (sky.js): exactly where the sky is. And all of it in the phone menu, behind the drawing */
+.nav-behind .sky-view,
+.nav-mobile-menu .sky-view {
   position: absolute;
+}
+
+/* (the soil behind the navbar has its width from the tree: never wider than the window either, see .ginkgo) */
+.nav-behind {
+  overflow: hidden;
 }
 
 /* until the picture of the day is there: the same, tiny and blurred */
@@ -194,9 +200,12 @@ html {
    Painted in tiles, all at once; garden.js places them, and every
    goal over the limb that holds it (inline styles).
    ============================================================ */
+/* garden.js makes it as wide as the window, and there it is cut off: when a phone is turned, the tree that is there stays
+   until the new one shows, and if it were wider than the window then, the phone would zoom the whole page out */
 .ginkgo {
   position: absolute;
   inset: 0;
+  overflow-x: clip;
 }
 
 /* until the whole of it is painted: then it shows, all at once */
@@ -208,6 +217,16 @@ html {
   position: absolute;
   display: block;
   pointer-events: none;
+}
+
+/* on phones and tablets a hair less than solid, which nobody sees. Chrome on Android picks one solid layer, the lowest
+   tile on the screen, lays it under the page and cuts a hole into the page for it: between its leaves was then no sky,
+   but black. What is not quite solid it leaves where it is. (The canvas in the navbar is the soil behind it) */
+@media (any-pointer: coarse) {
+  .ginkgo-tile,
+  .nav-behind > canvas {
+    opacity: .999;
+  }
 }
 
 /* read by screen readers, not shown: the roots write it */

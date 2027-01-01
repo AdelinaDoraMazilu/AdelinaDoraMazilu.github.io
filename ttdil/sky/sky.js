@@ -15,10 +15,11 @@
  * The sky stands still while the page is scrolled. Where the soil begins it ends: there its horizon
  * comes up together with the ground. Its upper part is there once more, behind the navbar, and so is
  * the soil: the tree that scrolls up disappears behind them, instead of showing between the lines of the bar.
+ * And the whole sky is there once more in the phone menu, behind the drawing.
  */
 
 import { STARS, GLOW } from './stars.js?v=1';
-import { paintGround } from '../ginkgo/ground.js?v=3';
+import { paintGround } from '../ginkgo/ground.js?v=4';
 
 const OVERHEAD = [3, 6, 13], HORIZON = [11, 19, 31];   // TUNE: the dark at the top of the window, and at its foot (red, green, blue: 0 to 255)
 const MILKY = [6, 6.6, 8.4];                           // TUNE: what the Milky Way adds to it where it is brightest
@@ -94,7 +95,7 @@ function night() {
   if (now === size || !w || !h) return;
   size = now;
   paintNight(canvas, w, h);
-  behindBar();
+  behindBar(); behindMenu();
 }
 
 // ---------------------------------------------------------------- sky and soil once more, behind the navbar
@@ -111,6 +112,19 @@ function behindBar() {
   c.width = canvas.width; c.height = Math.ceil(canvas.height * part); c.style.height = c.height / canvas.height * 100 + '%';
   c.getContext('2d', { alpha: false }).drawImage(canvas, 0, 0);
 }
+
+// the whole sky in the phone menu: the stars are copied when it is opened
+const menu = document.getElementById('navMobileMenu'), sheet = menu && view.cloneNode(true), isPhone = matchMedia('(max-width: 680px), (max-height: 480px) and (max-width: 1024px)');
+let inMenu = '';
+if (menu) menu.append(sheet);
+function behindMenu() {
+  if (!menu || !size || inMenu === size || !menu.classList.contains('open')) return;
+  inMenu = size;
+  const c = sheet.querySelector('.sky-night');
+  c.width = canvas.width; c.height = canvas.height;
+  c.getContext('2d', { alpha: false }).drawImage(canvas, 0, 0);
+}
+if (menu) new MutationObserver(behindMenu).observe(menu, { attributeFilter: ['class'] });
 
 // the soil of it: as much as can come behind the bar, painted from the same seeds as the soil of the page (ground.js)
 let ground = NaN;                                      // where it begins (px from the top of the page)
@@ -129,6 +143,7 @@ function soilBehindBar() {
   for (const p of parts) {
     const r = p.middle.getBoundingClientRect(), x = ((r.left + r.right) / 2 - at.left) * k + a.x;
     p.at = at.top + window.scrollY + (g.foot.horizon(x / unit) * unit - a.y) / k; p.y = (r.top + r.bottom) / 2;
+    if (isPhone.matches && p.e.matches('.nav-shape')) p.at = Infinity;          // (on phones the drawing is in the menu: there is only sky behind it)
   }
   if (h < 1) return;                                   // (it never gets there)
   soil.width = b.x + b.w - a.x; soil.height = h;
@@ -151,7 +166,7 @@ window.addEventListener('scroll', follow, { passive: true });
 // the sky that shows comes first; the other one is made ready when there is time, so that the switch
 // finds it there (the picture of the day is fetched as soon as the sky is-ready: see ttdil_style.css)
 const isNight = () => page.getAttribute('data-theme') !== 'light', idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-const both = () => [sky, bar].forEach((e) => { if (e) e.classList.add('is-ready'); }), ready = () => idle(() => { night(); both(); });
+const both = () => [sky, bar, menu].forEach((e) => { if (e) e.classList.add('is-ready'); }), ready = () => idle(() => { night(); both(); });
 if (isNight()) night();
 new MutationObserver(() => { if (isNight()) night(); both(); }).observe(page, { attributes: true, attributeFilter: ['data-theme'] });     // (the switch: both are wanted, to fade)
 

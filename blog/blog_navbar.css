@@ -4,7 +4,7 @@
    Its links, its structure and the ovals of the drawing are in /blog/blog_navbar.js
 
    It is the drawing of the homepage, carved into the trunk of the library: the same ovals, the same connections.
-   The carved wood is a picture (/blog/navbar/bar-*); the words are normal text on top of it.
+   The carved wood is a picture (/blog/navbar/bar-*); the words are normal text on top of it. The menu on phones is carved into the same trunk (/blog/navbar/menu-*, side-*).
    How the pictures are made: blog/library_source/README.md, on the computer they were made on.
    One of them changed? Raise the number after its name (?v=1), or browsers keep showing the old one for hours.
 ── */
@@ -42,7 +42,7 @@
   --toggle-track-checked:      #16a34a;
   --toggle-track-shadow:       0 0 0 1px #ffffff50, 0 2px 8px #0008;
 
-  /* phone menu */
+  /* the menu button on phones */
   --hamburger-span-bg:         #fff;
 }
 
@@ -60,7 +60,7 @@
   --toggle-track-checked:      #3f7d2ae6;
   --toggle-track-shadow:       0 0 0 1px #ffffff90, 0 2px 8px #0008;
 
-  /* phone menu */
+  /* the menu button on phones */
   --hamburger-span-bg:         #fff3df;
 }
 
@@ -257,12 +257,11 @@ html {
 .site-nav { transition: color .9s; }
 .site-nav:not(.ready), .site-nav:not(.ready) * { transition: none; }
 /* until the page is there, only the pictures that are needed at once are fetched (ready: blog/blog_navbar.js) */
-.site-nav:not(.ready) .nav-day,
+:root:not([data-theme="light"]) .site-nav:not(.ready) .nav-day,
 [data-theme="light"] .site-nav:not(.ready) .nav-night { display: none; }
-[data-theme="light"] .site-nav:not(.ready) .nav-day { display: block; }
 
 /* ── THE BARK UNDER THE BAR ── a strip of the same trunk with a ragged lower edge. On the front page the tree itself is there;
-   the posts need it, because their page slides under the bar, and so does the front page while the phone menu is open */
+   the posts need it, because their page slides under the bar */
 .nav-bark {
   display: none;
   position: absolute;
@@ -273,8 +272,7 @@ html {
   height: calc(174 * var(--bark));
   pointer-events: none;
 }
-.post .nav-bark,
-.site-nav:has(+ .nav-mobile-menu.open) .nav-bark { display: block; }
+.post .nav-bark { display: block; }
 .nav-bark i { position: absolute; inset: 0; background: 0 0 / 100% 100% no-repeat; }
 .nav-bark .nav-night {
   background-image: url("/blog/navbar/bark-night.webp?v=1");
@@ -285,97 +283,8 @@ html {
   background-image: image-set(url("/blog/navbar/bark-day.avif?v=1") type("image/avif"), url("/blog/navbar/bark-day.webp?v=1") type("image/webp"));
 }
 
-/* ── PHONE MENU (opened with the hamburger) ── planks sawn from the same tree, with the bark left on, in front of the library out of focus.
-   All six are in one picture, below each other; --p is one px of a plank of 350 x 60 px.
-── */
-.nav-hamburger { display: none; }
-
-.nav-mobile-menu {
-  --p: calc(min(100vw - 40px, 460px) / 350);
-
-  display: none;
-  position: fixed;
-  z-index: 59;                                   /* below the bar, so that its shadow falls on the menu */
-  inset: 0;
-  box-sizing: border-box;
-  padding: calc(var(--nav-height) + 30px) 20px 26px;
-  overflow-y: auto;
-  font-family: system-ui, sans-serif;
-  background: linear-gradient(#04070a80, #04070a80), url('/blog/library/behind-night.webp?v=11') center / cover, #0b0f0c;
-}
-[data-theme="light"] .nav-mobile-menu { background: linear-gradient(#1c160833, #1c160833), url('/blog/library/behind-day.webp?v=11') center / cover, #6d6638; }
-.nav-mobile-menu.open { display: block; }
-
-.nav-mobile-links { display: grid; grid-template-columns: calc(350 * var(--p)); gap: calc(15 * var(--p)) 18px; justify-content: center; }
-.nav-mobile-links a {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: calc(60 * var(--p));
-  box-sizing: border-box;
-  padding-bottom: .1em;
-  font-size: calc(17.5 * var(--p));
-  font-weight: 700;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
-  outline: 0;
-  color: var(--nav-word);
-  text-shadow: var(--nav-word-halo);
-  opacity: 0;
-  transform: translateY(18px);
-}
-.nav-mobile-links a::before {                    /* the plank. The picture is larger than the plank, for its shadow */
-  content: '';
-  position: absolute;
-  z-index: -2;
-  inset: calc(-18 * var(--p));
-  background: url('/blog/navbar/planks-night.webp?v=1') 0 calc(var(--plank) * 20%) / 100% 600% no-repeat;
-  background-image: image-set(url("/blog/navbar/planks-night.avif?v=1") type("image/avif"), url("/blog/navbar/planks-night.webp?v=1") type("image/webp"));
-}
-[data-theme="light"] .nav-mobile-links a::before {
-  background-image: url("/blog/navbar/planks-day.webp?v=1");
-  background-image: image-set(url("/blog/navbar/planks-day.avif?v=1") type("image/avif"), url("/blog/navbar/planks-day.webp?v=1") type("image/webp"));
-}
-.nav-mobile-links a:nth-child(1) { --plank: 0; }
-.nav-mobile-links a:nth-child(2) { --plank: 1; }
-.nav-mobile-links a:nth-child(3) { --plank: 2; }
-.nav-mobile-links a:nth-child(4) { --plank: 3; }
-.nav-mobile-links a:nth-child(5) { --plank: 4; }
-.nav-mobile-links a:nth-child(6) { --plank: 5; }
-
-/* the open page: a scooped oval round its name, as in the large drawing */
-.nav-mobile-links a::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 50%;
-  width: calc(100% - 210 * var(--p));
-  height: calc(36 * var(--p));
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  opacity: 0;
-}
-.nav-mobile-links a.active::after {
-  opacity: 1;
-  background: color-mix(in srgb, var(--nav-oval) calc(100% * var(--nav-oval-open)), transparent);
-  box-shadow: 0 0 0 1.6px #ffd596, 0 0 7px 2px #ff9a2e99, inset 0 0 9px #ff9a2e66;
-}
-[data-theme="light"] .nav-mobile-links a.active::after { box-shadow: 0 0 0 1.8px #33190a, 0 2.6px .6px #fff3dc99, inset 0 2px 4px #2a120473; }
-.nav-mobile-links a:focus-visible::after { opacity: 1; box-shadow: 0 0 0 2px var(--nav-word); }
-
-.nav-mobile-menu.open .nav-mobile-links a { animation: navItemFadeIn 300ms ease forwards; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(1) { animation-delay: 0.05s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(2) { animation-delay: 0.10s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(3) { animation-delay: 0.15s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(4) { animation-delay: 0.20s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(5) { animation-delay: 0.25s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(6) { animation-delay: 0.30s; }
-@keyframes navItemFadeIn {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
+/* ── PHONE MENU (opened with the hamburger) ── a piece of the same trunk, a little above the library, with the same drawing carved into it. Only on phones: at the end of this file */
+.nav-hamburger, .nav-mobile-menu, .nav-shape .tall { display: none; }
 
 /* ── THE BAR ON SMALL SCREENS ── the same rules and numbers in all sections */
 /* name and switch move into the corners, next to the round ends of the drawing. In high windows the drawing is larger, so there it happens earlier */
@@ -390,27 +299,38 @@ html {
   .theme-toggle        { right: calc(2rem + var(--scroll-bar)); top: 1.15rem; }
 }
 
-/* phones, upright and held sideways: menu button, name and switch on the bark */
+/* ── PHONES ── upright and held sideways: menu button, name and switch on the bark.
+   The button opens the menu: a piece of the trunk as large as the window, with the drawing carved into it. On phones that are held upright it is turned by a quarter, as I drew it.
+   Size, place and movement of the menu are the same in all sections */
 @media (max-width: 680px), (max-height: 480px) and (max-width: 1024px) {
   :root {
     --row:        48px;                              /* how far down the menu button, the name and the switch stand */
     --nav-height: 88px;
     --bark:       1px;
-  }
-  .nav-shape { display: none; }
+    --window:     100vh;                             /* how high the window is */
 
+    /* the drawing in the menu: the room for it begins here, one px of it is this large, it is so high, and there it begins */
+    --menu-top:   96px;
+    --menu-px:    min(1.3px, calc((100vw - 44px) / 826), calc((var(--window) - var(--menu-top) - 26px) / 104));
+    --menu-high:  calc(var(--menu-px) * 104);
+    --menu-from:  calc(var(--menu-top) + (var(--window) - var(--menu-top) - var(--menu-high)) * .42);
+  }
+  @supports (height: 1dvh) { :root { --window: 100dvh; } }
+
+  .site-nav { -webkit-tap-highlight-color: transparent; }
   .site-nav .nav-brand { left: calc(50% - var(--scroll-bar) / 2); top: var(--row); transform: translate(-50%, -50%); font-size: min(24px, 6.2vw); }
   .theme-toggle { right: calc(2rem + var(--scroll-bar)); top: calc(var(--row) - 12px); }
+  .theme-toggle::before { content: ''; position: absolute; inset: -10px; }          /* (larger than the switch, for the finger) */
 
   .nav-hamburger {
     position: absolute;
-    left: calc(2rem - 4px);
-    top: calc(var(--row) - 16px);
-    z-index: 3;
+    left: calc(2rem - 8px);
+    top: calc(var(--row) - 22px);
+    z-index: 5;
     display: flex;
     flex-direction: column;
     gap: 5px;
-    padding: 8px;
+    padding: 14px 12px;                              /* (larger than the three lines, for the finger) */
     background: none;
     border: none;
     cursor: pointer;
@@ -426,17 +346,103 @@ html {
   .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
   .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* the trunk, in front of the page. The picture is larger than any phone: where it begins is counted from the drawing that is carved into it (the numbers: blog/library_source/tree/pieces.py) */
+  .nav-mobile-menu {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 59;                                     /* (below the bar, which is at 60 on the posts: blog_style.css) */
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #17120c;
+  }
+  [data-theme="light"] .nav-mobile-menu { background: #4a3c2c; }
+  .nav-mobile-menu i {
+    position: absolute;
+    left: calc(50% - var(--scroll-bar) / 2 - var(--menu-px) * 455);
+    top: calc(var(--menu-from) - var(--menu-px) * 250);
+    width: calc(var(--menu-px) * 910);
+    height: calc(var(--menu-px) * 544);
+    background: 0 0 / 100% 100% no-repeat;
+  }
+  .nav-mobile-menu .nav-night { background-image: url("/blog/navbar/side-night.webp?v=1"); background-image: image-set(url("/blog/navbar/side-night.avif?v=1") type("image/avif"), url("/blog/navbar/side-night.webp?v=1") type("image/webp")); }
+  .nav-mobile-menu .nav-day { background-image: url("/blog/navbar/side-day.webp?v=1"); background-image: image-set(url("/blog/navbar/side-day.avif?v=1") type("image/avif"), url("/blog/navbar/side-day.webp?v=1") type("image/webp")); }
+
+  /* words and ovals lie on it */
+  .nav-carved { display: none; }
+  .nav-shape {
+    --s: var(--menu-px);
+    --nav-text-size: calc(var(--menu-px) * 14);
+    top: var(--menu-from);
+  }
+  .nav-shape a::after { content: ''; position: absolute; inset: -9px -4px; }          /* (larger than the oval, for the finger) */
+
+  /* by night the wood in the ovals lies in the shade, so that the words are easy to read, also outside in daylight */
+  :root:not([data-theme="light"]) { --nav-oval-open: .24; }
+  .nav-shape li::before { content: ''; position: absolute; inset: 0; background: radial-gradient(closest-side, #04060842 65%, #04060800); transition: opacity .9s; }
+  [data-theme="light"] .nav-shape li::before { opacity: 0; }
+
+  /* closed: nothing of it is there. (Only after the button was used it fades: Safari would show the menu for a moment whenever the page opens) */
+  .nav-mobile-menu, .nav-shape { visibility: hidden; opacity: 0; }
+  .menu-used .nav-mobile-menu, .menu-used .nav-shape, .menu-used .nav-bark { transition: opacity 0.3s, visibility 0.3s; }
+  .menu-open .nav-mobile-menu, .menu-open .nav-shape { visibility: visible; opacity: 1; }
+  .menu-open .nav-bark { visibility: hidden; opacity: 0; }          /* the trunk takes the place of the strip */
+  .menu-open { overflow: hidden; }                       /* the page behind it does not scroll */
+  .menu-open .site-nav, .nav-mobile-menu { touch-action: pinch-zoom; }
+
+  /* its pictures are fetched when the page is there (ready), so that the first tap finds them: at first only the one for the light of now, the other one when the menu is opened */
+  .nav-mobile-menu i,
+  html:not(.menu-used)[data-theme="light"] .nav-mobile-menu .nav-night,
+  html:not(.menu-used):not([data-theme="light"]) .nav-mobile-menu .nav-day { display: none; }
+  .ready ~ .nav-mobile-menu i { display: block; }
 }
-/* held sideways, phones are very low: a lower bar, and the planks stand in two columns */
+/* held sideways, phones are very low: a lower bar */
 @media (max-height: 480px) and (max-width: 1024px) {
-  :root { --row: 36px; --nav-height: 72px; }
+  :root { --row: 36px; --nav-height: 72px; --menu-top: 72px; }
 }
-@media (max-height: 480px) and (min-width: 560px) {
-  .nav-mobile-menu { --p: calc(min((100vw - 100px) / 2, 380px) / 350); }
-  .nav-mobile-links { grid-template-columns: repeat(2, calc(350 * var(--p))); gap: calc(18 * var(--p)) 34px; }
+/* upright, the drawing stands upright too: 348 x 510 px where --menu-px is 1px */
+@media (max-width: 680px) and (orientation: portrait) {
+  :root {
+    --menu-px:    min(1.25px, calc((100vw - 32px) / 348), calc((var(--window) - var(--menu-top) - 26px) / 510));
+    --menu-high:  calc(var(--menu-px) * 510);
+  }
+  .nav-mobile-menu i {
+    left: calc(50% - var(--scroll-bar) / 2 - var(--menu-px) * 280);
+    top: calc(var(--menu-from) - var(--menu-px) * 262);
+    width: calc(var(--menu-px) * 560);
+    height: calc(var(--menu-px) * 1000);
+  }
+  .nav-mobile-menu .nav-night { background-image: url("/blog/navbar/menu-night.webp?v=1"); background-image: image-set(url("/blog/navbar/menu-night.avif?v=1") type("image/avif"), url("/blog/navbar/menu-night.webp?v=1") type("image/webp")); }
+  .nav-mobile-menu .nav-day { background-image: url("/blog/navbar/menu-day.webp?v=1"); background-image: image-set(url("/blog/navbar/menu-day.avif?v=1") type("image/avif"), url("/blog/navbar/menu-day.webp?v=1") type("image/webp")); }
+  .nav-shape {
+    --nav-text-size: calc(var(--menu-px) * 16.5);
+    left: calc(50% - var(--scroll-bar) / 2 - var(--menu-px) * 174);
+    width: calc(var(--menu-px) * 348);
+    height: var(--menu-high);
+  }
+  .nav-shape .tall { display: block; }
+  .nav-shape .wide { display: none; }
+  .nav-shape li { left: var(--left); top: var(--top); width: var(--wide); height: var(--high); }
+}
+/* small windows on a computer can be higher than the picture of the trunk, phones cannot: there the bark goes on above and below it, as its mirror image */
+@media (max-width: 680px) and (max-aspect-ratio: 39/100), (max-width: 680px) and (min-height: 1200px), (min-aspect-ratio: 1/1) and (max-aspect-ratio: 17/10) {
+  .nav-mobile-menu i::before,
+  .nav-mobile-menu i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 1px);
+    width: 100%;
+    height: 100%;
+    background: inherit;
+    transform: scaleY(-1);
+  }
+  .nav-mobile-menu i::after { bottom: auto; top: calc(100% - 1px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-nav, .site-nav * { transition: none !important; }
-  .nav-mobile-menu.open .nav-mobile-links a { animation-duration: 1ms; animation-delay: 0s; }
+  .site-nav, .site-nav *, .nav-shape li::before, .nav-mobile-menu, .nav-mobile-menu * { transition: none !important; }
 }

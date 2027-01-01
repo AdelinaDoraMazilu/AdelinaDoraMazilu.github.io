@@ -5,7 +5,7 @@
 // The place where it was put down is its new place. Let go beside the bar it sails back to the water.
 // While a leaf is in the air it is drawn on a small canvas of its own (.nav-leaf in cv_navbar.css) that lies above the words.
 // All lengths are CSS pixels, all times seconds.
-import { inside, edges, tools, LEAFLIGHT, LAMP } from './bar.js?v=5';
+import { inside, edges, tools, LEAFLIGHT, LAMP } from './bar.js?v=6';
 
 const HIGH = 46, NEARER = 1 / 300;                                       // how high a leaf is lifted, and how much larger that makes it
 const HOME = 26, ROCK = 1.15, PUSH = 110;                                // the fastest a leaf floats back to its place; how much the water tilts it; how much waves push it

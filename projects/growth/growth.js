@@ -7,8 +7,9 @@
 
   const pictures = '<i class="growth-far"></i><i class="growth-near"></i>', root = document.documentElement;
   document.body.insertAdjacentHTML('afterbegin', `<div class="growth" aria-hidden="true">${pictures}</div>`);
-  document.querySelector('.nav-behind').innerHTML = pictures;          // once more behind the navbar: what scrolls up disappears behind it
-  const near = document.querySelectorAll('.growth-near'), far = document.querySelectorAll('.growth-far'), behind = document.querySelectorAll('.growth, .nav-behind');
+  const bar = document.querySelector('.nav-behind'), menu = document.getElementById('navMobileMenu');
+  bar.innerHTML = menu.innerHTML = pictures;          // once more behind the navbar: what scrolls up disappears behind it. And in the phone menu, behind the drawing
+  const near = document.querySelectorAll('.growth-near'), far = document.querySelectorAll('.growth-far'), behind = document.querySelectorAll('.growth, .nav-behind, .nav-mobile-menu');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');          // visitors who do not want movement: it stands still at the beginning
   const grown = getComputedStyle(document.body).getPropertyValue('--grown').trim(), still = grown !== '';
   let way = 0, end = 1, at = null, last = 0, runs = false;
@@ -41,4 +42,5 @@
   addEventListener('resize', measure);
   new ResizeObserver(measure).observe(document.body);
   new MutationObserver(measure).observe(root, { attributeFilter: ['data-theme'] });          // the light/dark switch
+  new MutationObserver(measure).observe(menu, { attributeFilter: ['class'] });          // the phone menu is opened
 }

@@ -3,10 +3,12 @@ body.green-theme { margin: 0; }
 /* ── THE LEAF BEHIND EVERYTHING (overview and all resource pages) ──
    one large ginkgo leaf against the light. It fills the window and stays still while the page scrolls.
    Its stalk stands at the lower right. On the overview the sap flows from there through all veins: leaf/sap.js counts on this place of the picture (right bottom / cover).
-   The second one lies behind the navbar, in exactly the same place: there the text that scrolls up disappears behind it
+   The second one lies behind the navbar, in exactly the same place: there the text that scrolls up disappears behind it.
+   The third one is the picture in the phone menu, behind the drawing
 ── */
 .green-theme::before,
-.nav-behind::before {
+.nav-behind::before,
+.nav-mobile-menu::before {
   content: "";
   position: fixed;
   inset: 0 0 auto;
@@ -17,7 +19,8 @@ body.green-theme { margin: 0; }
   background-image: image-set(url("leaf/ginkgo-night.avif?v=1") type("image/avif"), url("leaf/ginkgo-night.webp?v=1") type("image/webp"));
 }
 [data-theme="light"] .green-theme::before,
-[data-theme="light"] .nav-behind::before {
+[data-theme="light"] .nav-behind::before,
+[data-theme="light"] .nav-mobile-menu::before {
   background: #3f8322 url("leaf/ginkgo-day.webp?v=1") right bottom / cover no-repeat;
   background-image: image-set(url("leaf/ginkgo-day.avif?v=1") type("image/avif"), url("leaf/ginkgo-day.webp?v=1") type("image/webp"));
 }
@@ -33,15 +36,19 @@ body.green-theme { margin: 0; }
 /* tablets and phones held upright: only the right part of the leaf, which is all they show. No window may be wider than its picture (800 and 640 to 1000) */
 @media (max-aspect-ratio: 4/5) {
   .green-theme::before,
-  .nav-behind::before { background-image: image-set(url("leaf/ginkgo-night-tall.avif?v=1") type("image/avif"), url("leaf/ginkgo-night.webp?v=1") type("image/webp")); }
+  .nav-behind::before,
+  .nav-mobile-menu::before { background-image: image-set(url("leaf/ginkgo-night-tall.avif?v=1") type("image/avif"), url("leaf/ginkgo-night.webp?v=1") type("image/webp")); }
   [data-theme="light"] .green-theme::before,
-  [data-theme="light"] .nav-behind::before { background-image: image-set(url("leaf/ginkgo-day-tall.avif?v=1") type("image/avif"), url("leaf/ginkgo-day.webp?v=1") type("image/webp")); }
+  [data-theme="light"] .nav-behind::before,
+  [data-theme="light"] .nav-mobile-menu::before { background-image: image-set(url("leaf/ginkgo-day-tall.avif?v=1") type("image/avif"), url("leaf/ginkgo-day.webp?v=1") type("image/webp")); }
 }
 @media (max-aspect-ratio: 16/25) and (max-width: 640px) {
   .green-theme::before,
-  .nav-behind::before { background-image: url("leaf/ginkgo-night-phone.webp?v=1"); background-image: image-set(url("leaf/ginkgo-night-phone.avif?v=1") type("image/avif"), url("leaf/ginkgo-night-phone.webp?v=1") type("image/webp")); }
+  .nav-behind::before,
+  .nav-mobile-menu::before { background-image: url("leaf/ginkgo-night-phone.webp?v=1"); background-image: image-set(url("leaf/ginkgo-night-phone.avif?v=1") type("image/avif"), url("leaf/ginkgo-night-phone.webp?v=1") type("image/webp")); }
   [data-theme="light"] .green-theme::before,
-  [data-theme="light"] .nav-behind::before { background-image: url("leaf/ginkgo-day-phone.webp?v=1"); background-image: image-set(url("leaf/ginkgo-day-phone.avif?v=1") type("image/avif"), url("leaf/ginkgo-day-phone.webp?v=1") type("image/webp")); }
+  [data-theme="light"] .nav-behind::before,
+  [data-theme="light"] .nav-mobile-menu::before { background-image: url("leaf/ginkgo-day-phone.webp?v=1"); background-image: image-set(url("leaf/ginkgo-day-phone.avif?v=1") type("image/avif"), url("leaf/ginkgo-day-phone.webp?v=1") type("image/webp")); }
 }
 /* very wide screens show only the lower part of the leaf, which is darker by day: the sun falls on it behind the navbar, too, so that name and lines stay clear. At night a soft shade */
 @media (min-aspect-ratio: 2/1) and (min-width: 1600px) {
@@ -55,6 +62,18 @@ body.green-theme { margin: 0; }
   .nav-behind::before { --light: #020e0ab8; }
   [data-theme="light"] .green-theme::before,
   [data-theme="light"] .nav-behind::before { --light: #c4e64a99; }
+}
+
+/* in the phone menu the sun stands lower behind the leaf by day. It shines into the dark corner beside the stalk, too, so that all lines of the drawing can be seen well */
+[data-theme="light"] .nav-mobile-menu::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(150% 85% at 100% 92%, #93a81a, #5f8208 50%, #5f820800);
+  mix-blend-mode: screen;
+}
+@media (max-width: 680px), (max-height: 480px) and (max-width: 1024px) {
+  [data-theme="light"] .nav-shape { --nav-line-shadow: 0 0 4px #f6ffd8c0; }
 }
 
 /* the navbar comes a moment after the text (its script puts it in). Until then its place stays free, so that the text does not jump down */

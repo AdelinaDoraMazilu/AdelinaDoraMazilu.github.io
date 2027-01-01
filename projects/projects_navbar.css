@@ -38,15 +38,8 @@
   --toggle-track-checked:      #16a34a;
   --toggle-track-shadow:       inset 0 1px 3px #000a, 0 0 0 1px #b6e88a55;
 
-  /* phone menu */
+  /* the menu button on phones */
   --hamburger-span-bg:         #fff;
-  --mobile-link-bg:            #07150dee;
-  --mobile-link-color:         #fff;
-  --mobile-link-border:        #5fae5b;
-  --mobile-link-shadow:        none;
-  --mobile-link-hover-color:   #c9f59a;
-  --mobile-link-hover-border:  #c9f59a;
-  --mobile-link-hover-shadow:  none;
 }
 
 /* by day */
@@ -64,15 +57,8 @@
   --toggle-track-checked:      #2c6e2f;
   --toggle-track-shadow:       inset 0 1px 3px #0007, 0 0 0 1px #e4f7b888;
 
-  /* phone menu */
+  /* the menu button on phones */
   --hamburger-span-bg:         #10280c;
-  --mobile-link-bg:            #ffffffee;
-  --mobile-link-color:         #16301f;
-  --mobile-link-border:        #4c8f35;
-  --mobile-link-shadow:        none;
-  --mobile-link-hover-color:   #15603d;
-  --mobile-link-hover-border:  #8cc63f;
-  --mobile-link-hover-shadow:  none;
 }
 
 /* ── NAVBAR ──
@@ -123,6 +109,7 @@ html {
   height: calc(var(--s) * 104);
   pointer-events: none;        /* (only its links can be clicked: in small windows its box reaches over the name) */
 }
+.nav-colors { position: absolute; }
 .nav-lines {
   position: absolute;
   z-index: 3;
@@ -266,76 +253,8 @@ html {
 /* while the page opens, nothing moves (ready: projects/projects_navbar.js) */
 .site-nav:not(.ready), .site-nav:not(.ready) * { transition: none; }
 
-/* ── PHONE MENU (opened with the hamburger) ── */
-.nav-hamburger { display: none; }
-
-.nav-mobile-menu {
-  display: none;
-  position: fixed;
-  inset: 0;                    /* it begins behind the bar, so that nothing of the page can be seen between the two */
-  box-sizing: border-box;
-  padding-top: var(--nav-height);
-  background: var(--bg);
-  z-index: 99;
-  flex-direction: column;
-  font-family: system-ui, sans-serif;
-}
-
-.nav-mobile-menu.open { display: flex; }
-
-.nav-mobile-links {
-  display: flex;
-  flex-direction: column;
-  padding: 1.75rem 1.5rem 1.5rem;
-  gap: 0.75rem;
-  flex: 1;
-  overflow-y: auto;
-}
-
-.nav-mobile-links a {
-  display: block;
-  padding: 1rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--mobile-link-color);
-  text-decoration: none;
-  background: var(--mobile-link-bg);
-  border: 1.5px solid var(--mobile-link-border);
-  box-shadow: var(--mobile-link-shadow);
-  border-radius: 12px;
-  text-align: center;
-  transition: box-shadow 0.2s, border-color 0.2s;
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-.nav-mobile-menu.open .nav-mobile-links a {
-  animation: navItemFadeIn 300ms ease forwards;
-}
-
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(1) { animation-delay: 0.10s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(2) { animation-delay: 0.20s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(3) { animation-delay: 0.30s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(4) { animation-delay: 0.40s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(5) { animation-delay: 0.50s; }
-.nav-mobile-menu.open .nav-mobile-links a:nth-child(6) { animation-delay: 0.60s; }
-
-@keyframes navItemFadeIn {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.nav-mobile-links a:hover,
-.nav-mobile-links a.active {
-  box-shadow: var(--mobile-link-hover-shadow);
-  border-color: var(--mobile-link-hover-border);
-  color: var(--mobile-link-hover-color);
-}
-
-/* phones held sideways: two columns, so that all six links can be seen at once */
-@media (max-height: 480px) and (min-width: 560px) {
-  .nav-mobile-links { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
-}
+/* ── PHONE MENU (opened with the hamburger) ── the same drawing, on the picture of the page. Only on phones: at the end of this file */
+.nav-hamburger, .nav-mobile-menu, .nav-shape .tall { display: none; }
 
 /* ── THE BAR ON SMALL SCREENS ── the same rules and numbers in all sections */
 /* name and switch move into the corners, next to the round ends of the drawing. In high windows the drawing is larger, so there it happens earlier */
@@ -350,15 +269,24 @@ html {
   .theme-toggle        { right: calc(2rem + var(--scroll-bar)); top: 1.15rem; }
 }
 
-/* phones, upright and held sideways: a low bar with menu button, name and switch,
-   and below them one thin line in place of the drawing */
+/* ── PHONES ── upright and held sideways: a low bar with menu button, name and switch, and below them one thin line in place of the drawing.
+   The button opens the menu: the drawing itself, on the picture of the page. On phones that are held upright it is turned by a quarter, as I drew it.
+   Size, place and movement of the menu are the same in all sections */
 .nav-thread { display: none; }
 @media (max-width: 680px), (max-height: 480px) and (max-width: 1024px) {
   :root {
     --row:        48px;          /* how far down the menu button, the name and the switch stand */
     --nav-height: 88px;
+    --window:     100vh;         /* how high the window is */
+
+    /* the drawing in the menu: the room for it begins here, one px of it is this large, it is so high, and there it begins */
+    --menu-top:   96px;
+    --menu-px:    min(1.3px, calc((100vw - 44px) / 826), calc((var(--window) - var(--menu-top) - 26px) / 104));
+    --menu-high:  calc(var(--menu-px) * 104);
+    --menu-from:  calc(var(--menu-top) + (var(--window) - var(--menu-top) - var(--menu-high)) * .42);
   }
-  .nav-shape { display: none; }
+  @supports (height: 1dvh) { :root { --window: 100dvh; } }
+
   .nav-thread {
     display: block;
     position: absolute;
@@ -374,18 +302,20 @@ html {
     pointer-events: none;
   }
 
+  .site-nav { -webkit-tap-highlight-color: transparent; }
   .site-nav .nav-brand { left: calc(50% - var(--scroll-bar) / 2); top: var(--row); transform: translate(-50%, -50%); font-size: min(24px, 6.2vw); }
   .theme-toggle { right: calc(2rem + var(--scroll-bar)); top: calc(var(--row) - 12px); }
+  .theme-toggle::before { content: ''; position: absolute; inset: -10px; }          /* (larger than the switch, for the finger) */
 
   .nav-hamburger {
     position: absolute;
-    left: calc(2rem - 4px);
-    top: calc(var(--row) - 16px);
+    left: calc(2rem - 8px);
+    top: calc(var(--row) - 22px);
     z-index: 5;
     display: flex;
     flex-direction: column;
     gap: 5px;
-    padding: 8px;
+    padding: 14px 12px;          /* (larger than the three lines, for the finger) */
     background: none;
     border: none;
     cursor: pointer;
@@ -401,12 +331,55 @@ html {
   .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
   .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
   .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* the menu: the picture of the page once more, in front of everything on it, and the drawing on that */
+  .nav-mobile-menu {
+    display: block;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 99;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .nav-shape {
+    --s: var(--menu-px);
+    --nav-text-size: calc(var(--menu-px) * 14);
+    top: var(--menu-from);
+  }
+  .nav-shape a::after { content: ''; position: absolute; inset: -9px -4px; }          /* (larger than the oval, for the finger) */
+
+  /* closed: nothing of it is there. (Only after the button was used it fades: Safari would show the menu for a moment whenever the page opens) */
+  .nav-mobile-menu, .nav-shape { visibility: hidden; opacity: 0; }
+  .menu-used .nav-mobile-menu, .menu-used .nav-shape, .menu-used .nav-thread, .menu-used .nav-behind { transition: opacity 0.3s, visibility 0.3s; }
+  .menu-open .nav-mobile-menu, .menu-open .nav-shape { visibility: visible; opacity: 1; }
+  .menu-open .nav-thread, .menu-open .nav-behind { visibility: hidden; opacity: 0; }          /* the drawing takes the place of the thin line */
+  .menu-open { overflow: hidden; }                       /* the page behind it does not scroll */
+  .menu-open .site-nav, .nav-mobile-menu { touch-action: pinch-zoom; }
 }
 /* held sideways, phones are very low: a lower bar */
 @media (max-height: 480px) and (max-width: 1024px) {
-  :root { --row: 36px; --nav-height: 72px; }
+  :root { --row: 36px; --nav-height: 72px; --menu-top: 72px; }
+}
+/* upright, the drawing stands upright too: 348 x 510 px where --menu-px is 1px */
+@media (max-width: 680px) and (orientation: portrait) {
+  :root {
+    --menu-px:    min(1.25px, calc((100vw - 32px) / 348), calc((var(--window) - var(--menu-top) - 26px) / 510));
+    --menu-high:  calc(var(--menu-px) * 510);
+  }
+  .nav-shape {
+    --nav-text-size: calc(var(--menu-px) * 16.5);
+    left: calc(50% - var(--scroll-bar) / 2 - var(--menu-px) * 174);
+    width: calc(var(--menu-px) * 348);
+    height: var(--menu-high);
+  }
+  .nav-shape .tall { display: block; }
+  .nav-shape .wide { display: none; }
+  .nav-shape li { left: var(--left); top: var(--top); width: var(--wide); height: var(--high); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-nav, .site-nav * { transition: none !important; }
+  .site-nav, .site-nav *, .nav-mobile-menu { transition: none !important; }
 }

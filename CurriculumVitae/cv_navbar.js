@@ -2,7 +2,7 @@
 // Only for the CV page.
 // Its design is in /CurriculumVitae/cv_navbar.css. The water is drawn by /CurriculumVitae/cv_script.js
 // What it does (highlighting the open page, phone menu, light/dark switch) is in /scripts.js,
-// which finds the parts by these names, so keep them: site-nav, nav-brand, nav-mobile-links,
+// which finds the parts by these names, so keep them: site-nav, nav-brand,
 // navHamburger, navMobileMenu, theme-toggle-cb, theme-track
 {
   // the pages, in this order. Every one has its own loop in the drawing
@@ -27,11 +27,27 @@
     'Blog': [[342.64, 45.08, 71.59, 24.5], 'M369.27 45.16c-7.89 .23-16.74 .93-22.02 3.95-2.62 1.53-4.31 3.62-4.58 5.75-.23 2.16 .96 4.37 3.16 6.1 4.39 3.5 12.7 5.13 20.32 6.43 7.59 1.32 14.44 2.27 22.26 2.18 8.04-.07 17.09-1.3 21.87-4.77 4.65-3.39 5.31-8.89 1.38-12.48-3.96-3.59-12.47-5.25-20.17-6.21-7.63-.93-14.44-1.18-22.22-.95z']
   };
 
+  // The same drawing turned by a quarter, as I drew it: the menu on phones (homepage_forest_source/navtall.py). Home and Curriculum Vitae stand side by side
+  // UPRIGHT: BEGIN (made by homepage_forest_source/navbar_page.py)
+  const TALL = { box: [68, 32, 1392, 2040], lines: 'M740 37c57-3 113-4 171 7 57 10 116 33 117 92 0 16-3 34-1 47 2 14 10 23 19 32 20 17 47 29 71 44 49 30 91 70 127 114 146 176 205 406 211 633 3 114-7 226-31 337-23 111-59 220-120 316-61 95-145 177-250 225-27 12-54 22-74 39-11 9-19 19-24 32-4 13-5 27-9 41-9 27-30 49-56 61-25 12-54 14-82 14-58-1-113-13-166-37-14-6-27-13-37-23-10-9-17-21-22-34-6-13-11-26-19-36-8-10-20-17-32-24-49-27-103-50-149-82-47-33-85-76-119-121-137-183-191-411-195-639-3-228 45-456 174-645 33-48 71-93 112-131 21-19 43-36 68-50 25-14 54-26 66-49 13-23 8-57 20-81 11-25 38-40 65-51 54-21 110-27 165-31zM745 49c-49 2-96 12-146 26-25 7-51 15-66 33-16 18-21 46-15 68 12 44 69 61 120 71 51 9 97 11 144 7 49-5 99-16 148-31 23-8 47-17 63-35 17-18 26-44 21-66-6-24-28-43-51-53-23-10-47-11-72-13-48-4-98-10-146-7zM983 221c-23 2-47 14-72 21-23 8-47 12-71 17-26 5-52 12-63 30-12 19-9 49-6 75 3 28 6 52 24 63 18 10 50 9 76 12 25 3 44 12 66 24 12 6 24 12 33 21 9 8 16 18 20 29 4 12 5 26 10 37 5 11 15 18 26 25 20 12 43 20 66 30 45 21 88 50 125 83 75 66 129 150 157 245 56 189 5 418-154 540-20 15-42 29-62 43-10 8-19 15-22 26-2 11 1 25 1 38 0 13-4 24-11 34-7 10-17 19-27 25-21 14-45 19-69 24-49 10-98 16-148 16-24 1-49 0-74 6-12 3-25 8-30 18-6 8-4 20-5 33 0 26-7 56 0 79 7 21 26 36 49 42 25 7 53 6 75 19 10 7 19 17 30 24 10 6 21 9 33 9 24-1 47-17 70-29 22-12 43-22 64-33 42-24 82-56 117-92 141-144 194-342 217-540 22-199 14-399-55-585-34-94-83-184-148-256-32-37-69-69-110-100-41-30-86-58-132-53zM506 225c-47 9-90 39-128 73-38 33-71 69-101 109-58 78-101 170-132 264-62 189-74 389-45 586 29 197 100 392 249 526 37 33 80 63 123 87 22 12 44 23 68 30 12 4 24 7 35 4 11-4 20-13 29-21 20-16 41-26 67-30 26-4 56-3 71-16 15-14 14-42 15-69 0-28 1-56-13-71-14-15-44-15-70-16-26-2-50-4-74-5-48-4-99-8-146-27-23-10-46-24-56-47-4-11-5-24-7-37-1-13-2-25-7-34-10-20-35-31-57-44-22-13-40-29-57-47-136-141-180-370-107-553 36-92 102-172 185-228 42-28 87-49 132-70 23-10 45-20 52-43 3-11 3-26 7-38 4-12 12-21 22-29 38-32 93-32 141-44 25-5 48-14 54-37 2-12 1-26 1-41 1-13 3-27 2-38-3-25-19-43-41-50-22-7-51-5-76-7-25-2-47-9-69-21-12-6-23-14-35-16-11-3-22-2-32 0zM748 445c-43 2-87 7-130 21-22 7-44 15-57 32-13 17-17 41-12 61 10 39 59 59 104 68 44 10 85 10 127 8 43-2 87-6 131-19 22-7 43-16 57-32 6-9 11-19 13-30 2-10 1-21-2-30-13-40-60-60-105-70-43-10-84-11-126-9zM992 592c-15 3-29 11-44 20-14 8-28 17-36 28-8 11-10 26-5 40 4 14 13 28 22 42 17 28 30 55 38 85 7 29 9 61 15 92 4 15 9 31 20 39 10 7 27 8 43 9 32 1 62 2 93 4 62 4 126 13 176 50 13 10 25 21 30 36 6 14 5 30 0 44-6 15-18 27-31 36-13 8-27 14-42 18-30 10-62 16-92 21-29 5-58 8-90 8-32 0-69-5-90 11-21 16-28 51-37 82-9 31-21 57-38 83-8 13-17 26-25 40-8 14-16 29-16 43 0 15 8 28 21 36 12 7 29 8 45 9 33 0 64-4 93 5 15 5 30 14 45 20 14 5 27 9 41 8 28-1 56-18 81-38 101-79 156-197 169-320 13-123-15-253-87-353-18-25-39-49-62-70-22-22-46-41-71-58-26-17-53-31-81-46-28-14-57-29-85-24zM521 596c-104 26-206 91-274 178-69 86-104 195-104 305-1 111 35 223 101 311 33 43 74 81 124 107 13 7 26 13 39 12 12-1 24-8 38-15 13-6 28-10 38-19 10-9 15-21 16-33 2-25-18-51-32-76-14-25-22-51-30-77-7-27-13-54-19-82-3-14-6-29-16-36-9-8-25-9-39-10-29-2-53-2-80-7-28-5-60-16-78-36-37-40-23-116 19-146 43-31 114-15 165-21 13-2 24-5 32-14 8-10 12-26 16-40 10-29 23-52 38-74 30-45 66-87 105-128 10-10 21-20 23-32 3-12-2-25-11-37-5-7-11-13-18-18-5-5-11-10-17-12-12-5-24-3-36 0zM669 649c-28 7-52 31-75 54-22 22-44 43-63 66-19 24-36 49-53 77-17 26-35 55-34 84 0 15 6 30 18 39 11 9 28 13 42 21 27 16 40 46 68 57 14 5 32 6 47 3 8-2 15-5 21-9 6-4 11-9 16-14 22-20 47-38 75-49 29-11 62-15 92-18 31-3 59-5 91-9 17-2 34-5 43-15 9-10 10-27 9-43-1-32-9-62-19-90-10-29-22-56-38-84-15-28-35-57-61-68-26-10-58-1-89-1-32 0-63-8-90-1zM998 960c-63 2-125 9-186 16-31 3-62 6-91 20-30 15-59 41-59 67 0 26 29 52 58 65 30 13 61 13 93 14 61 3 122 9 184 11 63 1 126-3 187-12 30-4 60-10 91-21 15-6 31-13 42-25 10-11 17-25 16-39-1-27-30-50-60-64-30-14-60-19-90-23-61-7-124-11-185-9zM302 963c-37 4-78 18-95 48-17 30-11 75 13 100 24 26 66 31 103 34 37 4 69 6 106 3 37-4 79-14 98-42 10-14 14-34 10-51-3-18-14-34-27-45-28-24-67-30-104-37-35-6-68-13-104-10zM580 1064c-29 12-35 51-59 70-24 18-67 18-82 41-7 12-8 30-5 46 2 17 7 32 11 47 10 30 19 61 33 88 7 13 15 26 22 41 8 15 15 33 25 45 20 22 53 19 85 19 64-1 125 7 187 2 8 0 16-1 23-4 7-2 13-7 19-12 10-12 18-26 27-41 16-28 34-53 48-80 16-27 28-56 39-89 5-16 10-34 5-46-5-12-19-20-33-25-30-10-63-8-95-9-31 0-62-3-92-11-31-8-60-22-79-45-10-12-17-27-31-35-13-7-33-7-48-2zM594 1476c-33 1-67 1-101 11-33 9-67 27-81 55-7 15-9 33-3 48 5 14 18 27 32 36 28 19 61 25 94 29 133 18 269 18 401 8 33-3 66-6 101-15 34-8 70-22 81-50 11-28-4-70-29-91-25-21-59-23-93-24-136-6-269-9-402-7zM715 1862c-38 2-82 9-106 34-12 13-19 31-19 49 0 17 7 35 19 49 23 28 64 39 101 48 36 10 70 18 108 16 38-1 82-13 103-41 22-28 22-73 2-101-21-29-64-40-101-47-37-7-70-9-107-7z', inside: {
+    'Resources': [[515.7, 48, 499.6, 208], 'M745 49c-49 2-96 12-146 26-25 7-51 15-66 33-16 18-21 46-15 68 12 44 69 61 120 71 51 9 97 11 144 7 49-5 99-16 148-31 23-8 47-17 63-35 17-18 26-44 21-66-6-24-28-43-51-53-23-10-47-11-72-13-48-4-98-10-146-7z'],
+    'Projects': [[546.7, 444.3, 435.1, 191.5], 'M748 445c-43 2-87 7-130 21-22 7-44 15-57 32-13 17-17 41-12 61 10 39 59 59 104 68 44 10 85 10 127 8 43-2 87-6 131-19 22-7 43-16 57-32 6-9 11-19 13-30 2-10 1-21-2-30-13-40-60-60-105-70-43-10-84-11-126-9z'],
+    'Home': [[197.4, 962.6, 341, 186.8], 'M302 963c-37 4-78 18-95 48-17 30-11 75 13 100 24 26 66 31 103 34 37 4 69 6 106 3 37-4 79-14 98-42 10-14 14-34 10-51-3-18-14-34-27-45-28-24-67-30-104-37-35-6-68-13-104-10z'],
+    'Curriculum Vitae': [[662.2, 959.4, 671, 193.4], 'M998 960c-63 2-125 9-186 16-31 3-62 6-91 20-30 15-59 41-59 67 0 26 29 52 58 65 30 13 61 13 93 14 61 3 122 9 184 11 63 1 126-3 187-12 30-4 60-10 91-21 15-6 31-13 42-25 10-11 17-25 16-39-1-27-30-50-60-64-30-14-60-19-90-23-61-7-124-11-185-9z'],
+    'Things to do in life': [[405.4, 1475.6, 716.5, 194.2], 'M594 1476c-33 1-67 1-101 11-33 9-67 27-81 55-7 15-9 33-3 48 5 14 18 27 32 36 28 19 61 25 94 29 133 18 269 18 401 8 33-3 66-6 101-15 34-8 70-22 81-50 11-28-4-70-29-91-25-21-59-23-93-24-136-6-269-9-402-7z'],
+    'Blog': [[589.9, 1861.2, 347.9, 197.2], 'M715 1862c-38 2-82 9-106 34-12 13-19 31-19 49 0 17 7 35 19 49 23 28 64 39 101 48 36 10 70 18 108 16 38-1 82-13 103-41 22-28 22-73 2-101-21-29-64-40-101-47-37-7-70-9-107-7z']
+  } };
+  // UPRIGHT: END
+
+  // one picture of the drawing, or of the inside of a loop (it glows under the mouse). kind: wide or tall, cv_navbar.css shows one of them
+  const picture = (kind, [x, y, w, h], path) => `<svg class="${kind}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${path}</svg>`;
+  const lines = (kind, box, d) => picture(kind + ' nav-lines', box, `<path fill-rule="evenodd" d="${d}"/>`);
   const link = name => {
-    const [[x, y, w, h], inside] = INSIDE[name];
+    const [box, inside] = INSIDE[name], [x, y, w, h] = box, [tall, insideTall] = TALL.inside[name], part = (v, from, size) => ((v - from) / size * 100).toFixed(2) + '%', [X, Y, W, H] = TALL.box;
     return `
-        <li style="--x:${x};--y:${y};--w:${w};--h:${h}"><a href="${PAGES[name]}">
-          <svg viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path fill="url(#navGlow)" d="${inside}"/></svg>
+        <li style="--x:${x};--y:${y};--w:${w};--h:${h};--left:${part(tall[0], X, W)};--top:${part(tall[1], Y, H)};--wide:${part(tall[2], 0, W)};--high:${part(tall[3], 0, H)}"><a href="${PAGES[name]}">
+          ${picture('wide', box, `<path fill="url(#navGlow)" d="${inside}"/>`)}
+          ${picture('tall', tall, `<path fill="url(#navGlow)" d="${insideTall}"/>`)}
           <span>${name}</span>
         </a></li>`;
   };
@@ -41,15 +57,14 @@
     <div class="nav-pool"></div>
     <a class="nav-brand" href="/">Adelina Mazilu</a>
     <div class="nav-drawing">
-      <svg class="nav-lines" viewBox="${BOX.join(' ')}" preserveAspectRatio="none" aria-hidden="true">
-        <defs><radialGradient id="navGlow"><stop class="nav-glow-in" offset="0"/><stop class="nav-glow-out" offset="1"/></radialGradient>
-              <radialGradient id="navOpen"><stop class="nav-open-in" offset="0"/><stop class="nav-open-out" offset="1"/></radialGradient></defs>
-        <path fill-rule="evenodd" d="${LINES}"/>
-      </svg>
+      <svg class="nav-colors" width="0" height="0" aria-hidden="true"><defs><radialGradient id="navGlow"><stop class="nav-glow-in" offset="0"/><stop class="nav-glow-out" offset="1"/></radialGradient>
+        <radialGradient id="navOpen"><stop class="nav-open-in" offset="0"/><stop class="nav-open-out" offset="1"/></radialGradient></defs></svg>
+      ${lines('wide', BOX, LINES)}
+      ${lines('tall', TALL.box, TALL.lines)}
       <ul>${Object.keys(PAGES).map(link).join('')}
       </ul>
     </div>
-    <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+    <button class="nav-hamburger" id="navHamburger" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
     <label class="theme-toggle" title="Toggle light/dark mode">
@@ -60,10 +75,13 @@
     </label>
   </nav>
 
-  <div class="nav-mobile-menu" id="navMobileMenu">
-    <div class="nav-mobile-links">${Object.entries(PAGES).map(([name, page]) => `
-      <a href="${page}">${name}</a>`).join('')}
-    </div>
-  </div>
+  <div class="nav-mobile-menu" id="navMobileMenu" aria-hidden="true"></div>
 `);
+
+  // The menu on phones: the button (/scripts.js) opens it, and then the pool is as large as the window, with the drawing in it. Meanwhile the page behind it does not scroll.
+  // The Esc key closes it too, and it is closed again when somebody comes back to this page
+  const page = document.documentElement, button = document.getElementById('navHamburger'), isOpen = () => button.classList.contains('open'), close = () => { if (isOpen()) button.click(); };
+  new MutationObserver(() => { button.setAttribute('aria-expanded', isOpen()); page.classList.add('menu-used'); page.classList.toggle('menu-open', isOpen()); }).observe(button, { attributeFilter: ['class'] });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  addEventListener('pageshow', e => { if (e.persisted) close(); });
 }

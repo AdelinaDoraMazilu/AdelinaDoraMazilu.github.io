@@ -102,7 +102,7 @@ async function blow() {
 
 // ── the wind in the navbar ──
 async function navbar() {
-  const { breeze } = await import('/homepage_forest/breeze.js?v=3'), air = await breeze(nav, { dark: now() === 'night' }); if (!air) return; let hold = false, usual = 16, slow = 0, asked = false, soon;
+  const { breeze } = await import('/homepage_forest/breeze.js?v=4'), air = await breeze(nav, { dark: now() === 'night' }); if (!air) return; let hold = false, usual = 16, slow = 0, asked = false, soon;
   function part(d) {
     if (hold || !d || d > 400) return; air.step(Math.min(.034, d / 1000), forestTime ? forestTime() : air.T + 4); air.draw(); usual += (d - usual) * .04; slow = usual > 45 ? slow + d : 0; if (slow > 4000 && !forestTime) { root.dataset.breeze = 'slow'; lay(); }
   }

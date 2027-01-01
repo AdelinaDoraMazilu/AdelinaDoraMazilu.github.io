@@ -44,9 +44,9 @@
  * tree that is there stays until the new one shows.
  */
 
-import { plant, STAGES, NARROW } from './tree.js?v=3';
-import { paintBand } from './band.js?v=3';
-import { call, first } from './crew.js?v=3';
+import { plant, STAGES, NARROW } from './tree.js?v=4';
+import { paintBand } from './band.js?v=4';
+import { call, first } from './crew.js?v=4';
 
 const TALL = 450;              // a tile's height (device px), near enough
 const PIXELS = 75e6;           // the whole tree is painted in no more pixels than this
@@ -124,10 +124,11 @@ export function growGarden(stack, sections) {
     // ------------------------------------------------ the page: as tall as the tree; the tree
     // on the screen's own pixels, so it is as sharp as it is painted
     if (!shown) stack.style.height = Math.ceil(g.H * W) + 'px';
-    const box = stack.getBoundingClientRect(), page = document.documentElement;
+    const box = stack.getBoundingClientRect(), page = document.documentElement, rim = box.left + scrollX;
+    Object.assign(layer.style, { left: -rim + 'px', right: box.right - page.clientWidth + 'px' });     // as wide as the window, and cut off there (.ginkgo in ttdil_style.css)
     const below = Math.max(0, page.scrollHeight - (box.bottom + scrollY)) / W;     // (the soil goes on to the page's end)
     const unit = Math.min(W * Math.min(window.devicePixelRatio || 1, 2), Math.sqrt(PIXELS / (g.H + below))), k = unit / W;
-    const snap = (v) => Math.ceil(v * k - 1e-3) / k - v, left = cfg.left + snap(box.left + scrollX + cfg.left), top = snap(box.top + scrollY);
+    const snap = (v) => Math.ceil(v * k - 1e-3) / k - v, left = rim + cfg.left + snap(box.left + scrollX + cfg.left), top = snap(box.top + scrollY);
     const place = (e, b) => Object.assign(e.style, { left: left + b.x0 * W + 'px', top: top + b.y0 * W + 'px' });
     for (const b of g.labels) if (b) place(labels[b.goal], b);
     if (core) { place(core, g.core); core.style.textAlign = g.core.align; }

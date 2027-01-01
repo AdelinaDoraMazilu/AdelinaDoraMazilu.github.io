@@ -402,15 +402,15 @@ html { padding-right: var(--scroll-bar); }
   :root { --nav-height: calc(72px + var(--side-top)); --wind-top: 5px; --wind-low: 67px; }
 }
 
-/* upright, the drawing stands upright too. Its size: this many px for one px of its full size (345 x 511.3 px). The middle of the words lies exactly in the middle of the page */
+/* upright, the drawing stands upright too. Its size: this many px for one px of its full size (348 x 510 px) */
 @media (max-width: 680px) and (orientation: portrait) {
   .nav-wind {
-    --m: min(1.25px, calc((100vw - 20px) / 346), calc((var(--window) - var(--nav-height) - 26px) / 512));
+    --m: min(1.25px, calc((100vw - 32px) / 348), calc((var(--window) - var(--nav-height) - 26px) / 510));
     --nav-text-size: calc(var(--m) * 16.5);
-    left: calc(50% - var(--m) * 173.1);
-    top: calc(var(--nav-height) + (var(--window) - var(--nav-height) - var(--m) * 511.3) * .42);
-    width: calc(var(--m) * 344.95);
-    height: calc(var(--m) * 511.3);
+    left: calc(50% - var(--scroll-bar) / 2 - var(--m) * 174);
+    top: calc(var(--nav-height) + (var(--window) - var(--nav-height) - var(--m) * 510) * .42);
+    width: calc(var(--m) * 348);
+    height: calc(var(--m) * 510);
   }
   .nav-wind .tall { display: block; }
   .nav-wind .wide { display: none; }
