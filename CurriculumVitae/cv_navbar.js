@@ -39,7 +39,7 @@
   document.body.insertAdjacentHTML('afterbegin', `
   <nav class="site-nav">
     <div class="nav-pool"></div>
-    <a class="nav-brand" href="/AdelinaMazilu/">Adelina Mazilu</a>
+    <a class="nav-brand" href="/">Adelina Mazilu</a>
     <div class="nav-drawing">
       <svg class="nav-lines" viewBox="${BOX.join(' ')}" preserveAspectRatio="none" aria-hidden="true">
         <defs><radialGradient id="navGlow"><stop class="nav-glow-in" offset="0"/><stop class="nav-glow-out" offset="1"/></radialGradient>

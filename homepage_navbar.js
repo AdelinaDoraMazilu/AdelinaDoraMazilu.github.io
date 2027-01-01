@@ -60,7 +60,7 @@
     <div class="nav-forest"><div class="forest-picture"></div></div>
     <div class="nav-shade"></div>
     <svg class="nav-colors" width="0" height="0" aria-hidden="true"><defs><radialGradient id="navGlow"><stop class="nav-glow-in" offset="0"/><stop class="nav-glow-out" offset="1"/></radialGradient></defs></svg>
-    <a class="nav-brand" href="/AdelinaMazilu/">Adelina Mazilu</a>
+    <a class="nav-brand" href="/">Adelina Mazilu</a>
     <button class="nav-hamburger" id="navHamburger" aria-label="Menu" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>

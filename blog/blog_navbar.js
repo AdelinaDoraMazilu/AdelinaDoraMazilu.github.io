@@ -49,7 +49,7 @@
   document.body.insertAdjacentHTML('afterbegin', `
   <nav class="site-nav">
     <div class="nav-bark"><i class="nav-night"></i><i class="nav-day"></i></div>
-    <a class="nav-brand" href="/AdelinaMazilu/">Adelina Mazilu</a>
+    <a class="nav-brand" href="/">Adelina Mazilu</a>
     <div class="nav-shape">
       <div class="nav-carved nav-night"></div>
       <div class="nav-carved nav-day"></div>

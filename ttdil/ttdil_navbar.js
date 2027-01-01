@@ -45,7 +45,7 @@
   document.body.insertAdjacentHTML('afterbegin', `
   <nav class="site-nav">
     <div class="nav-behind" aria-hidden="true"></div>
-    <a class="nav-brand" href="/AdelinaMazilu/"><span>Adelina Mazilu</span></a>
+    <a class="nav-brand" href="/"><span>Adelina Mazilu</span></a>
     <div class="nav-shape">
       <svg class="nav-lines" viewBox="${BOX.join(' ')}" preserveAspectRatio="none" aria-hidden="true">
         <radialGradient id="nav-open"><stop class="nav-open-in" offset="0"/><stop class="nav-open-out" offset="1"/></radialGradient>
